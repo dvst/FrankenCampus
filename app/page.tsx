@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { Suspense } from "react";
 import DegreeCard from "./components/DegreeCard";
 import { getDegrees } from "@/lib/queries";
@@ -16,6 +17,7 @@ export default function Home() {
 }
 
 async function DegreeList() {
+  await io();
   const degrees = await getDegrees();
   return (
     <ul className={styles.list}>

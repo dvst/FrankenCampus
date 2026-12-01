@@ -1,0 +1,192 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Add environment handling: .env.example, confirm .env.local is gitignored,": [
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152932685
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152939969
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152978327
+      }
+    ],
+    "2. Install @supabase/supabase-js and @supabase/ssr and create the server and client helpers.": [
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152932728
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152981453
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153024721
+      }
+    ],
+    "3. Write the SQL migration for all tables from the design.": [
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152932769
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153027481
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153050112
+      }
+    ],
+    "4. Add to the migration: Row Level Security policies, the vote totals view or function,": [
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152932808
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153052846
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153085624
+      }
+    ],
+    "5. Write scripts/seed.ts with validation and idempotent upserts, plus an `npm run seed` script.": [
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152932835
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153088042
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153241586
+      }
+    ],
+    "6. Refactor the home page, degree feed and creature detail to read from Supabase.": [
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152932871
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153244340
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153298108
+      }
+    ],
+    "7. Add the anonymous session bootstrap.": [
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152932909
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153300447
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153328605
+      }
+    ],
+    "8. Build VoteButton with optimistic update, revert on error and a short error message.": [
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152932940
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153331140
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153385854
+      }
+    ],
+    "9. Show vote totals, \"you voted\" state and progress toward the threshold on cards and detail.": [
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152932993
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153389653
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153476737
+      }
+    ],
+    "10. Implement statusForVotes in lib/status.ts with unit tests for the threshold boundaries": [
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152933022
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153479507
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153532576
+      }
+    ],
+    "11. Add a short README section: how to set up Supabase, run the migration, run the seed and start the app.": [
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796152933058
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153535139
+      },
+      {
+        "executionId": "adde5914-cd83-4a1d-b2d8-137045e7f562",
+        "chatSessionId": "sess_0fcab24e-f5e2-4a8f-9aa6-c6cb422de52a",
+        "timestamp": 1796153571838
+      }
+    ]
+  }
+}

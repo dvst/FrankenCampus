@@ -1,17 +1,15 @@
 import { notFound } from "next/navigation";
 import AssociationBadge from "@/app/components/AssociationBadge";
 import StatusPill from "@/app/components/StatusPill";
-import associationsData from "@/data/associations.json";
-import creaturesData from "@/data/creatures.json";
-import type { Association, Creature } from "@/lib/types";
+import VoteButton from "@/app/components/VoteButton";
+import {
+  getAssociations,
+  getCreature,
+  getVoteThreshold,
+  getVotedCreatureIds,
+} from "@/lib/queries";
+import { progressText } from "@/lib/progress";
 import styles from "./page.module.css";
-
-const associations: Association[] = associationsData;
-const creatures = creaturesData as Creature[];
-
-export function generateStaticParams() {
-  return creatures.map((c) => ({ creatureId: c.id }));
-}
 
 export default async function CreaturePage({
   params,
@@ -19,12 +17,18 @@ export default async function CreaturePage({
   params: Promise<{ creatureId: string }>;
 }) {
   const { creatureId } = await params;
-  const creature = creatures.find((c) => c.id === creatureId);
+  const creature = await getCreature(creatureId);
   if (!creature) notFound();
 
-  const linked = creature.associationIds
-    .map((id) => associations.find((a) => a.id === id))
-    .filter((a): a is Association => a !== undefined);
+  const [associations, threshold, votedIds] = await Promise.all([
+    getAssociations(),
+    getVoteThreshold(),
+    getVotedCreatureIds([creature.id]),
+  ]);
+  const progress = progressText(creature.status, creature.votes, threshold);
+  const linked = associations.filter((a) =>
+    creature.associationIds.includes(a.id),
+  );
 
   return (
     <>
@@ -33,6 +37,12 @@ export default async function CreaturePage({
         {creature.format} · {creature.topic} <StatusPill status={creature.status} />
       </p>
       <p>{creature.summary}</p>
+      <VoteButton
+        creatureId={creature.id}
+        initialCount={creature.votes}
+        initialVoted={votedIds.has(creature.id)}
+      />
+      {progress && <p className={styles.meta}>{progress}</p>}
       <h2>Stitched from</h2>
       <ul className={styles.list}>
         {linked.map((a) => (

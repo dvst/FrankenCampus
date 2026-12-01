@@ -1,13 +1,15 @@
 .card {
-  display: block;
   padding: 1rem 1.25rem;
   border: 1px solid var(--border);
   border-radius: 8px;
-  text-decoration: none;
 }
 .card:hover,
-.card:focus-visible {
+.card:focus-within {
   border-color: var(--fg);
+}
+.link {
+  display: block;
+  text-decoration: none;
 }
 .title {
   margin: 0 0 0.25rem;
@@ -26,4 +28,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+.progress {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
 }

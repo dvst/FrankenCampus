@@ -1,5 +1,26 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Supabase setup
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. In **Authentication → Sign In / Providers**, enable **Allow anonymous sign-ins**.
+3. Copy `.env.example` to `.env.local` and fill in the project URL, the anon key and the service role key (Project Settings → API).
+   `SUPABASE_SERVICE_ROLE_KEY` is used only by the seed script. Never use it in app code or expose it to the browser.
+4. Apply the migrations in `supabase/migrations`, in order, via the SQL editor (or `supabase db push`):
+   - `20250101000000_create_tables.sql`
+   - `20250101000001_rls_votes_trigger.sql`
+5. Load the data:
+
+   ```bash
+   npm run seed
+   ```
+
+6. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
 ## Getting Started
 
 First, run the development server:

@@ -1,17 +1,14 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import CreatureCard from "@/app/components/CreatureCard";
-import degreesData from "@/data/degrees.json";
-import creaturesData from "@/data/creatures.json";
-import type { Creature, Degree } from "@/lib/types";
+import {
+  getAssociations,
+  getCreaturesForDegree,
+  getDegree,
+  getVoteThreshold,
+  getVotedCreatureIds,
+} from "@/lib/queries";
 import styles from "./page.module.css";
-
-const degrees: Degree[] = degreesData;
-const creatures = creaturesData as Creature[];
-
-export function generateStaticParams() {
-  return degrees.map((d) => ({ degreeId: d.id }));
-}
 
 export default async function DegreePage({
   params,
@@ -19,10 +16,15 @@ export default async function DegreePage({
   params: Promise<{ degreeId: string }>;
 }) {
   const { degreeId } = await params;
-  const degree = degrees.find((d) => d.id === degreeId);
+  const degree = await getDegree(degreeId);
   if (!degree) notFound();
 
-  const feed = creatures.filter((c) => c.degreeIds.includes(degree.id));
+  const [feed, associations, threshold] = await Promise.all([
+    getCreaturesForDegree(degree.id),
+    getAssociations(),
+    getVoteThreshold(),
+  ]);
+  const votedIds = await getVotedCreatureIds(feed.map((c) => c.id));
 
   return (
     <>
@@ -36,7 +38,14 @@ export default async function DegreePage({
         <ul className={styles.list}>
           {feed.map((c) => (
             <li key={c.id}>
-              <CreatureCard creature={c} />
+              <CreatureCard
+                creature={c}
+                voted={votedIds.has(c.id)}
+                threshold={threshold}
+                associations={associations.filter((a) =>
+                  c.associationIds.includes(a.id),
+                )}
+              />
             </li>
           ))}
         </ul>

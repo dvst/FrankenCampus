@@ -1,32 +1,49 @@
 import Link from "next/link";
-import associationsData from "@/data/associations.json";
 import type { Association, Creature } from "@/lib/types";
+import { progressText } from "@/lib/progress";
 import AssociationBadge from "./AssociationBadge";
 import StatusPill from "./StatusPill";
+import VoteButton from "./VoteButton";
 import styles from "./CreatureCard.module.css";
 
-const associations: Association[] = associationsData;
-
-export default function CreatureCard({ creature }: { creature: Creature }) {
+export default function CreatureCard({
+  creature,
+  associations,
+  voted,
+  threshold,
+}: {
+  creature: Creature;
+  associations: Association[];
+  voted: boolean;
+  threshold: number;
+}) {
   const linked = creature.associationIds
     .map((id) => associations.find((a) => a.id === id))
     .filter((a): a is Association => a !== undefined);
+  const progress = progressText(creature.status, creature.votes, threshold);
 
   return (
-    <Link href={`/creatures/${creature.id}`} className={styles.card}>
-      <h2 className={styles.title}>{creature.title}</h2>
-      <p className={styles.meta}>
-        {creature.format} · {creature.topic}
-      </p>
-      <div className={styles.badges}>
-        {linked.map((a) => (
-          <AssociationBadge key={a.id} association={a} />
-        ))}
-      </div>
+    <div className={styles.card}>
+      <Link href={`/creatures/${creature.id}`} className={styles.link}>
+        <h2 className={styles.title}>{creature.title}</h2>
+        <p className={styles.meta}>
+          {creature.format} · {creature.topic}
+        </p>
+        <div className={styles.badges}>
+          {linked.map((a) => (
+            <AssociationBadge key={a.id} association={a} />
+          ))}
+        </div>
+      </Link>
       <div className={styles.footer}>
-        <span>{creature.votes} votes</span>
+        <VoteButton
+          creatureId={creature.id}
+          initialCount={creature.votes}
+          initialVoted={voted}
+        />
         <StatusPill status={creature.status} />
       </div>
-    </Link>
+      {progress && <p className={styles.progress}>{progress}</p>}
+    </div>
   );
 }

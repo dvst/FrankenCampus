@@ -1,11 +1,10 @@
 import DegreeCard from "./components/DegreeCard";
-import degreesData from "@/data/degrees.json";
-import type { Degree } from "@/lib/types";
+import { getDegrees } from "@/lib/queries";
 import styles from "./page.module.css";
+export const instant = false;
 
-const degrees: Degree[] = degreesData;
-
-export default function Home() {
+export default async function Home() {
+  const degrees = await getDegrees();
   return (
     <>
       <h1>FrankenCampus</h1>

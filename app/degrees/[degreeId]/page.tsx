@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import CreatureCard from "@/app/components/CreatureCard";
@@ -28,6 +29,7 @@ async function DegreeContent({
 }: {
   params: Promise<{ degreeId: string }>;
 }) {
+  await io();
   const { degreeId } = await params;
   const degree = await getDegree(degreeId);
   if (!degree) notFound();

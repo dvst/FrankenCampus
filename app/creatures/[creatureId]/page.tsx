@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import AssociationBadge from "@/app/components/AssociationBadge";
 import StatusPill from "@/app/components/StatusPill";
@@ -11,7 +12,19 @@ import {
 import { progressText } from "@/lib/progress";
 import styles from "./page.module.css";
 
-export default async function CreaturePage({
+export default function CreaturePage({
+  params,
+}: {
+  params: Promise<{ creatureId: string }>;
+}) {
+  return (
+    <Suspense fallback={<p>Loading creature…</p>}>
+      <CreatureContent params={params} />
+    </Suspense>
+  );
+}
+
+async function CreatureContent({
   params,
 }: {
   params: Promise<{ creatureId: string }>;

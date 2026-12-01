@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import CreatureCard from "@/app/components/CreatureCard";
@@ -10,7 +11,19 @@ import {
 } from "@/lib/queries";
 import styles from "./page.module.css";
 
-export default async function DegreePage({
+export default function DegreePage({
+  params,
+}: {
+  params: Promise<{ degreeId: string }>;
+}) {
+  return (
+    <Suspense fallback={<p>Loading creatures…</p>}>
+      <DegreeContent params={params} />
+    </Suspense>
+  );
+}
+
+async function DegreeContent({
   params,
 }: {
   params: Promise<{ degreeId: string }>;

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import AssociationBadge from "@/app/components/AssociationBadge";
 import LinkAssociationForm from "@/app/components/LinkAssociationForm";
@@ -26,6 +27,7 @@ export default function AuthorPage() {
 }
 
 async function AuthorPanel() {
+  await io();
   const panel = await getAuthorPanel();
   if (panel.kind === "signed-out") redirect("/author/sign-in");
   const allAssociations = await getAssociations();

@@ -1,0 +1,37 @@
+.state {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+.pending {
+  color: #475569;
+}
+.accepted {
+  color: #166534;
+}
+.declined {
+  color: #b91c1c;
+}
+.button {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.button[aria-pressed="true"] {
+  font-weight: 600;
+  border-color: currentColor;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.error {
+  margin: 0;
+  flex-basis: 100%;
+  color: #b91c1c;
+  font-size: 0.85rem;
+}

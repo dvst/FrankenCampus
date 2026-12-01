@@ -7,7 +7,8 @@
  * the JSON status is applied only to creatures that do not exist yet.
  */
 import { createClient } from "@supabase/supabase-js";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { validateCreatures } from "../lib/validate-data";
 import type { Association, Creature, Degree } from "../lib/types";
@@ -112,6 +113,32 @@ async function main() {
     ),
     "creature_id,association_id",
   );
+
+  // Invite codes: read from a gitignored file, stored only as sha256 hex hashes.
+  // The hash must match link_author in the migration:
+  // encode(sha256(convert_to(code, 'UTF8')), 'hex').
+  const invitesPath = join(process.cwd(), "data", "invite-codes.local.json");
+  if (!existsSync(invitesPath)) {
+    console.log(
+      "association_invites: data/invite-codes.local.json not found, skipping " +
+        "(copy data/invite-codes.example.json to create it).",
+    );
+  } else {
+    const codes = JSON.parse(readFileSync(invitesPath, "utf8")) as Record<string, unknown>;
+    const knownIds = new Set(associations.map((a) => a.id));
+    const rows: { association_id: string; code_hash: string }[] = [];
+    for (const [associationId, code] of Object.entries(codes)) {
+      if (!knownIds.has(associationId)) fail(`invite codes: unknown association "${associationId}"`);
+      if (typeof code !== "string" || code.length === 0) {
+        fail(`invite codes: code for "${associationId}" must be a non-empty string`);
+      }
+      rows.push({
+        association_id: associationId,
+        code_hash: createHash("sha256").update(code as string, "utf8").digest("hex"),
+      });
+    }
+    await upsert("association_invites", rows, "association_id");
+  }
 
   console.log("Seed complete.");
 }

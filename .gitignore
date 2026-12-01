@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# real association invite codes (never commit; see data/invite-codes.example.json)
+/data/invite-codes.local.json
+
 # vercel
 .vercel
 

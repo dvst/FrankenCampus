@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import AssociationBadge from "@/app/components/AssociationBadge";
 import StatusPill from "@/app/components/StatusPill";
+import StatusStepper from "@/app/components/StatusStepper";
 import VoteButton from "@/app/components/VoteButton";
 import {
   getAssociations,
@@ -49,6 +50,7 @@ async function CreatureContent({
       <p className={styles.meta}>
         {creature.format} · {creature.topic} <StatusPill status={creature.status} />
       </p>
+      <StatusStepper status={creature.status} />
       <p>{creature.summary}</p>
       <VoteButton
         creatureId={creature.id}

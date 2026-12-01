@@ -1,0 +1,209 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Write the second SQL migration with the four new tables and their RLS policies.": [
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161534961
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161539352
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161575984
+      }
+    ],
+    "2. Add the link_author, respond_to_creature and recompute_creature_status functions.": [
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161535000
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161578416
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161624849
+      }
+    ],
+    "3. Add the notification inserts to recompute_creature_status.": [
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161535034
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161627515
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161702003
+      }
+    ],
+    "4. Extend the seed script to hash invite codes from a gitignored file and insert association_invites.": [
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161535083
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161704190
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161740519
+      }
+    ],
+    "5. Write lib/stitching.ts with nextStatus and unit tests for every rule in Requirement 4.": [
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161535119
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161743169
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161774627
+      }
+    ],
+    "6. Build the author sign-in page with email and password.": [
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161535150
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161777209
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161833238
+      }
+    ],
+    "7. Build the /author panel: creature list per association, status, vote count and other associations' states.": [
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161535185
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161839193
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161907605
+      }
+    ],
+    "8. Build the link-association form that calls link_author, with a clear error for a wrong code.": [
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161535217
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161910455
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161953734
+      }
+    ],
+    "9. Build Accept and Decline buttons that call respond_to_creature, with optimistic update and revert on error.": [
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161535250
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161956875
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796162000205
+      }
+    ],
+    "10. Build the NotificationBell with unread count, list and mark-as-read.": [
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161535284
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796162002437
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796162053770
+      }
+    ],
+    "11. Add the four-step status stepper to the creature detail page.": [
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161535318
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796162060048
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796162092201
+      }
+    ],
+    "12. Update the README with the new migration, the gitignored invite file and how to create demo authors.": [
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796161535350
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796162095090
+      },
+      {
+        "executionId": "f08704ee-af90-4ffe-b442-9795607b6a59",
+        "chatSessionId": "sess_edd953bf-9c7b-4c5d-8c25-7afbecec4cf1",
+        "timestamp": 1796162134672
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "./components/Footer";
+import NotificationBell from "./components/NotificationBell";
 import SessionBootstrap from "./components/SessionBootstrap";
 import "./globals.css";
 import styles from "./layout.module.css";
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className={styles.brand}>
               FrankenCampus
             </Link>
+            <NotificationBell />
           </header>
           <main className={styles.main}>{children}</main>
           <Footer />

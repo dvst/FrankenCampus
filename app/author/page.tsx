@@ -1,0 +1,105 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import AssociationBadge from "@/app/components/AssociationBadge";
+import LinkAssociationForm from "@/app/components/LinkAssociationForm";
+import RespondButtons from "@/app/components/RespondButtons";
+import StatusPill from "@/app/components/StatusPill";
+import { getAssociations } from "@/lib/queries";
+import { getAuthorPanel, type ResponseState } from "@/lib/author-queries";
+import styles from "./page.module.css";
+
+const STATE_LABELS: Record<ResponseState, string> = {
+  accepted: "Accepted",
+  declined: "Declined",
+  pending: "Pending",
+};
+
+export default function AuthorPage() {
+  return (
+    <>
+      <h1>Association panel</h1>
+      <Suspense fallback={<p>Loading panel…</p>}>
+        <AuthorPanel />
+      </Suspense>
+    </>
+  );
+}
+
+async function AuthorPanel() {
+  const panel = await getAuthorPanel();
+  if (panel.kind === "signed-out") redirect("/author/sign-in");
+  const allAssociations = await getAssociations();
+  if (panel.kind === "not-author") {
+    return (
+      <>
+        <p role="status">You are not an author of any association.</p>
+        <div data-slot="link-association-form">
+          <LinkAssociationForm associations={allAssociations} />
+        </div>
+      </>
+    );
+  }
+  const linkedIds = new Set(panel.associations.map((a) => a.id));
+
+  return (
+    <>
+      <p className={styles.meta}>
+        Your associations:{" "}
+        {panel.associations.map((a) => a.displayName).join(", ")}
+      </p>
+      <div data-slot="link-association-form">
+        <LinkAssociationForm
+          associations={allAssociations.filter((a) => !linkedIds.has(a.id))}
+        />
+      </div>
+
+      <h2>Creatures involving your associations</h2>
+      {panel.creatures.length === 0 ? (
+        <p>No creatures involve your associations yet.</p>
+      ) : (
+        <ul className={styles.list}>
+          {panel.creatures.map((c) => (
+            <li key={c.id} className={styles.card}>
+              <h3 className={styles.title}>{c.title}</h3>
+              <p className={styles.meta}>
+                <StatusPill status={c.status} /> {c.votes}{" "}
+                {c.votes === 1 ? "vote" : "votes"}
+              </p>
+              <ul className={styles.assocs}>
+                {c.associations.map((a) => (
+                  <li key={a.association.id} className={styles.assoc}>
+                    <AssociationBadge association={a.association} size="sm" />
+                    <span>
+                      {a.association.displayName}
+                      {a.mine ? " (you)" : ""}
+                    </span>
+                    {a.mine ? (
+                      <span
+                        data-slot="respond-buttons"
+                        data-creature-id={c.id}
+                        data-association-id={a.association.id}
+                        className={styles.assoc}
+                      >
+                        <RespondButtons
+                          key={`${a.state}-${c.status}`}
+                          creatureId={c.id}
+                          associationId={a.association.id}
+                          status={c.status}
+                          initialState={a.state}
+                        />
+                      </span>
+                    ) : (
+                      <span className={`${styles.state} ${styles[a.state]}`}>
+                        {STATE_LABELS[a.state]}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import AssociationBadge from "@/app/components/AssociationBadge";
 import StatusPill from "@/app/components/StatusPill";
@@ -30,6 +31,7 @@ async function CreatureContent({
 }: {
   params: Promise<{ creatureId: string }>;
 }) {
+  await io();
   const { creatureId } = await params;
   const creature = await getCreature(creatureId);
   if (!creature) notFound();

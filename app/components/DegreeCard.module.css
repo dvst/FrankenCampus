@@ -1,0 +1,19 @@
+.card {
+  display: block;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+}
+.card:hover,
+.card:focus-visible {
+  border-color: var(--fg);
+}
+.name {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+.campus {
+  margin: 0;
+  color: var(--muted);
+}

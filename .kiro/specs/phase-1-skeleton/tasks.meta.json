@@ -1,0 +1,141 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Scaffold a Next.js + TypeScript app with a basic layout and footer.": [
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147004088
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147008218
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147130050
+      }
+    ],
+    "2. Define the TypeScript types for Association, Degree, Course and Creature.": [
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147004185
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147132422
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147185007
+      }
+    ],
+    "3. Add seed data: 15 fictional associations, 4 degrees": [
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147004235
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147187563
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147239882
+      }
+    ],
+    "4. Build the degree picker on the home page.": [
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147004311
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147242284
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147304491
+      }
+    ],
+    "5. Build the creature feed page with CreatureCard and the empty state.": [
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147004351
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147307055
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147358601
+      }
+    ],
+    "6. Build the AssociationBadge and StatusPill components.": [
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147004394
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147360964
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147404941
+      }
+    ],
+    "7. Build the creature detail page and the not-found case.": [
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147004444
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147407658
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147445017
+      }
+    ],
+    "8. Add a data integrity test that fails if any creature references an unknown": [
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147004486
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147447407
+      },
+      {
+        "executionId": "00304ea5-2050-4609-96c5-8b8e2b495725",
+        "chatSessionId": "sess_f1bbec40-bc57-410c-9dcb-80ea0ed7adad",
+        "timestamp": 1796147511572
+      }
+    ]
+  }
+}

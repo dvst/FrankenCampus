@@ -1,0 +1,90 @@
+[
+  {
+    "id": "sourdough-sorting",
+    "title": "Sourdough Sorting Hackathon",
+    "summary": "Teams implement sorting algorithms, then race to schedule a bakery's oven queue most efficiently, with pastry prizes for the winners.",
+    "format": "hackathon",
+    "topic": "Sorting",
+    "degreeIds": ["computer-engineering"],
+    "associationIds": ["assoc-byte-bakers", "assoc-night-owls-dev", "assoc-campus-cooks"],
+    "votes": 42,
+    "status": "stitching"
+  },
+  {
+    "id": "otter-sql-clinic",
+    "title": "Open Data SQL Clinic",
+    "summary": "A hands-on workshop where students model and query a real open dataset for a community project.",
+    "format": "workshop",
+    "topic": "SQL queries",
+    "degreeIds": ["computer-engineering"],
+    "associationIds": ["assoc-open-source-otters", "assoc-pixel-pals"],
+    "votes": 27,
+    "status": "voted"
+  },
+  {
+    "id": "lidar-trail-mapping",
+    "title": "Lidar Trail Mapping Day",
+    "summary": "Robotics students build a lidar map of a campus trail while hikers help test the route for accessibility.",
+    "format": "workshop",
+    "topic": "Lidar mapping",
+    "degreeIds": ["robotics-engineering"],
+    "associationIds": ["assoc-trail-trekkers", "assoc-gearheads", "assoc-drone-dreamers"],
+    "votes": 35,
+    "status": "alive"
+  },
+  {
+    "id": "singing-pid",
+    "title": "Singing PID Controllers",
+    "summary": "A short talk and demo tuning PID loops so that a motor plays a melody, bridging control theory and music.",
+    "format": "talk",
+    "topic": "PID control",
+    "degreeIds": ["robotics-engineering"],
+    "associationIds": ["assoc-circuit-sirens", "assoc-gearheads"],
+    "votes": 12,
+    "status": "proposed"
+  },
+  {
+    "id": "robot-on-trial",
+    "title": "The Robot on Trial",
+    "summary": "A mock trial where a delivery robot is accused of causing an accident. Law students argue liability and robotics students explain the system.",
+    "format": "mock-trial",
+    "topic": "Liability",
+    "degreeIds": ["law", "robotics-engineering"],
+    "associationIds": ["assoc-moot-masters", "assoc-drone-dreamers", "assoc-lab-coat-theatre"],
+    "votes": 58,
+    "status": "alive"
+  },
+  {
+    "id": "privacy-by-design-moot",
+    "title": "Privacy by Design Moot Court",
+    "summary": "Teams argue a data-protection case about a campus app, with computer engineers acting as expert witnesses.",
+    "format": "mock-trial",
+    "topic": "Data protection",
+    "degreeIds": ["law", "computer-engineering"],
+    "associationIds": ["assoc-rights-roundtable", "assoc-moot-masters", "assoc-open-source-otters"],
+    "votes": 31,
+    "status": "voted"
+  },
+  {
+    "id": "green-books-talk",
+    "title": "Green Books: Reporting Sustainability",
+    "summary": "A talk showing how sustainability reporting changes a balance sheet, followed by a cooking-themed budgeting game.",
+    "format": "talk",
+    "topic": "Sustainability reporting",
+    "degreeIds": ["business-administration"],
+    "associationIds": ["assoc-green-ledger", "assoc-market-minds", "assoc-campus-cooks"],
+    "votes": 19,
+    "status": "proposed"
+  },
+  {
+    "id": "pirate-pitch-jam",
+    "title": "Pirate Pitch Jam",
+    "summary": "Students pitch a startup built on a digital art or software idea in 3 minutes to a panel of peers.",
+    "format": "hackathon",
+    "topic": "Pitching",
+    "degreeIds": ["business-administration"],
+    "associationIds": ["assoc-pitch-pirates", "assoc-pixel-pals"],
+    "votes": 23,
+    "status": "stitching"
+  }
+]

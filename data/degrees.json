@@ -1,0 +1,42 @@
+[
+  {
+    "id": "computer-engineering",
+    "name": "Computer Engineering",
+    "campus": "North Campus",
+    "courses": [
+      { "id": "ce-algorithms", "name": "Algorithms and Data Structures", "topics": ["Graph traversal", "Sorting", "Hash tables"] },
+      { "id": "ce-databases", "name": "Databases", "topics": ["Relational modeling", "SQL queries", "Indexing"] },
+      { "id": "ce-networks", "name": "Computer Networks", "topics": ["TCP/IP", "Network security", "Routing"] }
+    ]
+  },
+  {
+    "id": "robotics-engineering",
+    "name": "Robotics Engineering",
+    "campus": "South Campus",
+    "courses": [
+      { "id": "re-kinematics", "name": "Robot Kinematics", "topics": ["Forward kinematics", "Inverse kinematics", "Joint control"] },
+      { "id": "re-sensors", "name": "Sensors and Perception", "topics": ["Lidar mapping", "Computer vision", "Sensor fusion"] },
+      { "id": "re-control", "name": "Control Systems", "topics": ["PID control", "State estimation", "Path planning"] }
+    ]
+  },
+  {
+    "id": "law",
+    "name": "Law",
+    "campus": "Central Campus",
+    "courses": [
+      { "id": "law-civil", "name": "Civil Law", "topics": ["Contracts", "Property", "Liability"] },
+      { "id": "law-criminal", "name": "Criminal Law", "topics": ["Criminal procedure", "Evidence", "Sentencing"] },
+      { "id": "law-digital", "name": "Technology and Privacy Law", "topics": ["Data protection", "Algorithmic accountability", "Intellectual property"] }
+    ]
+  },
+  {
+    "id": "business-administration",
+    "name": "Business Administration",
+    "campus": "Central Campus",
+    "courses": [
+      { "id": "ba-accounting", "name": "Financial Accounting", "topics": ["Balance sheets", "Cash flow", "Sustainability reporting"] },
+      { "id": "ba-marketing", "name": "Marketing", "topics": ["Market segmentation", "Branding", "Pricing"] },
+      { "id": "ba-entrepreneurship", "name": "Entrepreneurship", "topics": ["Business models", "Pitching", "Lean startup"] }
+    ]
+  }
+]

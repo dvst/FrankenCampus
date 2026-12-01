@@ -1,0 +1,25 @@
+.pill {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.proposed {
+  color: #475569;
+  background: #f1f5f9;
+}
+.voted {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+.stitching {
+  color: #92400e;
+  background: #fef3c7;
+}
+.alive {
+  color: #166534;
+  background: #dcfce7;
+}

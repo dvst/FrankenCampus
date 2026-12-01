@@ -1,0 +1,17 @@
+[
+  { "id": "assoc-byte-bakers", "displayName": "Byte Bakers Collective", "theme": "Coding and baking nights", "campus": "North Campus", "color": "#B45309" },
+  { "id": "assoc-circuit-sirens", "displayName": "Circuit Sirens", "theme": "Electronics and music", "campus": "North Campus", "color": "#0E7490" },
+  { "id": "assoc-gearheads", "displayName": "Gearheads Guild", "theme": "Mechanical hobby builds", "campus": "North Campus", "color": "#475569" },
+  { "id": "assoc-moot-masters", "displayName": "Moot Masters Society", "theme": "Debate and mock courts", "campus": "Central Campus", "color": "#7C2D12" },
+  { "id": "assoc-green-ledger", "displayName": "Green Ledger Club", "theme": "Sustainable finance", "campus": "Central Campus", "color": "#15803D" },
+  { "id": "assoc-pitch-pirates", "displayName": "Pitch Pirates", "theme": "Startup pitching", "campus": "Central Campus", "color": "#BE123C" },
+  { "id": "assoc-night-owls-dev", "displayName": "Night Owls Dev Crew", "theme": "Late-night game jams", "campus": "North Campus", "color": "#4338CA" },
+  { "id": "assoc-lab-coat-theatre", "displayName": "Lab Coat Theatre", "theme": "Science through improv", "campus": "South Campus", "color": "#A21CAF" },
+  { "id": "assoc-open-source-otters", "displayName": "Open Source Otters", "theme": "Community software contributions", "campus": "North Campus", "color": "#0369A1" },
+  { "id": "assoc-rights-roundtable", "displayName": "Rights Roundtable", "theme": "Human rights and tech ethics", "campus": "Central Campus", "color": "#9F1239" },
+  { "id": "assoc-drone-dreamers", "displayName": "Drone Dreamers", "theme": "Aerial robotics hobby flights", "campus": "South Campus", "color": "#047857" },
+  { "id": "assoc-market-minds", "displayName": "Market Minds Forum", "theme": "Economics discussion", "campus": "Central Campus", "color": "#B91C1C" },
+  { "id": "assoc-pixel-pals", "displayName": "Pixel Pals", "theme": "Digital art and design", "campus": "South Campus", "color": "#C2410C" },
+  { "id": "assoc-campus-cooks", "displayName": "Campus Cooks United", "theme": "Cooking and cultural exchange", "campus": "South Campus", "color": "#6D28D9" },
+  { "id": "assoc-trail-trekkers", "displayName": "Trail Trekkers", "theme": "Hiking and outdoor teamwork", "campus": "South Campus", "color": "#3F6212" }
+]

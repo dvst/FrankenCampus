@@ -1,0 +1,63 @@
+"use client";
+
+import { useRef, useState } from "react";
+import styles from "./ReportButton.module.css";
+
+interface ReportButtonProps {
+  creatureId: string;
+  initialReported: boolean;
+}
+
+export default function ReportButton({
+  creatureId,
+  initialReported,
+}: ReportButtonProps) {
+  const [reported, setReported] = useState(initialReported);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const busy = useRef(false);
+
+  async function onClick() {
+    if (busy.current || reported) return;
+    busy.current = true;
+    setPending(true);
+    setError(null);
+    try {
+      const res = await fetch(
+        `/api/creatures/${encodeURIComponent(creatureId)}/report`,
+        { method: "POST" },
+      );
+      if (res.ok) {
+        // A duplicate also counts: the user has reported it.
+        setReported(true);
+      } else {
+        const body = (await res.json().catch(() => null)) as {
+          message?: string;
+        } | null;
+        setError(body?.message ?? "Could not send your report. Try again.");
+      }
+    } catch {
+      setError("Could not send your report. Try again.");
+    }
+    busy.current = false;
+    setPending(false);
+  }
+
+  return (
+    <div className={styles.wrapper}>
+      <button
+        type="button"
+        className={styles.button}
+        onClick={onClick}
+        disabled={pending || reported}
+      >
+        <span aria-hidden="true">⚑</span> {reported ? "Reported" : "Report"}
+      </button>
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

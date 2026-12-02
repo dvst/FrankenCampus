@@ -18,14 +18,21 @@ async function ensureSession(): Promise<void> {
   }
 }
 
+// Resolves once a session exists (or sign-in failed). Shared with the lab form
+// so it never races the layout bootstrap or creates a second anonymous user.
+export function sessionReady(): Promise<void> {
+  bootstrap ??= ensureSession().catch((err) => {
+    console.error("Session bootstrap failed:", err);
+    bootstrap = null;
+  });
+  return bootstrap;
+}
+
 // Creates an anonymous Supabase session on first load. The browser client
 // persists the session, so reloads reuse it. Renders nothing.
 export default function SessionBootstrap() {
   useEffect(() => {
-    bootstrap ??= ensureSession().catch((err) => {
-      console.error("Session bootstrap failed:", err);
-      bootstrap = null;
-    });
+    void sessionReady();
   }, []);
 
   return null;

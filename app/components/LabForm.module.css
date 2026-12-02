@@ -1,0 +1,73 @@
+.form {
+  display: grid;
+  gap: 1rem;
+  max-width: 32rem;
+  margin: 1rem 0;
+}
+.attempts {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.fieldset {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.option {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.95rem;
+}
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+.field select,
+.field textarea {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 1rem;
+  font-family: inherit;
+}
+.hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.countBad {
+  font-size: 0.8rem;
+  color: #b91c1c;
+}
+.submit {
+  justify-self: start;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #1d4ed8;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.success {
+  margin: 0;
+  color: #166534;
+}
+.info {
+  margin: 0;
+  color: #92400e;
+}
+.error {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #b91c1c;
+}

@@ -72,11 +72,15 @@ export async function getDegree(id: string): Promise<Degree | null> {
   return data;
 }
 
-export async function getAssociations(): Promise<Association[]> {
+export async function getAssociations(
+  options: { matchableOnly?: boolean } = {},
+): Promise<Association[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("associations")
     .select("id, display_name, theme, campus, color");
+  if (options.matchableOnly) query = query.eq("matchable", true);
+  const { data, error } = await query;
   if (error) throw new Error(`Failed to load associations: ${error.message}`);
   return (data ?? []).map((a) => ({
     id: a.id,
@@ -95,6 +99,7 @@ export async function getCreaturesForDegree(
     .from("creatures")
     .select(`${CREATURE_SELECT}, degree_filter:creature_degrees!inner(degree_id)`)
     .eq("degree_filter.degree_id", degreeId)
+    .eq("hidden", false)
     .order("created_at");
   if (error) throw new Error(`Failed to load creatures: ${error.message}`);
   return toCreatures((data ?? []) as unknown as CreatureRow[]);
@@ -106,6 +111,7 @@ export async function getCreature(id: string): Promise<Creature | null> {
     .from("creatures")
     .select(CREATURE_SELECT)
     .eq("id", id)
+    .eq("hidden", false)
     .maybeSingle();
   if (error) throw new Error(`Failed to load creature: ${error.message}`);
   if (!data) return null;

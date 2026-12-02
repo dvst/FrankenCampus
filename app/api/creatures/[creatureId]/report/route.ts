@@ -1,0 +1,36 @@
+import { NextResponse } from "next/server";
+import { reportCreature } from "@/lib/reports";
+
+
+// POST /api/creatures/:creatureId/report. One report per user; repeating it
+// succeeds with `alreadyReported: true`.
+export async function POST(
+  _request: Request,
+  { params }: { params: Promise<{ creatureId: string }> },
+) {
+  const { creatureId } = await params;
+  try {
+    const result = await reportCreature(creatureId);
+    if (result.ok) {
+      return NextResponse.json({ reported: true, alreadyReported: result.alreadyReported });
+    }
+    if (result.reason === "no-session") {
+      return NextResponse.json(
+        { error: "no-session", message: "Start a session first." },
+        { status: 401 },
+      );
+    }
+    if (result.reason === "not-found") {
+      return NextResponse.json(
+        { error: "not-found", message: "That creature no longer exists." },
+        { status: 404 },
+      );
+    }
+  } catch (e) {
+    console.error("[report] failed", e);
+  }
+  return NextResponse.json(
+    { error: "server-error", message: "Could not send your report. Try again." },
+    { status: 500 },
+  );
+}

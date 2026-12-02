@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import AssociationBadge from "@/app/components/AssociationBadge";
 import StatusPill from "@/app/components/StatusPill";
 import StatusStepper from "@/app/components/StatusStepper";
+import ReportButton from "@/app/components/ReportButton";
 import VoteButton from "@/app/components/VoteButton";
+import { hasReported } from "@/lib/reports";
 import {
   getAssociations,
   getCreature,
@@ -36,10 +38,11 @@ async function CreatureContent({
   const creature = await getCreature(creatureId);
   if (!creature) notFound();
 
-  const [associations, threshold, votedIds] = await Promise.all([
+  const [associations, threshold, votedIds, reported] = await Promise.all([
     getAssociations(),
     getVoteThreshold(),
     getVotedCreatureIds([creature.id]),
+    hasReported(creature.id),
   ]);
   const progress = progressText(creature.status, creature.votes, threshold);
   const linked = associations.filter((a) =>
@@ -59,6 +62,7 @@ async function CreatureContent({
         initialCount={creature.votes}
         initialVoted={votedIds.has(creature.id)}
       />
+      <ReportButton creatureId={creature.id} initialReported={reported} />
       {progress && <p className={styles.meta}>{progress}</p>}
       <h2>Stitched from</h2>
       <ul className={styles.list}>

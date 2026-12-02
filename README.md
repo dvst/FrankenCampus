@@ -11,6 +11,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
    - `20250101000001_rls_votes_trigger.sql`
    - `20250101000002_associations_stitching.sql` (Phase 3: author membership, invites, responses, notifications, status recompute, `link_author` and `respond_to_creature` functions)
    - `20250101000003_author_panel_states.sql` (Phase 3: `author_panel_states` function for the association panel)
+   - `20250101000004_student_lab.sql` (Phase 4: `lab_attempts`, `creature_reports`, `creatures.hidden`, the hide trigger and `check_lab_limits`)
 
    With the Supabase CLI: `supabase link --project-ref <your-ref>` then `supabase db push`. Without it, paste each file into the SQL editor and run them in the order above.
 5. (Phase 3) Create the invite codes file. It is gitignored, so real codes are never committed:
@@ -51,6 +52,64 @@ Flow overview:
 4. Repeat with other users and associations as needed.
 
 Use throwaway credentials for demos. Never commit real passwords, invite codes or keys.
+
+## Phase 4: student lab (AWS Bedrock)
+
+The `/lab` page lets a student combine associations and a degree with a short topic. The server asks a Bedrock model to write the creature. All AWS calls happen in the `/api/lab` route handler, so the keys never reach the browser.
+
+### Environment variables
+
+Set these in `.env.local` (see `.env.example`). They are server only.
+
+| Variable | Purpose |
+| --- | --- |
+| `AWS_REGION` | Region where Bedrock model access is enabled (for example `us-east-1`). |
+| `AWS_ACCESS_KEY_ID` | Access key of the IAM user below. |
+| `AWS_SECRET_ACCESS_KEY` | Secret key of the IAM user below. |
+| `BEDROCK_MODEL_ID` | Model id or inference profile id to call (for example the id shown in the Bedrock console). |
+| `DAILY_GLOBAL_CAP` | Maximum lab attempts per day across all users. Defaults to `100`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Used by the lab route to write `lab_attempts` and call `check_lab_limits`. Server only. |
+
+### AWS setup
+
+1. In the AWS console, open **Amazon Bedrock → Model access** (in the region you set in `AWS_REGION`) and request access to the model you chose. Wait until it shows **Access granted**.
+2. Create an IAM user for the app with no console access and this policy. Replace the region, account id and model id. If you use an inference profile, also allow the foundation models it routes to.
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": ["bedrock:InvokeModel"],
+         "Resource": [
+           "arn:aws:bedrock:<region>::foundation-model/<model-id>"
+         ]
+       }
+     ]
+   }
+   ```
+
+   The app calls the model through the Converse API, which is authorized by `bedrock:InvokeModel`. Add `bedrock:Converse` only if your account's IAM reference lists it. Do not grant `bedrock:*` or `Resource: "*"`.
+3. Create an access key for that user and put it in `.env.local`.
+4. Apply the fourth migration, `20250101000004_student_lab.sql` (listed in the Supabase setup above).
+
+### Budget alert
+
+Set this up before sharing the app:
+
+1. Open **Billing and Cost Management → Budgets → Create budget**.
+2. Choose a **Cost budget** with a small monthly amount (for example 5 USD).
+3. Add alerts at 50% and 100% of actual spend, and one at 100% forecasted, sent to your email.
+
+A budget alert only notifies you, it does not stop spending. The limits below are the actual protection.
+
+### Limits
+
+- Per user: 3 attempts per day. The day is the Europe/Madrid calendar day, so it resets at Madrid midnight.
+- Global: `DAILY_GLOBAL_CAP` attempts per day across all users.
+- Every attempt counts, including rejected and failed ones. Offensive topics are rejected before the model is called and do not use an attempt.
+- Creatures with 3 reports are hidden.
 
 ## Getting Started
 

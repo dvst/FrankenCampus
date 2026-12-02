@@ -1,0 +1,141 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Write the third SQL migration (lab_attempts, creature_reports, creatures.hidden, the hide trigger,": [
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169646197
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169650377
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169686826
+      }
+    ],
+    "2. Write lib/lab.ts with containsBlockedWord, validateTopic, validateSelection and validateModelOutput, plus unit tests.": [
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169646276
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169689414
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169740519
+      }
+    ],
+    "3. Install @aws-sdk/client-bedrock-runtime and write lib/bedrock.ts, which calls the model once and returns the raw text.": [
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169646310
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169743137
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169901422
+      }
+    ],
+    "4. Write the /api/lab route handler following the request flow in the design.": [
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169646342
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169907834
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796170014150
+      }
+    ],
+    "5. Build the /lab page with the selector, topic box, remaining-attempts indicator and result message.": [
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169646393
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796170017633
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796170124576
+      }
+    ],
+    "6. Add the Report button on the creature detail page, with the one-report-per-user rule.": [
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169646423
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796170127421
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796170229537
+      }
+    ],
+    "7. Filter hidden creatures out of the feed and the detail page.": [
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169646474
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796170232221
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796170259748
+      }
+    ],
+    "8. Update the README with the AWS setup and the budget alert.": [
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796169646502
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796170262499
+      },
+      {
+        "executionId": "9aeb1822-60cd-4d06-a351-8f2c342c4e82",
+        "chatSessionId": "sess_29e8d3d9-86b0-4d3d-84ca-2a88aca6bed1",
+        "timestamp": 1796170293327
+      }
+    ]
+  }
+}

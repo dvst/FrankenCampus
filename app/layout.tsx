@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import CreditsWidget from "./components/CreditsWidget";
 import Footer from "./components/Footer";
 import NotificationBell from "./components/NotificationBell";
 import SessionBootstrap from "./components/SessionBootstrap";
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main className={styles.main}>{children}</main>
           <Footer />
         </div>
+        <CreditsWidget />
       </body>
     </html>
   );

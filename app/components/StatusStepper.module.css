@@ -23,17 +23,17 @@
   font-size: 0.8rem;
 }
 .done {
-  color: #166534;
+  color: var(--success);
 }
 .done .marker {
-  background: #dcfce7;
+  background: var(--success-bg);
 }
 .current {
-  color: #1d4ed8;
+  color: var(--info);
   font-weight: 600;
 }
 .current .marker {
-  background: #dbeafe;
+  background: var(--info-bg);
 }
 .srOnly {
   position: absolute;

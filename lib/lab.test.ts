@@ -75,6 +75,13 @@ describe("validateModelOutput", () => {
       reason: "off-topic",
     });
   });
+  it("treats rejected: true as a refusal even with otherwise valid fields", () => {
+    const r = validateModelOutput({ ...good, rejected: true, reason: "nope" }, ["a", "b"]);
+    expect(r).toEqual({ ok: false, rejected: true, reason: "nope" });
+  });
+  it("accepts rejected: false", () => {
+    expect(validateModelOutput({ ...good, rejected: false }, ["a", "b"]).ok).toBe(true);
+  });
   it("rejects non-objects and bad status", () => {
     expect(validateModelOutput(null, ["a"]).ok).toBe(false);
     expect(validateModelOutput([], ["a"]).ok).toBe(false);

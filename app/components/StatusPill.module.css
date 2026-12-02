@@ -7,19 +7,20 @@
   font-weight: 500;
   white-space: nowrap;
 }
+/* Status is also conveyed by the text label, never by colour alone. */
 .proposed {
-  color: #475569;
-  background: #f1f5f9;
+  color: var(--muted);
+  background: var(--surface-2);
 }
 .voted {
-  color: #1d4ed8;
-  background: #dbeafe;
+  color: var(--info);
+  background: var(--info-bg);
 }
 .stitching {
-  color: #92400e;
-  background: #fef3c7;
+  color: var(--orange);
+  background: var(--warn-bg);
 }
 .alive {
-  color: #166534;
-  background: #dcfce7;
+  color: var(--success);
+  background: var(--success-bg);
 }

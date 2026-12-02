@@ -129,7 +129,8 @@ export function validateModelOutput(
   }
   const o = json as Record<string, unknown>;
 
-  if (o.status === "rejected") {
+  // Optional `rejected: true` (or the legacy status "rejected") means refuse and save nothing.
+  if (o.rejected === true || o.status === "rejected") {
     return {
       ok: false,
       rejected: true,

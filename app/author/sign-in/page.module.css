@@ -19,10 +19,11 @@
 }
 .submit {
   padding: 0.4rem 0.8rem;
-  border: 1px solid #1d4ed8;
+  border: 1px solid var(--accent);
   border-radius: 999px;
-  background: #1d4ed8;
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
 }
@@ -33,5 +34,5 @@
 .error {
   margin: 0;
   font-size: 0.85rem;
-  color: #b91c1c;
+  color: var(--danger);
 }

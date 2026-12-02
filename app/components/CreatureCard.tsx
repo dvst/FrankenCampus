@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Association, Creature } from "@/lib/types";
 import { progressText } from "@/lib/progress";
 import AssociationBadge from "./AssociationBadge";
+import CreatureSprite from "./CreatureSprite";
 import StatusPill from "./StatusPill";
 import VoteButton from "./VoteButton";
 import styles from "./CreatureCard.module.css";
@@ -25,6 +26,14 @@ export default function CreatureCard({
   return (
     <div className={styles.card}>
       <Link href={`/creatures/${creature.id}`} className={styles.link}>
+        <div className={styles.sprite}>
+          <CreatureSprite
+            id={creature.id}
+            associationIds={creature.associationIds}
+            title={creature.title}
+            size={64}
+          />
+        </div>
         <h2 className={styles.title}>{creature.title}</h2>
         <p className={styles.meta}>
           {creature.format} · {creature.topic}

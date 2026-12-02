@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "compare-models": "tsx --require ./scripts/stub-server-only.cjs --env-file=.env.local scripts/compare-models.ts",
     "seed": "tsx --env-file=.env.local scripts/seed.ts"
   },
   "dependencies": {

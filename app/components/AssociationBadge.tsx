@@ -17,10 +17,19 @@ function textColor(hex: string): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return "#fff";
   const n = parseInt(m[1], 16);
-  const r = (n >> 16) & 255;
-  const g = (n >> 8) & 255;
-  const b = n & 255;
-  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#111" : "#fff";
+  const lum = luminance((n >> 16) & 255, (n >> 8) & 255, n & 255);
+  // WCAG contrast of black text vs white text; take the better one (always >= 4.58).
+  const withBlack = (lum + 0.05) / 0.05;
+  const withWhite = 1.05 / (lum + 0.05);
+  return withBlack >= withWhite ? "#000" : "#fff";
+}
+
+function luminance(r: number, g: number, b: number): number {
+  const c = [r, g, b].map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 }
 
 export default function AssociationBadge({

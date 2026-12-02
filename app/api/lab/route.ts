@@ -1,12 +1,22 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { callBedrock } from "@/lib/bedrock";
+import { callBedrock, isLabError, parseModelJson } from "@/lib/bedrock";
 import {
   containsBlockedWord,
   validateModelOutput,
   validateSelection,
   validateTopic,
 } from "@/lib/lab";
+import {
+  REJECTION_WINDOW_MINUTES,
+  dailyLimitFor,
+  decideLimits,
+  isJudgeCode,
+  parseGlobalCap,
+  remainingFor,
+  resetLabel,
+  type Tier,
+} from "@/lib/limits";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,25 +24,44 @@ import { createClient } from "@/lib/supabase/server";
 // remaining attempts so the page can show them before any submission.
 // Every response carries `remaining` (requirement 4.5).
 
+// Worst case is 3 model attempts (main, retry, fallback) at 15 s each, so 60 s covers it.
+export const maxDuration = 60;
 
-const USER_DAILY_LIMIT = 3;
-const DEFAULT_GLOBAL_CAP = 100;
+const JUDGE_HEADER = "x-judge-code";
 
 const MESSAGES = {
-  limit: "Your lab needs to recharge. Come back tomorrow.",
+  blockedTemp:
+    "Too many ideas were turned away in a short time. Please wait a few minutes and try again.",
   retry: "The lab could not stitch a valid creature this time. Please try again.",
+  unavailable:
+    "Amazon Bedrock is unavailable right now, so the lab can't stitch your creature. Retry, or try demo mode.",
   blocked:
     "That topic includes words we can't use. Please rephrase it in a respectful, educational way.",
   rejected:
-    "The lab couldn't turn that idea into a creature. Try a respectful, educational topic.",
+    "The lab couldn't turn that idea into a creature. Please rephrase it as a respectful, educational topic.",
   ok: "Your creature is alive and waiting for votes!",
 } as const;
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
 function globalCap(): number {
-  const n = Number.parseInt(process.env.DAILY_GLOBAL_CAP ?? "", 10);
-  return Number.isFinite(n) && n >= 0 ? n : DEFAULT_GLOBAL_CAP;
+  return parseGlobalCap(process.env.DAILY_GLOBAL_CAP);
+}
+
+function limitMessage(): string {
+  return `The lab is resting for today. It wakes up at ${resetLabel()}. You can try demo mode meanwhile.`;
+}
+
+/**
+ * Tier from the judge code header. The code is compared on the server against
+ * JUDGE_ACCESS_CODE, which is never sent to the browser.
+ */
+function resolveTier(request: Request): { tier: Tier; codeInvalid: boolean } {
+  const supplied = request.headers.get(JUDGE_HEADER);
+  if (isJudgeCode(supplied, process.env.JUDGE_ACCESS_CODE)) {
+    return { tier: "judge", codeInvalid: false };
+  }
+  return { tier: "friend", codeInvalid: Boolean(supplied?.trim()) };
 }
 
 /** Today's calendar date in Europe/Madrid, as YYYY-MM-DD (matches lab_attempts.attempt_day). */
@@ -45,36 +74,45 @@ function madridToday(): string {
   }).format(new Date());
 }
 
-async function remainingAttempts(
-  admin: AdminClient,
-  userId: string,
-): Promise<number> {
-  const { count, error } = await admin
-    .from("lab_attempts")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .eq("attempt_day", madridToday());
+type Counts = {
+  userAttemptsToday: number;
+  globalAttemptsToday: number;
+  recentRejections: number;
+};
+
+async function loadCounts(admin: AdminClient, userId: string): Promise<Counts> {
+  const day = madridToday();
+  const since = new Date(
+    Date.now() - REJECTION_WINDOW_MINUTES * 60_000,
+  ).toISOString();
+  const [user, all, rejected] = await Promise.all([
+    admin
+      .from("lab_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("attempt_day", day),
+    admin
+      .from("lab_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("attempt_day", day),
+    admin
+      .from("lab_rejections")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .gte("created_at", since),
+  ]);
+  const error = user.error ?? all.error ?? rejected.error;
   if (error) throw new Error(`Could not count attempts: ${error.message}`);
-  return Math.max(0, USER_DAILY_LIMIT - (count ?? 0));
+  return {
+    userAttemptsToday: user.count ?? 0,
+    globalAttemptsToday: all.count ?? 0,
+    recentRejections: rejected.count ?? 0,
+  };
 }
 
-/** Parses model text as JSON, tolerating code fences and surrounding prose. */
-function parseModelJson(text: string): unknown {
-  let s = text.trim();
-  const fenced = s.match(/^```[a-zA-Z]*\s*([\s\S]*?)\s*```$/);
-  if (fenced) s = fenced[1].trim();
-  try {
-    return JSON.parse(s);
-  } catch {
-    const start = s.indexOf("{");
-    const end = s.lastIndexOf("}");
-    if (start === -1 || end <= start) return undefined;
-    try {
-      return JSON.parse(s.slice(start, end + 1));
-    } catch {
-      return undefined;
-    }
-  }
+async function recordRejection(admin: AdminClient, userId: string) {
+  const { error } = await admin.from("lab_rejections").insert({ user_id: userId });
+  if (error) console.error("[lab] rejection log failed", error);
 }
 
 function slugify(title: string): string {
@@ -100,7 +138,7 @@ async function getUserId(): Promise<string | null> {
   return data.user.id;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const userId = await getUserId();
   if (!userId) {
     return NextResponse.json(
@@ -109,8 +147,16 @@ export async function GET() {
     );
   }
   try {
-    const remaining = await remainingAttempts(createAdminClient(), userId);
-    return NextResponse.json({ remaining, limit: USER_DAILY_LIMIT });
+    const { tier, codeInvalid } = resolveTier(request);
+    const counts = await loadCounts(createAdminClient(), userId);
+    const remaining = remainingFor({ tier, ...counts, globalCap: globalCap() });
+    return NextResponse.json({
+      remaining,
+      limit: dailyLimitFor(tier),
+      tier,
+      codeInvalid,
+      message: remaining === 0 ? limitMessage() : undefined,
+    });
   } catch {
     return NextResponse.json(
       { error: "server-error", message: MESSAGES.retry, remaining: 0 },
@@ -129,11 +175,15 @@ export async function POST(request: Request) {
     );
   }
 
+  const { tier } = resolveTier(request);
+  const cap = globalCap();
   let admin: AdminClient;
+  let counts: Counts;
   let remaining: number;
   try {
     admin = createAdminClient();
-    remaining = await remainingAttempts(admin, userId);
+    counts = await loadCounts(admin, userId);
+    remaining = remainingFor({ tier, ...counts, globalCap: cap });
   } catch (e) {
     console.error("[lab] setup failed", e);
     return NextResponse.json(
@@ -200,20 +250,17 @@ export async function POST(request: Request) {
 
   // 3. Offensive-word filter before any model call. Does not use an attempt.
   if (containsBlockedWord(topic)) {
+    await recordRejection(admin, userId);
     return json({ status: "rejected", message: MESSAGES.blocked }, 200, remaining);
   }
 
-  // 4. Limit check in the database, before the model call.
-  const { data: allowed, error: limitError } = await admin.rpc("check_lab_limits", {
-    p_user: userId,
-    p_global_cap: globalCap(),
-  });
-  if (limitError) {
-    console.error("[lab] check_lab_limits failed", limitError);
-    return json({ error: "server-error", message: MESSAGES.retry }, 500, remaining);
-  }
-  if (allowed !== true) {
-    return json({ status: "limit", message: MESSAGES.limit }, 429, remaining);
+  // 4. Limit check on the server, before the model call (tiers, global cap, temporary block).
+  const decision = decideLimits({ tier, ...counts, globalCap: cap });
+  if (!decision.allowed) {
+    if (decision.reason === "temp_block") {
+      return json({ status: "blocked", message: MESSAGES.blockedTemp }, 429, remaining);
+    }
+    return json({ status: "limit", message: limitMessage() }, 429, remaining);
   }
 
   // 5. Record the attempt as "failed" first, so a crash still counts.
@@ -236,7 +283,7 @@ export async function POST(request: Request) {
     if (error) console.error("[lab] attempt update failed", error);
   };
 
-  // 6. One Bedrock call.
+  // 6. Bedrock call (main model, one retry, then fallback).
   let raw: string;
   try {
     raw = await callBedrock({
@@ -245,7 +292,15 @@ export async function POST(request: Request) {
     });
   } catch (e) {
     console.error("[lab] bedrock failed", e);
-    return json({ status: "failed", message: MESSAGES.retry }, 502, remaining);
+    return json(
+      {
+        status: "failed",
+        error: isLabError(e) ? e.code : "model_unavailable",
+        message: MESSAGES.unavailable,
+      },
+      502,
+      remaining,
+    );
   }
 
   // 7. Parse and validate. The model must not choose associations, so the
@@ -262,6 +317,7 @@ export async function POST(request: Request) {
   if (!result.ok) {
     if (result.rejected) {
       await finish("rejected");
+      await recordRejection(admin, userId);
       // Nothing is saved. The model's reason is shown only as a friendly note.
       return json({ status: "rejected", message: MESSAGES.rejected }, 200, remaining);
     }
@@ -275,6 +331,7 @@ export async function POST(request: Request) {
     containsBlockedWord(creature.topic)
   ) {
     await finish("rejected");
+    await recordRejection(admin, userId);
     return json({ status: "rejected", message: MESSAGES.rejected }, 200, remaining);
   }
 

@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
+import CardSkeleton from "@/app/components/CardSkeleton";
 import AssociationBadge from "@/app/components/AssociationBadge";
+import CreatureSprite from "@/app/components/CreatureSprite";
 import StatusPill from "@/app/components/StatusPill";
 import StatusStepper from "@/app/components/StatusStepper";
 import ReportButton from "@/app/components/ReportButton";
@@ -22,7 +24,7 @@ export default function CreaturePage({
   params: Promise<{ creatureId: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Loading creature…</p>}>
+    <Suspense fallback={<CardSkeleton count={1} label="Loading creature…" />}>
       <CreatureContent params={params} />
     </Suspense>
   );
@@ -51,6 +53,13 @@ async function CreatureContent({
 
   return (
     <>
+      <CreatureSprite
+        id={creature.id}
+        associationIds={creature.associationIds}
+        title={creature.title}
+        size={160}
+        alive={creature.status === "alive"}
+      />
       <h1>{creature.title}</h1>
       <p className={styles.meta}>
         {creature.format} · {creature.topic} <StatusPill status={creature.status} />

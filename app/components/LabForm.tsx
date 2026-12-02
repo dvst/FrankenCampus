@@ -9,6 +9,10 @@ import {
   TOPIC_MAX,
   TOPIC_MIN,
 } from "@/lib/lab";
+import { pickDemoCreature, type DemoCreature } from "@/lib/demo-creatures";
+import CreatureSprite from "./CreatureSprite";
+import CelebrationMessage from "./CelebrationMessage";
+import { useOncePerSession } from "./useOncePerSession";
 import styles from "./LabForm.module.css";
 
 type AssociationOption = { id: string; displayName: string };
@@ -17,10 +21,19 @@ type DegreeOption = { id: string; name: string };
 type Result =
   | { kind: "ok"; message: string; href: string }
   | { kind: "info"; message: string }
-  | { kind: "error"; message: string };
+  | { kind: "limit"; message: string }
+  | { kind: "error"; message: string }
+  | { kind: "network" }
+  | { kind: "cancelled" }
+  | { kind: "unavailable"; message: string };
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
-const LIMIT_MESSAGE = "Your lab needs to recharge. Come back tomorrow.";
+const LIMIT_MESSAGE = "The lab is resting for today. Try demo mode meanwhile.";
+
+function judgeHeaders(code: string): Record<string, string> {
+  const trimmed = code.trim();
+  return trimmed ? { "x-judge-code": trimmed } : {};
+}
 
 export default function LabForm({
   associations,
@@ -36,20 +49,33 @@ export default function LabForm({
   const [limit, setLimit] = useState<number | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [pending, setPending] = useState(false);
+  const [judgeCode, setJudgeCode] = useState("");
+  const [codeStatus, setCodeStatus] = useState<"none" | "judge" | "invalid">("none");
+  const [demo, setDemo] = useState<DemoCreature | null>(null);
+  const [limitMessage, setLimitMessage] = useState(LIMIT_MESSAGE);
+  const [celebrate, setCelebrate] = useState(false);
+  const claimCelebration = useOncePerSession("celebration");
   const busy = useRef(false);
+  const controller = useRef<AbortController | null>(null);
 
-  // Remaining attempts are shown before any submit.
+  // Remaining attempts are shown before any submit, and refreshed when the code changes.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         await sessionReady();
-        const res = await fetch("/api/lab");
+        const res = await fetch("/api/lab", { headers: judgeHeaders(judgeCode) });
         if (!res.ok) return;
         const data = await res.json();
         if (cancelled) return;
         if (typeof data.remaining === "number") setRemaining(data.remaining);
         if (typeof data.limit === "number") setLimit(data.limit);
+        if (typeof data.message === "string" && data.message) {
+          setLimitMessage(data.message);
+        }
+        setCodeStatus(
+          data.tier === "judge" ? "judge" : data.codeInvalid ? "invalid" : "none",
+        );
       } catch {
         // The indicator stays in its loading state.
       }
@@ -57,7 +83,11 @@ export default function LabForm({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [judgeCode]);
+
+  function onJudgeCodeChange(value: string) {
+    setJudgeCode(value);
+  }
 
   const trimmedLength = topic.trim().length;
   const topicValid = trimmedLength >= TOPIC_MIN && trimmedLength <= TOPIC_MAX;
@@ -83,11 +113,15 @@ export default function LabForm({
     busy.current = true;
     setPending(true);
     setResult(null);
+    setDemo(null);
+    const ctrl = new AbortController();
+    controller.current = ctrl;
     try {
       await sessionReady();
       const res = await fetch("/api/lab", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
+        headers: { "Content-Type": "application/json", ...judgeHeaders(judgeCode) },
         body: JSON.stringify({
           associationIds: selected,
           degreeId,
@@ -101,21 +135,43 @@ export default function LabForm({
           ? data.message
           : GENERIC_ERROR;
       if (res.status === 429 || data.status === "limit") {
-        setResult({ kind: "info", message: message || LIMIT_MESSAGE });
+        setLimitMessage(message || LIMIT_MESSAGE);
+        setResult({ kind: "limit", message: message || LIMIT_MESSAGE });
       } else if (res.ok && data.status === "ok" && typeof data.href === "string") {
         setResult({ kind: "ok", message, href: data.href });
+        if (claimCelebration()) setCelebrate(true);
       } else if (res.ok && data.status === "rejected") {
         setResult({ kind: "info", message });
+      } else if (data.error === "model_unavailable") {
+        setDemo(null);
+        setResult({ kind: "unavailable", message });
       } else {
         setResult({ kind: "error", message });
       }
-    } catch {
-      setResult({ kind: "error", message: GENERIC_ERROR });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setResult({ kind: "cancelled" });
+      } else {
+        setResult({ kind: "network" });
+      }
     } finally {
+      controller.current = null;
       busy.current = false;
       setPending(false);
     }
   }
+
+  const demoButton = (
+    <div className={styles.bannerActions}>
+      <button
+        type="button"
+        className={styles.secondary}
+        onClick={() => setDemo((d) => pickDemoCreature(d?.id))}
+      >
+        Try demo mode
+      </button>
+    </div>
+  );
 
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
@@ -124,7 +180,32 @@ export default function LabForm({
           ? "Checking your remaining attempts…"
           : `Attempts left today: ${remaining}${limit !== null ? ` of ${limit}` : ""}`}
       </p>
-      {outOfAttempts && <p className={styles.info}>{LIMIT_MESSAGE}</p>}
+      {outOfAttempts && result?.kind !== "limit" && (
+        <div className={styles.banner} role="status">
+          <p className={styles.bannerTitle}>
+            <span aria-hidden="true">🌙</span> {limitMessage}
+          </p>
+          {demoButton}
+        </div>
+      )}
+
+      <label className={styles.field}>
+        Judge code (optional)
+        <input
+          type="password"
+          name="judgeCode"
+          autoComplete="off"
+          value={judgeCode}
+          onChange={(e) => onJudgeCodeChange(e.target.value)}
+          disabled={pending}
+        />
+        {codeStatus === "judge" && (
+          <span className={styles.hint}>Judge code accepted.</span>
+        )}
+        {codeStatus === "invalid" && (
+          <span className={styles.countBad}>That code is not valid.</span>
+        )}
+      </label>
 
       <fieldset className={styles.fieldset} disabled={pending}>
         <legend>
@@ -195,6 +276,18 @@ export default function LabForm({
       <button type="submit" className={styles.submit} disabled={!canSubmit}>
         {pending ? "Stitching…" : "Create creature"}
       </button>
+      {pending && (
+        <div className={styles.thinking} role="status">
+          <span aria-hidden="true">🧪</span> Stitching your creature...{" "}
+          <button
+            type="button"
+            className={styles.secondary}
+            onClick={() => controller.current?.abort()}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
 
       {result?.kind === "ok" && (
         <p role="status" className={styles.success}>
@@ -202,10 +295,74 @@ export default function LabForm({
           <Link href={result.href}>See your creature</Link>
         </p>
       )}
+      {celebrate && result?.kind === "ok" && (
+        <CelebrationMessage kind="saved" onDismiss={() => setCelebrate(false)} />
+      )}
+      {result?.kind === "limit" && (
+        <div role="status" className={styles.banner}>
+          <p className={styles.bannerTitle}>
+            <span aria-hidden="true">🌙</span> {result.message}
+          </p>
+          {demoButton}
+        </div>
+      )}
+      {result?.kind === "cancelled" && (
+        <p role="status" className={styles.info}>
+          Cancelled. Nothing was saved to the graveyard.
+        </p>
+      )}
+      {result?.kind === "network" && (
+        <div role="alert" className={styles.banner}>
+          <p className={styles.bannerTitle}>
+            <span aria-hidden="true">🪦</span> The graveyard is unreachable
+          </p>
+          <p className={styles.bannerText}>
+            We could not reach the lab. Check your connection and try again.
+          </p>
+          <div className={styles.bannerActions}>
+            <button type="submit" className={styles.submit} disabled={!canSubmit}>
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
       {result?.kind === "info" && (
         <p role="status" className={styles.info}>
           {result.message}
         </p>
+      )}
+      {result?.kind === "unavailable" && (
+        <div role="alert" className={styles.banner}>
+          <p className={styles.bannerTitle}>Amazon Bedrock is unavailable</p>
+          <p className={styles.bannerText}>{result.message}</p>
+          <div className={styles.bannerActions}>
+            <button
+              type="submit"
+              className={styles.submit}
+              disabled={!canSubmit}
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              className={styles.secondary}
+              onClick={() => setDemo((d) => pickDemoCreature(d?.id))}
+            >
+              Try demo mode
+            </button>
+          </div>
+        </div>
+      )}
+      {demo && (
+        <article className={styles.demo} aria-label="Example creature">
+          <p className={styles.demoLabel}>Example creature (demo mode, not saved)</p>
+          <CreatureSprite id={demo.id} associationIds={[]} title={demo.title} size={96} />
+          <h3 className={styles.demoTitle}>{demo.title}</h3>
+          <p>{demo.summary}</p>
+          <p className={styles.hint}>
+            Format: {demo.format} · Topic: {demo.topic}
+          </p>
+        </article>
       )}
       {result?.kind === "error" && (
         <p role="alert" className={styles.error}>

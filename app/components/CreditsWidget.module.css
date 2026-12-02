@@ -1,0 +1,60 @@
+.root {
+  position: fixed;
+  right: calc(0.75rem + env(safe-area-inset-right));
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 40; /* below modals (50+) */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.button {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--fg);
+  font-weight: 700;
+  font-style: italic;
+  cursor: pointer;
+}
+.card {
+  max-width: min(18rem, calc(100vw - 1.5rem));
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.875rem;
+}
+.signature {
+  margin: 0 0 0.5rem;
+}
+.links {
+  margin: 0 0 0.75rem;
+  padding-left: 1.1rem;
+}
+.close {
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.375rem;
+  background: var(--surface-2);
+  color: var(--fg);
+  cursor: pointer;
+}
+@keyframes credits-wiggle {
+  0%, 100% { transform: scale(1) rotate(0); }
+  25% { transform: scale(1.15) rotate(-8deg); }
+  75% { transform: scale(1.15) rotate(8deg); }
+}
+.pulse {
+  animation: credits-wiggle 0.5s ease-in-out 4;
+  border-color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}

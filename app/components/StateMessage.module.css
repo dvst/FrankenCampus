@@ -1,0 +1,21 @@
+.box {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  padding: 2rem 1rem;
+  border: 1px dashed var(--orange);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: center;
+}
+.danger {
+  border: 2px solid var(--danger);
+}
+.title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.box p {
+  margin: 0;
+}

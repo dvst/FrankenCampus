@@ -6,10 +6,10 @@
 }
 .button {
   padding: 0.3rem 0.8rem;
-  border: 1px solid #94a3b8;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
-  background: #fff;
-  color: #334155;
+  background: var(--surface);
+  color: var(--fg);
   font-size: 0.85rem;
   cursor: pointer;
 }
@@ -20,5 +20,5 @@
 .error {
   margin: 0;
   font-size: 0.8rem;
-  color: #b91c1c;
+  color: var(--danger);
 }

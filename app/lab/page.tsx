@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
+import CardSkeleton from "@/app/components/CardSkeleton";
 import LabForm from "@/app/components/LabForm";
 import { getAssociations, getDegrees } from "@/lib/queries";
 
@@ -11,7 +12,7 @@ export default function LabPage() {
         Combine 2 or 3 associations, pick your degree and describe what you want
         to practise. The lab will stitch one creature for others to vote on.
       </p>
-      <Suspense fallback={<p>Loading lab…</p>}>
+      <Suspense fallback={<CardSkeleton count={1} label="Loading lab…" />}>
         <LabContent />
       </Suspense>
     </>

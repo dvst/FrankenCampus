@@ -1,0 +1,45 @@
+name: Keep alive
+
+# Pings the deployed site every 3 to 4 days. The /api/health route reads a small
+# piece of public data from Supabase (rotating between creatures, degrees and
+# associations), so this also keeps the Supabase project from pausing.
+# The workflow fails, and GitHub emails the owner, on any non-2xx answer.
+
+on:
+  schedule:
+    # Different hours on purpose: Mon 06:17, Thu 15:43, Sat 23:09 UTC.
+    # Gaps between runs: about 3.4, 2.3 and 1.3 days, so never longer than 4 days.
+    - cron: "17 6 * * 1"
+    - cron: "43 15 * * 4"
+    - cron: "9 23 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /api/health
+        env:
+          # Repository variable (Settings, Secrets and variables, Actions, Variables).
+          # Example value: https://your-app.vercel.app  (no trailing path)
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SITE_URL:-}" ]; then
+            echo "::error::Repository variable SITE_URL is not set."
+            exit 1
+          fi
+          # Short random delay so runs do not hit at the exact same second.
+          sleep $((RANDOM % 30))
+          url="${SITE_URL%/}/api/health"
+          echo "Checking ${url}"
+          # --fail makes curl exit non-zero on 4xx and 5xx. Retry covers cold starts.
+          curl --fail --silent --show-error --location \
+            --max-time 30 --retry 2 --retry-delay 10 --retry-all-errors \
+            --output response.json "$url"
+          cat response.json
+          echo

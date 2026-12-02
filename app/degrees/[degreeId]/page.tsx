@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import CardSkeleton from "@/app/components/CardSkeleton";
+import StateMessage from "@/app/components/StateMessage";
 import CreatureCard from "@/app/components/CreatureCard";
 import {
   getAssociations,
@@ -18,7 +20,7 @@ export default function DegreePage({
   params: Promise<{ degreeId: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Loading creatures…</p>}>
+    <Suspense fallback={<CardSkeleton label="Loading creatures…" />}>
       <DegreeContent params={params} />
     </Suspense>
   );
@@ -45,10 +47,13 @@ async function DegreeContent({
     <>
       <h1>{degree.name}</h1>
       {feed.length === 0 ? (
-        <div className={styles.empty}>
-          <p>No creatures here yet. The lab is quiet for now.</p>
-          <Link href="/">Pick another degree</Link>
-        </div>
+        <StateMessage icon="⚗️" title="No creatures here yet">
+          <p>Be the first to stitch one for this degree.</p>
+          <p>
+            <Link href="/lab">Propose the first creature</Link> ·{" "}
+            <Link href="/">Pick another degree</Link>
+          </p>
+        </StateMessage>
       ) : (
         <ul className={styles.list}>
           {feed.map((c) => (

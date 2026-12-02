@@ -1,0 +1,210 @@
+
+> frankencampus@0.1.0 compare-models
+> tsx --require ./scripts/stub-server-only.cjs --env-file=.env.local scripts/compare-models.ts
+
+
+===== us.amazon.nova-2-lite-v1:0 =====
+#1 1339ms valid=true strictJSON=false
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Taller de Robótica: Clasificador de Residuos con IA",
+ "summary": "Un taller práctico donde los estudiantes diseñarán y construirán un robot sencillo que clasifique residuos del campus utilizando técnicas básicas de inteligencia artificial. Los participantes aprenderán conceptos de robótica, sensores, y algoritmos de clasificación.",
+ "format": "workshop",
+ "topic": "Robótica e Inteligencia Artificial"
+}
+#2 1230ms valid=true strictJSON=false
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Mock Trial on AI-Generated Intellectual Property",
+ "summary": "Students participate in a simulated trial debating the legal ownership and intellectual property rights of works created by AI systems. This activity fosters critical thinking, legal analysis, and public speaking skills while exploring current challenges in technology and law.",
+ "format": "mock-trial",
+ "topic": "Derecho y Debate"
+}
+#3 1346ms valid=true strictJSON=false
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Charla sobre primeros auxilios básicos para estudiantes",
+ "summary": "Una charla interactiva diseñada para enseñar a los estudiantes universitarios técnicas esenciales de primeros auxilios. Cubrirá temas como lesiones comunes, hemorragias, quemaduras y cómo reaccionar en emergencias hasta la llegada de profesionales de salud.",
+ "format": "talk",
+ "topic": "Medicina y Salud"
+}
+#4 1296ms valid=true strictJSON=false
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Ciberseguridad Hackathon: En busca de vulnerabilidades",
+ "summary": "Un hackathon de 24 horas donde los estudiantes trabajan en equipos para identificar y solucionar vulnerabilidades en una aplicación de ejemplo. Este evento fomenta habilidades prácticas en pensamiento crítico, colaboración y técnicas de ciberseguridad.",
+ "format": "hackathon",
+ "topic": "Ciberseguridad"
+}
+#5 1148ms valid=true strictJSON=false
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Taller de Compostaje y Huerto Urbano",
+ "summary": "Un taller práctico que enseña técnicas de compostaje y la creación de huertos urbanos, promoviendo la sostenibilidad y el uso eficiente de recursos en entornos universitarios.",
+ "format": "workshop",
+ "topic": "Biología y Sostenibilidad"
+}
+#6 1215ms valid=true strictJSON=false
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Maratón de Creación de Plan de Negocio Universitario",
+ "summary": "Una maratón intensiva donde los estudiantes trabajan en equipos para desarrollar un plan de negocio para una startup universitaria. Incluye sesiones de mentoría, talleres de pitch y evaluación de proyectos.",
+ "format": "hackathon",
+ "topic": "Emprendimiento y Economía"
+}
+#7 1010ms valid=true strictJSON=false
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Taller de maquetas con materiales reciclados",
+ "summary": "Un taller práctico donde los estudiantes de arquitectura aprenderán a crear maquetas utilizando materiales reciclados. Fomentará la sostenibilidad, la creatividad y las habilidades técnicas.",
+ "format": "workshop",
+ "topic": "Arquitectura sostenible"
+}
+#8 1281ms valid=true strictJSON=false
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Explorando Agujeros Negros: Observación con Telescopios",
+ "summary": "Esta charla introductoria aborda los conceptos fundamentales de los agujeros negros desde la perspectiva de la física y la astronomía. Los estudiantes aprenderán sobre las propiedades únicas de los agujeros negros, cómo se forman y los métodos de observación utilizando telescopios y tecnologías actuales.",
+ "format": "talk",
+ "topic": "Física y Astronomía"
+}
+#9 1274ms valid=true strictJSON=false
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Taller de Gestión del Estrés para Época de Exámenes",
+ "summary": "Este taller práctico enseña técnicas de manejo del estrés durante períodos de exámenes, utilizando estrategias basadas en psicología para mejorar el bienestar emocional y el rendimiento académico.",
+ "format": "workshop",
+ "topic": "Psicología del estrés académico"
+}
+#10 1441ms valid=true strictJSON=false
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Game Jam de Monstruos: Diseño de Videojuegos",
+ "summary": "Un intenso hackaton de un fin de semana donde los estudiantes de Ingeniería Informática diseñan y desarrollan videojuegos con temática de monstruos. Los participantes aprenderán sobre diseño de juegos, programación, narrativa y trabajo en equipo.",
+ "format": "hackathon",
+ "topic": "Diseño y desarrollo de videojuegos"
+}
+SUMMARY us.amazon.nova-2-lite-v1:0: valid 10/10, strict 0/10, errors 0, avg 1258ms
+
+===== amazon.nova-pro-v1:0 =====
+#1 2292ms valid=true strictJSON=true
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Taller de Robótica: Construyendo un Robot Clasificador de Residuos",
+ "summary": "En este taller, los estudiantes aprenderán a diseñar y construir un robot capaz de clasificar residuos en el campus. Se cubrirán conceptos básicos de robótica y programación, así como la aplicación práctica de la inteligencia artificial para la clasificación de materiales. Los participantes trabajarán en equipos para ensamblar y programar sus robots, fomentando habilidades de trabajo en equipo y pensamiento crítico.",
+ "format": "workshop",
+ "topic": "Robótica y clasificación de residuos con inteligencia artificial"
+}
+#2 2508ms valid=true strictJSON=true
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Juicio Simulado: Propiedad Intelectual en Obras Generadas por Inteligencia Artificial",
+ "summary": "Los participantes explorarán los desafíos legales y éticos de la propiedad intelectual en el contexto de obras generadas por IA. A través de roles asignados, debates y argumentaciones, los estudiantes comprenderán mejor las implicaciones jurídicas y morales de esta tecnología emergente.",
+ "format": "mock-trial",
+ "topic": "Derecho de propiedad intelectual y ética en Inteligencia Artificial"
+}
+#3 2496ms valid=true strictJSON=true
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Taller de Primeros Auxilios Básicos para Estudiantes Universitarios",
+ "summary": "Este taller enseñará a los estudiantes las habilidades esenciales de primeros auxilios, incluyendo RCP, uso del desfibrilador, y manejo de heridas y emergencias. Se realizarán demostraciones prácticas y se proporcionará material informativo para garantizar la seguridad y preparación de los participantes en situaciones de emergencia.",
+ "format": "workshop",
+ "topic": "Medicina y Salud"
+}
+#4 2095ms valid=true strictJSON=true
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Hackathon de Ciberseguridad: Descubriendo Fallos en Aplicaciones",
+ "summary": "En este hackathon de 24 horas, los estudiantes trabajarán en equipos para identificar y solucionar vulnerabilidades en una aplicación de ejemplo. La actividad fomenta el pensamiento crítico, la colaboración y el aprendizaje práctico de ciberseguridad.",
+ "format": "hackathon",
+ "topic": "Ciberseguridad"
+}
+#5 1721ms valid=true strictJSON=true
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Taller de Compostaje y Huerto Urbano en la Facultad",
+ "summary": "Este taller enseñará a los estudiantes los fundamentos del compostaje y las técnicas para crear y mantener un huerto urbano. Se cubrirán aspectos de biología y sostenibilidad, promoviendo prácticas ecológicas en el entorno universitario.",
+ "format": "workshop",
+ "topic": "Biología y Sostenibilidad"
+}
+#6 1812ms valid=true strictJSON=true
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Hackathon: Desarrollo de Plan de Negocio para Startup Universitaria",
+ "summary": "En este hackathon, los estudiantes trabajarán en equipos para crear un plan de negocio completo para una startup basada en ideas innovadoras surgidas dentro de la universidad. Se evaluará la viabilidad económica, el modelo de negocio, y la estrategia de lanzamiento.",
+ "format": "hackathon",
+ "topic": "Economía y Emprendimiento"
+}
+#7 1808ms valid=true strictJSON=true
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Taller Creativo de Maquetas Arquitectónicas con Materiales Reciclados",
+ "summary": "En este taller, los estudiantes explorarán la arquitectura sostenible creando maquetas con materiales reciclados. Aprenderán técnicas de modelado, diseño y sostenibilidad, fomentando la creatividad y la conciencia ambiental.",
+ "format": "workshop",
+ "topic": "Arquitectura Sostenible y Reciclaje"
+}
+#8 1439ms valid=true strictJSON=true
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Explorando Agujeros Negros: Ciencia y Observación Astronómica",
+ "summary": "Una charla educativa que introduce a los estudiantes a la fascinante física de los agujeros negros, seguida de una sesión de observación astronómica con telescopio para una experiencia práctica.",
+ "format": "talk",
+ "topic": "Física y Astronomía"
+}
+#9 1978ms valid=true strictJSON=true
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Taller de Gestión del Estrés en Época de Exámenes",
+ "summary": "Este taller ofrece técnicas prácticas y psicológicas para manejar el estrés durante los períodos de exámenes. Los participantes aprenderán estrategias de relajación, organización del tiempo y métodos para mantener una mentalidad positiva. Se incluirán ejercicios de mindfulness y discusión en grupo para compartir experiencias y consejos.",
+ "format": "workshop",
+ "topic": "Gestión del Estrés y Bienestar Psicológico"
+}
+#10 1946ms valid=true strictJSON=true
+{
+ "status": "ok",
+ "rejected": false,
+ "reason": "",
+ "title": "Game Jam de Fin de Semana: Creando Monstruos en Videojuegos",
+ "summary": "Los participantes colaborarán en un game jam de 48 horas para diseñar y desarrollar un videojuego temático de monstruos. Se enfocará en la ingeniería informática y la creatividad en el diseño de videojuegos.",
+ "format": "hackathon",
+ "topic": "Ingeniería informática y desarrollo de videojuegos"
+}
+SUMMARY amazon.nova-pro-v1:0: valid 10/10, strict 10/10, errors 0, avg 2010ms

@@ -5,13 +5,13 @@
   font-size: 0.8rem;
 }
 .pending {
-  color: #475569;
+  color: var(--muted);
 }
 .accepted {
-  color: #166534;
+  color: var(--success);
 }
 .declined {
-  color: #b91c1c;
+  color: var(--danger);
 }
 .button {
   padding: 0.25rem 0.75rem;
@@ -32,6 +32,6 @@
 .error {
   margin: 0;
   flex-basis: 100%;
-  color: #b91c1c;
+  color: var(--danger);
   font-size: 0.85rem;
 }

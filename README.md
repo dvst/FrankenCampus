@@ -1,4 +1,12 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FrankenCampus
+
+FrankenCampus is a campus app where students stitch together creatures that combine student associations and a degree. Students vote on creatures, association authors accept or decline them, and an accepted creature comes alive. A lab page asks an Amazon Bedrock model to write a new creature, and each creature gets a deterministic pixel sprite in a Halloween theme.
+
+All associations, degrees, creatures and people in the seed data and demo creatures are fictional.
+
+- Live app: set your Vercel URL here after the first deploy, for example `https://<your-project>.vercel.app` (steps in [`docs/DEPLOY.md`](docs/DEPLOY.md)).
+- Stack: Next.js (App Router), Supabase (Postgres, anonymous auth), Amazon Bedrock (Converse API), Vercel.
+- License: [MIT](LICENSE).
 
 ## Supabase setup
 
@@ -12,6 +20,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
    - `20250101000002_associations_stitching.sql` (Phase 3: author membership, invites, responses, notifications, status recompute, `link_author` and `respond_to_creature` functions)
    - `20250101000003_author_panel_states.sql` (Phase 3: `author_panel_states` function for the association panel)
    - `20250101000004_student_lab.sql` (Phase 4: `lab_attempts`, `creature_reports`, `creatures.hidden`, the hide trigger and `check_lab_limits`)
+   - `20250101000005_lab_rejections.sql` (Phase 5: `lab_rejections`, used for the temporary block after repeated rejected topics)
 
    With the Supabase CLI: `supabase link --project-ref <your-ref>` then `supabase db push`. Without it, paste each file into the SQL editor and run them in the order above.
 5. (Phase 3) Create the invite codes file. It is gitignored, so real codes are never committed:
@@ -66,8 +75,10 @@ Set these in `.env.local` (see `.env.example`). They are server only.
 | `AWS_REGION` | Region where Bedrock model access is enabled (for example `us-east-1`). |
 | `AWS_ACCESS_KEY_ID` | Access key of the IAM user below. |
 | `AWS_SECRET_ACCESS_KEY` | Secret key of the IAM user below. |
-| `BEDROCK_MODEL_ID` | Model id or inference profile id to call (for example the id shown in the Bedrock console). |
+| `BEDROCK_MODEL_ID` | Main model. Defaults to `amazon.nova-pro-v1:0`. |
+| `BEDROCK_FALLBACK_MODEL_ID` | Fallback model, tried once if the main model fails. Defaults to `us.amazon.nova-2-lite-v1:0`. |
 | `DAILY_GLOBAL_CAP` | Maximum lab attempts per day across all users. Defaults to `100`. |
+| `JUDGE_ACCESS_CODE` | Optional. A long random string that unlocks the judge tier. Leave empty to disable judge mode. Never prefix it with `NEXT_PUBLIC_`. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Used by the lab route to write `lab_attempts` and call `check_lab_limits`. Server only. |
 
 ### AWS setup
@@ -94,6 +105,8 @@ Set these in `.env.local` (see `.env.example`). They are server only.
 3. Create an access key for that user and put it in `.env.local`.
 4. Apply the fourth migration, `20250101000004_student_lab.sql` (listed in the Supabase setup above).
 
+For the production IAM policy and the Vercel deploy steps, see `deploy/iam-policy.json` and `docs/DEPLOY.md`.
+
 ### Budget alert
 
 Set this up before sharing the app:
@@ -104,44 +117,51 @@ Set this up before sharing the app:
 
 A budget alert only notifies you, it does not stop spending. The limits below are the actual protection.
 
+### Models
+
+The lab calls the main model first (`BEDROCK_MODEL_ID`, default **Amazon Nova Pro**, `amazon.nova-pro-v1:0`). If it fails after one retry, it calls the fallback (`BEDROCK_FALLBACK_MODEL_ID`, default **Amazon Nova 2 Lite**, `us.amazon.nova-2-lite-v1:0`). If both fail, the lab shows an error banner and offers demo mode.
+
 ### Limits
 
-- Per user: 3 attempts per day. The day is the Europe/Madrid calendar day, so it resets at Madrid midnight.
-- Global: `DAILY_GLOBAL_CAP` attempts per day across all users.
-- Every attempt counts, including rejected and failed ones. Offensive topics are rejected before the model is called and do not use an attempt.
+Three limits apply to lab attempts, all checked on the server before the model is called:
+
+| Limit | Value |
+| --- | --- |
+| Friend tier (default), per user per day | 3 attempts |
+| Judge tier (request carries the `JUDGE_ACCESS_CODE`), per user per day | 30 attempts |
+| Global cap, all users and tiers together, per day | `DAILY_GLOBAL_CAP` (default 100) |
+
+- The day is the Europe/Madrid calendar day, so counters reset at Madrid midnight.
+- The global cap also stops judges.
+- Every attempt that reaches the model counts, including rejected and failed ones.
+- Topics with offensive words are refused before the model is called and do not use an attempt. 3 rejected inputs within 10 minutes cause a temporary block.
 - Creatures with 3 reports are hidden.
 
-## Getting Started
+### Judge mode
 
-First, run the development server:
+Set `JUDGE_ACCESS_CODE` on the server. A judge types the code in the lab page. The browser sends it in the `x-judge-code` header and the server compares it. The code is never sent to the browser.
+
+### Demo mode
+
+When Bedrock is unavailable or the daily limit is reached, the lab offers **Try demo mode**. It shows one of a few pre-written example creatures from `lib/demo-creatures.ts`. Demo mode never calls AWS and never writes to the database.
+
+## Development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm test         # vitest
+npx tsc --noEmit
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+This project uses a recent Next.js version with breaking changes. Read the guides in `node_modules/next/dist/docs/` before changing Next.js code.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Vercel, function region `iad1`. Follow [`docs/DEPLOY.md`](docs/DEPLOY.md) for IAM, Supabase, environment variables, the keep-alive workflow, and a phone run-through checklist.
 
-## Learn More
+## License
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT. See [LICENSE](LICENSE).

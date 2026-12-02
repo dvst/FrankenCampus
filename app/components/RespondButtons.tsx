@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { CreatureStatus } from "@/lib/types";
+import CelebrationMessage from "./CelebrationMessage";
+import { useOncePerSession } from "./useOncePerSession";
 import styles from "./RespondButtons.module.css";
 
 type ResponseState = "accepted" | "declined" | "pending";
@@ -31,6 +33,8 @@ export default function RespondButtons({
   const [state, setState] = useState<ResponseState>(initialState);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [celebrate, setCelebrate] = useState(false);
+  const claimCelebration = useOncePerSession("celebration");
   const busy = useRef(false);
 
   const canRespond = status === "voted" || status === "stitching";
@@ -58,6 +62,7 @@ export default function RespondButtons({
         setError("Couldn't save your response. Try again.");
         return;
       }
+      if (decision === "accepted" && claimCelebration()) setCelebrate(true);
       router.refresh();
     } catch {
       setState(previous);
@@ -91,6 +96,12 @@ export default function RespondButtons({
       >
         Decline
       </button>
+      {celebrate && (
+        <CelebrationMessage
+          kind="approved"
+          onDismiss={() => setCelebrate(false)}
+        />
+      )}
       {error && (
         <p role="alert" className={styles.error}>
           {error}

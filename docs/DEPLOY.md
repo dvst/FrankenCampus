@@ -54,7 +54,7 @@ Never add a `NEXT_PUBLIC_` prefix to any variable except the two Supabase ones a
 ## 5. Verify
 
 1. Open the public URL in a **private window** (fresh anonymous user).
-2. Browse a degree and an association, then create a creature in `/lab`. Confirm it saves and shows a sprite.
+2. Browse a degree and an association, then create a creature in `/lab`. Confirm it saves and shows a creature drawing.
 3. Confirm the browser network tab never shows AWS keys, the service role key or the judge code. Only the judge code you type is sent, in the `x-judge-code` header.
 4. Optional: send an offensive topic and check the friendly refusal. Send a request with the judge code and check the higher limit.
 5. Check Vercel function logs for `[bedrock] main model failed` lines. Occasional ones are normal (the fallback handles them).
@@ -96,11 +96,11 @@ Because the monitor hits `/api/health` too, it also counts as Supabase activity.
 Do this on a real phone, on mobile data (not your home Wi-Fi), in a private tab. Replace the URL with your production URL.
 
 1. [ ] Open the site. The Halloween theme loads, text is readable, nothing overflows sideways.
-2. [ ] Home page: creature cards show pixel sprites. Rotate the phone; layout still works.
+2. [ ] Home page: creature cards show creature drawings. Rotate the phone; layout still works.
 3. [ ] Open a degree page and a creature page. The status stepper and badges are readable.
 4. [ ] Vote on a creature. The count changes. Reload; the vote is still there.
 5. [ ] Open `/lab`. It shows "3 left" (or similar) for a fresh visitor.
-6. [ ] Pick associations, a degree and a topic. Create a creature. It saves and shows a sprite and a celebration message.
+6. [ ] Pick associations, a degree and a topic. Create a creature. It saves and shows a creature drawing and a celebration message.
 7. [ ] Create creatures until the limit message appears (3 attempts). The "lab is resting for today" banner shows, a demo creature with a **Demo** tag appears, **Show another example** works, and the counter does not change.
 8. [ ] Enter the judge code in the lab page. The counter jumps to the judge limit (30). A wrong code shows the invalid-code hint.
 9. [ ] Offensive topic: send one. A friendly refusal appears and no attempt is used.

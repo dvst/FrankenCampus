@@ -11,7 +11,7 @@ import {
 import { DEMO_COPY, LAB_SERVER_COPY, LOADING_COPY } from "@/lib/copy";
 import { pickDemoCreature, type DemoCreature } from "@/lib/demo-creatures";
 import { fallsBackToDemo, isLabErrorCode } from "@/lib/lab-errors";
-import CreatureSprite from "./CreatureSprite";
+import Creature from "./Creature";
 import CelebrationMessage from "./CelebrationMessage";
 import LabBanner, { type LabBannerState } from "./LabBanner";
 import { InlineSkeleton } from "./Skeleton";
@@ -354,10 +354,10 @@ export default function LabForm({
           <p className={styles.demoLabel}>
             <span className={styles.demoTag}>{DEMO_COPY.tag}</span> {DEMO_COPY.label}
           </p>
-          <CreatureSprite
+          <Creature
             id={demo.id}
             associationIds={demo.associationIds}
-            title={demo.title}
+            name={demo.title}
             size={96}
           />
           <h3 className={styles.demoTitle}>{demo.title}</h3>

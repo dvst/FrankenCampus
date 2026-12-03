@@ -1,0 +1,52 @@
+/* Comic creature tile (requirement 7.1, 8.1): ink outline, solid offset
+   shadow with no blur, full-moon backdrop so ink outlines and the saturated
+   association colours both read on the dark theme. No motion here; the alive
+   flash wraps this tile and handles prefers-reduced-motion itself. */
+.tile {
+  display: inline-block;
+  line-height: 0;
+  padding: 4px;
+  background: var(--surface-2);
+  border: var(--outline-thin);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Every part inherits a 3 px ink outline; thinner lines set their own width. */
+.figure {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ink {
+  fill: var(--ink);
+}
+
+.white {
+  fill: #ffffff;
+}
+
+.flame {
+  fill: var(--orange);
+}
+
+.strokeWhite {
+  stroke: #ffffff;
+}
+
+.moon {
+  fill: var(--moon);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.crater {
+  fill: var(--moon-shade);
+}

@@ -5,7 +5,7 @@ import { CreatureDetailSkeleton } from "@/app/components/Skeleton";
 import AliveFlash from "@/app/components/AliveFlash";
 import AssociationBadge from "@/app/components/AssociationBadge";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
-import CreatureSprite from "@/app/components/CreatureSprite";
+import Creature from "@/app/components/Creature";
 import StatusPill from "@/app/components/StatusPill";
 import StatusStepper from "@/app/components/StatusStepper";
 import NextStep, { NextStepFallback } from "@/app/components/NextStep";
@@ -74,10 +74,10 @@ async function CreatureContent({
       {/* Key moment (requirement 7.4): an alive creature flashes once when
           its page is shown, and when it turns alive while the page is open. */}
       <AliveFlash status={creature.status} flashOnMount>
-        <CreatureSprite
+        <Creature
           id={creature.id}
           associationIds={creature.associationIds}
-          title={creature.title}
+          name={creature.title}
           size={160}
         />
       </AliveFlash>

@@ -1,5 +1,5 @@
 /* Box for the alive flash ring; the animation itself is `.alive-flash` in
-   app/globals.css. inline-flex so it adds no line-box gap around the sprite
+   app/globals.css. inline-flex so it adds no line-box gap around the creature drawing
    or the status pill it wraps. */
 .wrap {
   display: inline-flex;

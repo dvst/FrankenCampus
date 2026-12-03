@@ -1,6 +1,6 @@
 # FrankenCampus
 
-FrankenCampus is a campus app where students stitch together creatures that combine student associations and a degree. Students vote on creatures, association authors accept or decline them, and an accepted creature comes alive. A lab page asks an Amazon Bedrock model to write a new creature, and each creature gets a deterministic pixel sprite in a Halloween theme.
+FrankenCampus is a campus app where students stitch together creatures that combine student associations and a degree. Students vote on creatures, association authors accept or decline them, and an accepted creature comes alive. A lab page asks an Amazon Bedrock model to write a new creature, and each creature gets a deterministic comic drawing composed from SVG parts (body, head, eyes, mouth and one accessory per association) in a Halloween theme.
 
 All associations, degrees, creatures and people in the seed data and demo creatures are fictional. See `docs/REBRAND.md` for how association real names are kept private.
 

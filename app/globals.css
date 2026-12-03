@@ -23,6 +23,9 @@
   --orange: #ff9a3d; /* highlights and warnings */
   --purple: #c18bff;
   --pink: #ff5fae;
+  /* Full-moon backdrop behind creature drawings (not a text colour) */
+  --moon: #f3e6bd;
+  --moon-shade: #e2d09a;
 
   /* Aliases kept for existing components */
   --accent: var(--acid);

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { CreatureDetailSkeleton } from "@/app/components/Skeleton";
+import AliveFlash from "@/app/components/AliveFlash";
 import AssociationBadge from "@/app/components/AssociationBadge";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import CreatureSprite from "@/app/components/CreatureSprite";
@@ -70,13 +71,16 @@ async function CreatureContent({
           { label: creature.title },
         ]}
       />
-      <CreatureSprite
-        id={creature.id}
-        associationIds={creature.associationIds}
-        title={creature.title}
-        size={160}
-        alive={creature.status === "alive"}
-      />
+      {/* Key moment (requirement 7.4): an alive creature flashes once when
+          its page is shown, and when it turns alive while the page is open. */}
+      <AliveFlash status={creature.status} flashOnMount>
+        <CreatureSprite
+          id={creature.id}
+          associationIds={creature.associationIds}
+          title={creature.title}
+          size={160}
+        />
+      </AliveFlash>
       <h1>{creature.title}</h1>
       <p className={styles.meta}>
         {creature.format} · {creature.topic} <StatusPill status={creature.status} />

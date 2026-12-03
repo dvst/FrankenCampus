@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { voteAction } from "@/app/actions/creatures";
 import { ensureSession } from "@/lib/supabase/ensure-session";
+import { shouldBounce } from "@/lib/motion";
 import { toggledState, voteError, type VoteResult } from "@/lib/vote";
 import styles from "./VoteButton.module.css";
 
@@ -23,6 +24,7 @@ export default function VoteButton({
   });
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [bouncing, setBouncing] = useState(false);
   const busy = useRef(false);
 
   async function onClick() {
@@ -30,6 +32,7 @@ export default function VoteButton({
     busy.current = true;
     setPending(true);
     setError(null);
+    setBouncing(false);
 
     const previous = state;
     setState(toggledState(previous));
@@ -52,6 +55,9 @@ export default function VoteButton({
       setState(previous);
       setError(result.message);
     }
+    // Key-moment motion (requirement 7.4): bounce only once the server
+    // confirmed a new vote; removing a vote just clears the class.
+    setBouncing(shouldBounce(previous.voted, result));
     busy.current = false;
     setPending(false);
   }
@@ -60,8 +66,13 @@ export default function VoteButton({
     <div className={styles.wrapper}>
       <button
         type="button"
-        className={`${styles.button} ${state.voted ? styles.voted : ""}`}
+        className={[
+          styles.button,
+          state.voted ? styles.voted : "",
+          bouncing ? styles.bounce : "",
+        ].join(" ")}
         onClick={onClick}
+        onAnimationEnd={() => setBouncing(false)}
         disabled={pending}
         aria-pressed={state.voted}
       >

@@ -17,13 +17,13 @@
   outline-offset: 2px;
 }
 
-/* #8ab8ff on #17284a: about 7:1. */
+/* --info on --info-bg: about 7:1. */
 .student {
   color: var(--info);
   background: var(--info-bg);
 }
 
-/* #b6ff3b on #161622: about 15:1. */
+/* --acid on --surface: about 12:1. */
 .author {
   color: var(--accent);
   background: var(--surface);

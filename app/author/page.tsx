@@ -1,11 +1,14 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
+import AliveFlash from "@/app/components/AliveFlash";
 import AssociationBadge from "@/app/components/AssociationBadge";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import { AUTHOR_CRUMB, HOME_CRUMB } from "@/lib/nav";
 import LinkAssociationForm from "@/app/components/LinkAssociationForm";
 import RespondButtons from "@/app/components/RespondButtons";
+import StateMessage from "@/app/components/StateMessage";
+import { EMPTY_COPY } from "@/lib/copy";
 import StatusPill from "@/app/components/StatusPill";
 import { AuthorPanelSkeleton } from "@/app/components/Skeleton";
 import { getAssociations } from "@/lib/static-data";
@@ -38,7 +41,14 @@ async function AuthorPanel() {
   if (panel.kind === "not-author") {
     return (
       <>
-        <p role="status">You are not an author of any association.</p>
+        <div role="status">
+          <StateMessage
+            icon={EMPTY_COPY.notAuthor.icon}
+            title={EMPTY_COPY.notAuthor.title}
+          >
+            <p>{EMPTY_COPY.notAuthor.body}</p>
+          </StateMessage>
+        </div>
         <div data-slot="link-association-form">
           <LinkAssociationForm associations={allAssociations} />
         </div>
@@ -61,7 +71,12 @@ async function AuthorPanel() {
 
       <h2>Creatures involving your associations</h2>
       {panel.creatures.length === 0 ? (
-        <p>No creatures involve your associations yet.</p>
+        <StateMessage
+          icon={EMPTY_COPY.authorCreatures.icon}
+          title={EMPTY_COPY.authorCreatures.title}
+        >
+          <p>{EMPTY_COPY.authorCreatures.body}</p>
+        </StateMessage>
       ) : (
         <ul className={styles.list}>
           {panel.creatures.map((c) => (
@@ -72,7 +87,11 @@ async function AuthorPanel() {
             >
               <h3 className={styles.title}>{c.title}</h3>
               <p className={styles.meta}>
-                <StatusPill status={c.status} /> {c.votes}{" "}
+                {/* Flashes when the last acceptance makes it alive (req 7.4). */}
+                <AliveFlash status={c.status} pill>
+                  <StatusPill status={c.status} />
+                </AliveFlash>{" "}
+                {c.votes}{" "}
                 {c.votes === 1 ? "vote" : "votes"}
               </p>
               <ul className={styles.assocs}>

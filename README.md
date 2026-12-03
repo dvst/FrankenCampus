@@ -75,11 +75,11 @@ Set these in `.env.local` (see `.env.example`). They are server only.
 | `AWS_REGION` | Region where Bedrock model access is enabled (for example `us-east-1`). |
 | `AWS_ACCESS_KEY_ID` | Access key of the IAM user below. |
 | `AWS_SECRET_ACCESS_KEY` | Secret key of the IAM user below. |
-| `BEDROCK_MODEL_ID` | Main model. Defaults to `amazon.nova-pro-v1:0`. |
-| `BEDROCK_FALLBACK_MODEL_ID` | Fallback model, tried once if the main model fails. Defaults to `us.amazon.nova-2-lite-v1:0`. |
-| `DAILY_GLOBAL_CAP` | Maximum lab attempts per day across all users. Defaults to `100`. |
+| `LAB_MODEL_ID` | Main model. Defaults to `us.amazon.nova-2-lite-v1:0`. The older name `BEDROCK_MODEL_ID` is still read if this is empty. |
+| `LAB_FALLBACK_MODEL_ID` | Fallback model, called only if the main model fails twice. Defaults to `amazon.nova-pro-v1:0`. The older name `BEDROCK_FALLBACK_MODEL_ID` is still read if this is empty. |
+| `DAILY_GLOBAL_CAP` | Maximum lab attempts per day across all users. Defaults to `200`. |
 | `JUDGE_ACCESS_CODE` | Optional. A long random string that unlocks the judge tier. Leave empty to disable judge mode. Never prefix it with `NEXT_PUBLIC_`. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Used by the lab route to write `lab_attempts` and call `check_lab_limits`. Server only. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Used by the lab route to count and write `lab_attempts`. Server only. |
 
 ### AWS setup
 
@@ -119,7 +119,7 @@ A budget alert only notifies you, it does not stop spending. The limits below ar
 
 ### Models
 
-The lab calls the main model first (`BEDROCK_MODEL_ID`, default **Amazon Nova Pro**, `amazon.nova-pro-v1:0`). If it fails after one retry, it calls the fallback (`BEDROCK_FALLBACK_MODEL_ID`, default **Amazon Nova 2 Lite**, `us.amazon.nova-2-lite-v1:0`). If both fail, the lab shows an error banner and offers demo mode.
+The lab calls the main model first (`LAB_MODEL_ID`, default **Amazon Nova 2 Lite**, `us.amazon.nova-2-lite-v1:0`) through the Converse API in `us-east-1`, with `maxTokens` 800 and temperature 0.4. If the call fails or the answer is not valid JSON, it retries the main model once. Only if the retry also fails does it call the fallback (`LAB_FALLBACK_MODEL_ID`, default **Amazon Nova Pro**, `amazon.nova-pro-v1:0`). Each attempt times out after 20 s. If all three attempts fail, the lab shows an error banner and offers demo mode. The code is in `lib/bedrock.ts`.
 
 ### Limits
 
@@ -129,21 +129,36 @@ Three limits apply to lab attempts, all checked on the server before the model i
 | --- | --- |
 | Friend tier (default), per user per day | 3 attempts |
 | Judge tier (request carries the `JUDGE_ACCESS_CODE`), per user per day | 30 attempts |
-| Global cap, all users and tiers together, per day | `DAILY_GLOBAL_CAP` (default 100) |
+| Global cap, all users and tiers together, per day | `DAILY_GLOBAL_CAP` (default 200) |
 
 - The day is the Europe/Madrid calendar day, so counters reset at Madrid midnight.
 - The global cap also stops judges.
 - Every attempt that reaches the model counts, including rejected and failed ones.
+- After recording an attempt the server counts again, so parallel requests cannot go past a limit together. A request caught this way is refused with the limit banner and does not use an attempt.
 - Topics with offensive words are refused before the model is called and do not use an attempt. 3 rejected inputs within 10 minutes cause a temporary block.
 - Creatures with 3 reports are hidden.
 
 ### Judge mode
 
-Set `JUDGE_ACCESS_CODE` on the server. A judge types the code in the lab page. The browser sends it in the `x-judge-code` header and the server compares it. The code is never sent to the browser.
+Set `JUDGE_ACCESS_CODE` on the server. A judge types the code in the lab page. The browser sends it in the `x-judge-code` header and the server compares it in constant time (SHA-256 of both values, then `timingSafeEqual`). The configured code is never sent to the browser. Once accepted, the typed code is remembered in `sessionStorage` for that tab only.
+
+### Lab errors and banner
+
+The lab always shows a themed banner (`app/components/LabBanner.tsx`, copy in `lib/copy.ts`). Errors are typed (`lib/lab-errors.ts`) and the API returns them as `{ ok: false, code, message }`:
+
+| Code | When | Banner offers |
+| --- | --- | --- |
+| `model_unavailable` | Bedrock errors, timeouts or missing credentials after all three attempts | Retry, demo mode |
+| `rate_limited` | Every attempt throttled by Bedrock, or the short block after repeated rejected inputs | Retry, demo mode |
+| `invalid_output` | Every attempt returned output that fails the schema | Retry |
+| `input_rejected` | Offensive words or a model refusal | Rephrase |
+| `limit_reached` | Daily user limit or global cap | Demo mode |
+
+Without an error the banner shows a status: the lab is open, stitching, or "It's alive!" after a save. Provider messages and stack traces never reach the browser.
 
 ### Demo mode
 
-When Bedrock is unavailable or the daily limit is reached, the lab offers **Try demo mode**. It shows one of a few pre-written example creatures from `lib/demo-creatures.ts`. Demo mode never calls AWS and never writes to the database.
+When the model can't answer (`model_unavailable`, `rate_limited`) or the limit is reached (`limit_reached`), the API response includes a pre-generated creature from `data/demo-creatures.json` and the lab shows it at once with a visible **Demo** tag; **Show another example** picks another one. The demo creatures use only the fictional associations from `data/associations.json`. Demo mode never calls AWS and never writes to the database.
 
 ## Development
 

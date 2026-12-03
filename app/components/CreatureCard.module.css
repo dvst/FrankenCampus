@@ -1,11 +1,13 @@
 .card {
   padding: 1rem 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 .card:hover,
 .card:focus-within {
-  border-color: var(--fg);
+  box-shadow: var(--shadow-acid);
 }
 .link {
   display: block;

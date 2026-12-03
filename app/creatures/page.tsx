@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import DegreeCard from "@/app/components/DegreeCard";
 import StateMessage from "@/app/components/StateMessage";
+import { EMPTY_COPY } from "@/lib/copy";
 import { CREATURES_CRUMB, HOME_CRUMB } from "@/lib/nav";
 import { getDegrees } from "@/lib/static-data";
 import styles from "./page.module.css";
@@ -21,8 +22,8 @@ export default function CreaturesPage() {
       <h1>Creatures</h1>
       <p>Pick a degree to see the creatures stitched for it.</p>
       {degrees.length === 0 ? (
-        <StateMessage icon="🧟" title="No degrees yet">
-          <p>The campus is empty for now. Check back soon.</p>
+        <StateMessage icon={EMPTY_COPY.degrees.icon} title={EMPTY_COPY.degrees.title}>
+          <p>{EMPTY_COPY.degrees.body}</p>
         </StateMessage>
       ) : (
         <ul className={styles.list}>

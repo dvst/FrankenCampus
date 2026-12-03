@@ -1,24 +1,57 @@
+/* Comic theme (phase 6, requirement 7.1, 7.2, 7.5).
+   Dark night background, saturated accents, dark ink outlines and solid
+   offset shadows with no blur. Every text/background pair used by the app is
+   checked for >= 4.5:1 in lib/theme-contrast.test.ts, which reads the hex
+   values below; keep colour tokens as plain 6-digit hex (or var() aliases of
+   one) so the test can resolve them. */
 :root {
   color-scheme: dark;
-  --bg: #0d0d14;
-  --background: #0d0d14;
-  --surface: #161622;
-  --surface-2: #20202f;
-  --fg: #ecece6;
-  --muted: #a8a8b8;
-  --border: #3a3a50;
-  --border-strong: #6a6a88;
-  /* Halloween accents */
-  --accent: #b6ff3b; /* acid green: primary actions */
-  --on-accent: #0d0d14;
+
+  /* Ink and surfaces */
+  --ink: #07050d; /* outlines, offset shadows, text on saturated fills */
+  --bg: #1f1838; /* page background: deep night purple */
+  --background: var(--bg);
+  --surface: #2c2250; /* cards, panels */
+  --surface-2: #3a2e66; /* raised bits: tooltips, skeleton blocks */
+  --fg: #f5f1e8;
+  --muted: #c9c1de;
+  --border: #5a4d88; /* thin dividers, form fields */
+  --border-strong: #8a7cb8;
+
+  /* Saturated palette */
+  --acid: #b6ff3b; /* acid green: primary actions */
   --orange: #ff9a3d; /* highlights and warnings */
-  --danger: #ff8080;
+  --purple: #c18bff;
+  --pink: #ff5fae;
+
+  /* Aliases kept for existing components */
+  --accent: var(--acid);
+  --on-accent: #07050d; /* same as --ink: text on acid, orange, purple, pink */
+
+  /* Status colours */
+  --danger: #ff8f8f;
   --success: #7dff9c;
-  --info: #8ab8ff;
-  --info-bg: #17284a;
-  --success-bg: #12301c;
-  --warn-bg: #3a2610;
-  --danger-solid: #c62828;
+  --info: #94bfff;
+  --info-bg: #1b2a55;
+  --success-bg: #133524;
+  --warn-bg: #3d2610;
+  --danger-solid: #c62828; /* white text on it: 5.6:1 */
+  --on-danger-solid: #ffffff;
+
+  /* Comic outlines and shadows: 2 to 3 px ink, solid offset, no blur */
+  --outline-width: 3px;
+  --outline: var(--outline-width) solid var(--ink);
+  --outline-thin: 2px solid var(--ink);
+  --shadow: 4px 4px 0 var(--ink);
+  --shadow-sm: 2px 2px 0 var(--ink);
+  --shadow-acid: 4px 4px 0 var(--acid);
+  --shadow-pink: 4px 4px 0 var(--pink);
+  --radius: 10px;
+  --radius-sm: 6px;
+
+  /* Fonts: next/font sets --font-bangers and --font-inter on <html> (app/layout.tsx) */
+  --font-display: var(--font-bangers), "Impact", "Arial Black", system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 * {
@@ -31,8 +64,23 @@ body {
   padding: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body);
   line-height: 1.5;
+}
+
+/* Display font for titles. Bangers ships a single weight, so no faux bold. */
+h1,
+h2,
+h3,
+.comic-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+
+h1 {
+  text-shadow: 2px 2px 0 var(--ink);
 }
 
 a {
@@ -44,7 +92,7 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--acid);
   outline-offset: 2px;
 }
 
@@ -59,34 +107,132 @@ button {
   font-family: inherit;
 }
 
-/* Alive animation: flicker and rise (~1.5 s). Reduced motion: fade in only. */
-@keyframes alive-rise {
-  0% { opacity: 0; transform: translateY(12px); }
-  20% { opacity: 1; }
-  30% { opacity: 0.3; }
-  45% { opacity: 1; }
-  60% { opacity: 0.6; }
-  80% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 1; transform: translateY(0); }
+/* ---------- Comic utilities ---------- */
+
+/* Card: surface panel with an ink outline and a solid offset shadow. */
+.comic-card {
+  background: var(--surface);
+  color: var(--fg);
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
-@keyframes alive-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* Button: saturated fill, ink text (>= 7:1 on every fill), ink outline. The
+   pressed state moves into its shadow; no transition, so no motion. */
+.comic-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.9rem;
+  border: var(--outline-thin);
+  border-radius: 999px;
+  background: var(--acid);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+}
+.comic-button:hover {
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.comic-button:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.comic-button:disabled,
+.comic-button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.comic-button-orange {
+  background: var(--orange);
+}
+.comic-button-purple {
+  background: var(--purple);
+}
+.comic-button-pink {
+  background: var(--pink);
 }
 
-.alive-anim {
-  animation: alive-rise 1.5s steps(12, end) 1 both;
+/* Badge: small pill, saturated fill, ink text and outline. */
+.comic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.55rem;
+  border: var(--outline-thin);
+  border-radius: 999px;
+  background: var(--purple);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.comic-badge-acid {
+  background: var(--acid);
+}
+.comic-badge-orange {
+  background: var(--orange);
+}
+.comic-badge-pink {
+  background: var(--pink);
+}
+
+/* Windows High Contrast drops box-shadows; keep a visible frame. */
+@media (forced-colors: active) {
+  .comic-card,
+  .comic-button,
+  .comic-badge {
+    border-color: CanvasText;
+  }
+}
+
+/* ---------- Motion (requirement 7.4) ----------
+   Only key moments move: the vote bounce (VoteButton.module.css) and the
+   alive flash below, each started by its event (lib/motion.ts), never by a
+   plain render. Every `animation` or `transition` in app/ sits inside
+   `prefers-reduced-motion: no-preference`; lib/motion-css.test.ts checks it.
+   The skeleton shimmer and the credits widget nudge (its own spec) follow
+   the same rule. */
+
+/* Alive flash: two short acid-green bursts (1 s, under 3 flashes per second),
+   played once when a creature is shown alive or turns alive. AliveFlash
+   (app/components/AliveFlash.tsx) adds the class and removes it at the end. */
+@keyframes alive-flash {
+  0% { box-shadow: 0 0 0 0 var(--acid); filter: brightness(1); transform: scale(1); }
+  15% { box-shadow: 0 0 0 6px var(--acid); filter: brightness(1.6); transform: scale(1.05); }
+  40% { box-shadow: 0 0 0 0 var(--acid); filter: brightness(1); transform: scale(1); }
+  60% { box-shadow: 0 0 0 5px var(--pink); filter: brightness(1.4); transform: scale(1.03); }
+  100% { box-shadow: 0 0 0 0 var(--pink); filter: brightness(1); transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .alive-flash {
+    animation: alive-flash 1s ease-out 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .alive-anim {
-    animation: alive-fade 1.5s linear 1 both;
-  }
+  /* Safety net for anything added later: no smooth scroll, and transitions
+     and animations end at once on their final frame. */
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  /* No press jump either. */
+  .comic-button:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: none;
   }
 }

@@ -1,8 +1,19 @@
-// Centralised user-facing microcopy. Task 8.2 moves the remaining strings here.
+// Centralised user-facing microcopy (requirement 7.3, 7.6). Every empty,
+// loading, error and limit state takes its text from here, so the Halloween
+// tone stays consistent. Keep this module free of React and Next.js imports:
+// Server Components, Client Components, route handlers and tests all use it.
+
+// The Halloween winks (requirement 7.3). The state copy below reuses them.
+export const WINKS = {
+  stitching: "Stitching…",
+  labResting: "The lab is resting for today",
+  alive: "It's alive!",
+  graveyard: "This page is in the graveyard",
+} as const;
 
 export const NOT_FOUND_COPY = {
   icon: "🪦",
-  title: "This page is in the graveyard",
+  title: WINKS.graveyard,
   body: "The page you were looking for is buried, or it never lived.",
   home: "Back to home",
 } as const;
@@ -47,11 +58,11 @@ export const STITCH_ACTION_COPY = {
 
 // Short messages for the codes returned by the stitch Server Action.
 export const STITCH_ERROR_COPY = {
-  invalid_input: "Couldn't save your response. Try again.",
+  invalid_input: "The stitches didn't hold, so your response wasn't saved. Try again.",
   no_session: "Sign in as an association author to respond.",
   not_author: "Only authors of this creature's associations can respond.",
   not_open: "This creature can't receive responses at this stage.",
-  stitch_failed: "Couldn't save your response. Try again.",
+  stitch_failed: "The stitches didn't hold, so your response wasn't saved. Try again.",
 } as const;
 
 // Status stepper (requirement 5). One entry per stage, in order. The database
@@ -115,3 +126,211 @@ export const NEXT_STEP_COPY = {
       "Your association can still respond from your author panel while it is built.",
   },
 } as const;
+
+// Lab banner (requirement 6.5, 6.11). The banner is always shown: one entry
+// per typed error code, plus the status banners for the other lab states.
+// `tone` picks the colours and the ARIA role (error and warning are alerts,
+// info and success are polite status messages).
+export type BannerTone = "info" | "success" | "warning" | "error";
+
+type BannerCopy = { icon: string; title: string; body: string; tone: BannerTone };
+
+export const LAB_ERROR_COPY = {
+  model_unavailable: {
+    icon: "🔌",
+    title: "The lab's power is out",
+    body: "Amazon Bedrock is unavailable right now, so the lab can't stitch your creature. Retry in a moment.",
+    tone: "error",
+  },
+  rate_limited: {
+    icon: "⏳",
+    title: "Too many experiments at once",
+    body: "The lab needs a short break. Wait a few minutes and try again.",
+    tone: "warning",
+  },
+  invalid_output: {
+    icon: "🧟",
+    title: "The creature came out wrong",
+    body: "The lab couldn't stitch a valid creature this time. Try again.",
+    tone: "error",
+  },
+  input_rejected: {
+    icon: "🚫",
+    title: "The lab can't stitch that idea",
+    body: "Please rephrase it as a respectful, educational topic.",
+    tone: "warning",
+  },
+  limit_reached: {
+    icon: "🌙",
+    title: WINKS.labResting,
+    body: "You've used today's attempts. The lab wakes up at midnight (Europe/Madrid).",
+    tone: "warning",
+  },
+} as const satisfies Record<string, BannerCopy>;
+
+export const LAB_STATUS_COPY = {
+  idle: {
+    icon: "🧪",
+    title: "The lab is open",
+    body: "Pick associations, a degree and a topic, then stitch your creature.",
+    tone: "info",
+  },
+  pending: {
+    icon: "🧵",
+    title: WINKS.stitching,
+    body: "The lab is stitching your creature. This can take a few seconds.",
+    tone: "info",
+  },
+  success: {
+    icon: "⚡",
+    title: WINKS.alive,
+    body: "Your creature is alive and waiting for votes.",
+    tone: "success",
+  },
+  cancelled: {
+    icon: "🕯️",
+    title: "Experiment cancelled",
+    body: "Nothing was saved to the graveyard.",
+    tone: "info",
+  },
+  network: {
+    icon: "🪦",
+    title: "The graveyard is unreachable",
+    body: "We could not reach the lab. Check your connection and try again.",
+    tone: "error",
+  },
+  failed: {
+    icon: "🪦",
+    title: "Something went wrong in the lab",
+    body: "Please try again.",
+    tone: "error",
+  },
+} as const satisfies Record<string, BannerCopy>;
+
+export const LAB_BANNER_ACTIONS = {
+  retry: "Retry",
+  cancel: "Cancel",
+  see: "See your creature",
+  demo: "Try demo mode",
+  anotherDemo: "Show another example",
+} as const;
+
+// Demo mode (requirement 6.6): shown when the model can't answer or the limit
+// is reached, always with a visible "Demo" tag.
+export const DEMO_COPY = {
+  tag: "Demo",
+  note: "Demo mode: here is a pre-generated creature meanwhile. It is not saved.",
+  label: "Example creature (demo mode, not saved)",
+} as const;
+
+// A themed state message: icon plus title carry the meaning (StateMessage).
+type StateCopy = { icon: string; title: string; body: string };
+
+// Empty states (requirement 7.6).
+export const EMPTY_COPY = {
+  degrees: {
+    icon: "🧟",
+    title: "The campus is a ghost town",
+    body: "No degrees have risen yet. Check back soon.",
+  },
+  feed: {
+    icon: "⚗️",
+    title: "No creatures here yet",
+    body: "This degree's lab table is empty. Be the first to stitch a creature for it.",
+    propose: "Propose the first creature",
+    otherDegree: "Pick another degree",
+  },
+  authorCreatures: {
+    icon: "🕸️",
+    title: "Nothing on the slab yet",
+    body: "No creatures involve your associations yet. They appear here when students stitch one with you.",
+  },
+  // Phase 3 requirement 3.4: says the user is not an author of any association.
+  notAuthor: {
+    icon: "🔑",
+    title: "No association linked yet",
+    body: "You are not an author of any association. Link one with its invite code below.",
+  },
+  notifications: "No notifications yet. All quiet in the crypt.",
+} as const satisfies Record<string, (StateCopy & Record<string, string>) | string>;
+
+// Loading states (requirement 7.6). Skeleton labels are read by screen
+// readers only; the `*Button` entries replace a button label while it works.
+export const LOADING_COPY = {
+  feed: "Digging up creatures…",
+  creature: "Waking this creature…",
+  panel: "Unlocking your association panel…",
+  attempts: "Counting your remaining attempts…",
+  stitchButton: WINKS.stitching,
+  signInButton: "Opening the crypt…",
+  linkButton: "Stitching you in…",
+} as const;
+
+// Error states outside the lab (requirement 7.6). Short, plain and themed;
+// never a raw provider or database message.
+export const CREATURE_NOT_FOUND_COPY = {
+  icon: "🧟",
+  title: "This creature escaped the lab",
+  body: "It wandered off into the night, or it never existed.",
+  back: "Back to creatures",
+  home: "Back to home",
+} as const;
+
+export const VOTE_ERROR_COPY = {
+  no_session: "The ballot box is sealed right now. Reload and try again.",
+  vote_failed: "Your vote got lost in the fog. Try again.",
+} as const;
+
+export const REPORT_ERROR_COPY = {
+  no_session: "The lab doesn't know you yet. Reload the page and try again.",
+  not_found: "That creature has vanished. It no longer exists.",
+  failed: "Your report got lost in the fog. Try again.",
+} as const;
+
+export const NOTIFICATIONS_COPY = {
+  failed: "The ravens couldn't deliver your notifications. Try again later.",
+} as const;
+
+export const SIGN_IN_COPY = {
+  missing: "Enter your email and password.",
+  wrong: "Incorrect email or password.",
+  failed: "The crypt door is stuck, so you couldn't sign in. Try again.",
+} as const;
+
+export const LINK_ASSOCIATION_COPY = {
+  missingAssociation: "Choose an association.",
+  missingCode: "Enter your invite code.",
+  invalidCode:
+    "That invite code is not valid for this association. Check the code and the association, then try again.",
+  failed: "The stitches didn't hold, so the association wasn't linked. Try again.",
+} as const;
+
+// Lab details written by the server (app/api/lab/route.ts). They appear in
+// the lab banner under the themed title for the code. Our own text only:
+// provider messages never leave the server.
+export const LAB_SERVER_COPY = {
+  noSession: "The lab doesn't know you yet. Reload the page and try again.",
+  clientNoSession:
+    "The lab couldn't start your session. Reload the page and try again.",
+  badRequest: "The lab couldn't read that request. Reload the page and try again.",
+  badTopic: "Please check the topic text.",
+  badSelection: "Please check the selected associations.",
+  badDegree: "Please choose a degree.",
+  blockedTemp:
+    "Too many ideas were turned away in a short time. Please wait a few minutes and try again.",
+  retry: "The lab could not stitch a valid creature this time. Please try again.",
+  invalidOutput: "The lab couldn't stitch a valid creature this time. Try again.",
+  throttled: "Amazon Bedrock is busy right now. Wait a minute and try again.",
+  unavailable:
+    "Amazon Bedrock is unavailable right now, so the lab can't stitch your creature. Retry in a moment.",
+  blocked:
+    "That topic includes words we can't use. Please rephrase it in a respectful, educational way.",
+  rejected:
+    "The lab couldn't turn that idea into a creature. Please rephrase it as a respectful, educational topic.",
+  ok: "Your creature is alive and waiting for votes!",
+} as const;
+
+/** Limit state detail with the reset time (requirement 6.7, 7.6). */
+export function labLimitDetail(resetAt: string): string {
+  return `No more experiments today. The lab wakes up at ${resetAt}.`;
+}

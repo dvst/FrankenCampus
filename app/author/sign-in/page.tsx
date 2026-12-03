@@ -6,6 +6,7 @@ import Breadcrumbs from "@/app/components/Breadcrumbs";
 import { AUTHOR_CRUMB, HOME_CRUMB } from "@/lib/nav";
 import { createClient } from "@/lib/supabase/client";
 import { sessionSettled } from "@/lib/supabase/ensure-session";
+import { LOADING_COPY, SIGN_IN_COPY } from "@/lib/copy";
 import styles from "./page.module.css";
 
 export default function AuthorSignInPage() {
@@ -20,7 +21,7 @@ export default function AuthorSignInPage() {
     event.preventDefault();
     if (busy.current) return;
     if (!email.trim() || !password) {
-      setError("Enter your email and password.");
+      setError(SIGN_IN_COPY.missing);
       return;
     }
     busy.current = true;
@@ -37,15 +38,15 @@ export default function AuthorSignInPage() {
       if (signInError) {
         setError(
           signInError.status === 400
-            ? "Incorrect email or password."
-            : "Could not sign in. Please try again.",
+            ? SIGN_IN_COPY.wrong
+            : SIGN_IN_COPY.failed,
         );
         return;
       }
       router.push("/author");
       router.refresh();
     } catch {
-      setError("Could not sign in. Please try again.");
+      setError(SIGN_IN_COPY.failed);
     } finally {
       busy.current = false;
       setPending(false);
@@ -85,7 +86,7 @@ export default function AuthorSignInPage() {
           />
         </label>
         <button type="submit" className={styles.submit} disabled={pending}>
-          {pending ? "Signing in…" : "Sign in"}
+          {pending ? LOADING_COPY.signInButton : "Sign in"}
         </button>
         {error && (
           <p role="alert" className={styles.error}>

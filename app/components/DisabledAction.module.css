@@ -1,4 +1,4 @@
-/* Muted but readable: #a8a8b8 on #161622 is about 7.4:1. The dashed border
+/* Muted but readable: --muted on --surface is about 8:1. The dashed border
    and the lock icon mark it as unavailable without relying on colour. */
 .button {
   display: inline-flex;

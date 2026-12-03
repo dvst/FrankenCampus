@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { LINK_ASSOCIATION_COPY, LOADING_COPY } from "@/lib/copy";
 import styles from "./LinkAssociationForm.module.css";
 
 type Option = { id: string; name: string };
@@ -23,11 +24,11 @@ export default function LinkAssociationForm({
     event.preventDefault();
     if (busy.current) return;
     if (!associationId) {
-      setError("Choose an association.");
+      setError(LINK_ASSOCIATION_COPY.missingAssociation);
       return;
     }
     if (!code.trim()) {
-      setError("Enter your invite code.");
+      setError(LINK_ASSOCIATION_COPY.missingCode);
       return;
     }
     busy.current = true;
@@ -40,19 +41,17 @@ export default function LinkAssociationForm({
         association_id: associationId,
       });
       if (rpcError) {
-        setError("Could not link the association. Please try again.");
+        setError(LINK_ASSOCIATION_COPY.failed);
         return;
       }
       if (data !== true) {
-        setError(
-          "That invite code is not valid for this association. Check the code and the association, then try again.",
-        );
+        setError(LINK_ASSOCIATION_COPY.invalidCode);
         return;
       }
       setCode("");
       router.refresh();
     } catch {
-      setError("Could not link the association. Please try again.");
+      setError(LINK_ASSOCIATION_COPY.failed);
     } finally {
       busy.current = false;
       setPending(false);
@@ -91,7 +90,7 @@ export default function LinkAssociationForm({
         />
       </label>
       <button type="submit" className={styles.submit} disabled={pending}>
-        {pending ? "Linking…" : "Link association"}
+        {pending ? LOADING_COPY.linkButton : "Link association"}
       </button>
       {error && (
         <p role="alert" className={styles.error}>

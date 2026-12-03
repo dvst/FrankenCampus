@@ -102,8 +102,10 @@
 /* Same box as CreatureCard.module.css .card and author page .card */
 .card {
   padding: 1rem 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .cardSprite {

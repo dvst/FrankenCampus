@@ -1,11 +1,13 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
-// Pure limit logic for the lab (phase 5, requirement 3). No I/O here: the route
-// supplies counts and the environment values, so everything is unit-testable.
+// Pure limit logic for the lab (phase 6, requirement 6.7). No I/O here: the
+// route supplies counts and the environment values, so everything is
+// unit-testable. JUDGE_ACCESS_CODE and DAILY_GLOBAL_CAP are read only by the
+// server route (requirement 6.8) and passed in as arguments.
 
 export const FRIEND_DAILY_LIMIT = 3;
 export const JUDGE_DAILY_LIMIT = 30;
-export const DEFAULT_GLOBAL_CAP = 100;
+export const DEFAULT_GLOBAL_CAP = 200;
 
 /** Temporary block: this many rejected inputs inside the window blocks the user. */
 export const REJECTION_BLOCK_COUNT = 3;
@@ -66,6 +68,25 @@ export function decideLimits(input: {
     return { allowed: false, reason: "user_limit" };
   }
   return { allowed: true };
+}
+
+/**
+ * Re-check after the attempt row is inserted, with counts that include it.
+ * Two parallel requests can both pass `decideLimits` before either insert
+ * lands; this catches them, so the limits hold under concurrency. When it
+ * returns true the route removes its own row and refuses, which errs on the
+ * side of refusing (concurrent racers may all be refused).
+ */
+export function exceedsLimitsAfterInsert(input: {
+  tier: Tier;
+  userAttemptsToday: number;
+  globalAttemptsToday: number;
+  globalCap: number;
+}): boolean {
+  return (
+    input.userAttemptsToday > dailyLimitFor(input.tier) ||
+    input.globalAttemptsToday > input.globalCap
+  );
 }
 
 /** Attempts left for the user, also zero when the global cap is already reached. */

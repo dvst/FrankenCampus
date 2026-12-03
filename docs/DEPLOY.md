@@ -36,14 +36,14 @@ Project Settings, Environment Variables, scope Production (and Preview if used).
 | `AWS_REGION` | no | `us-east-1`. |
 | `AWS_ACCESS_KEY_ID` | no | From step 1. |
 | `AWS_SECRET_ACCESS_KEY` | no | From step 1. Mark as Sensitive. |
-| `BEDROCK_MODEL_ID` | no | Main model. Set it explicitly (see warning below). |
-| `BEDROCK_FALLBACK_MODEL_ID` | no | Fallback model. |
+| `LAB_MODEL_ID` | no | Main model. Optional; defaults to `us.amazon.nova-2-lite-v1:0`. |
+| `LAB_FALLBACK_MODEL_ID` | no | Fallback model. Optional; defaults to `amazon.nova-pro-v1:0`. |
 | `DAILY_GLOBAL_CAP` | no | `200` during judging. |
 | `JUDGE_ACCESS_CODE` | no | Long random string. Leave empty to disable judge mode. |
 
 Never add a `NEXT_PUBLIC_` prefix to any variable except the two Supabase ones above. The repo was checked: no secret uses that prefix.
 
-> **Warning: model order.** Your local `.env.local` still has the old order (`BEDROCK_MODEL_ID=us.amazon.nova-2-lite-v1:0`, fallback `amazon.nova-pro-v1:0`). The code defaults and `.env.example` are the new order (main `amazon.nova-pro-v1:0`, fallback `us.amazon.nova-2-lite-v1:0`). Decide which order you want in production and set both variables in Vercel explicitly. The IAM policy allows both models, so either order works. Update `.env.local` to match.
+> **Model order.** Main is `us.amazon.nova-2-lite-v1:0` and fallback is `amazon.nova-pro-v1:0`. The older names `BEDROCK_MODEL_ID` and `BEDROCK_FALLBACK_MODEL_ID` are still read when the `LAB_*` ones are empty, so if Vercel or `.env.local` still sets them, check they hold this order or remove them. The IAM policy allows both models.
 
 ## 4. Deploy
 
@@ -101,7 +101,7 @@ Do this on a real phone, on mobile data (not your home Wi-Fi), in a private tab.
 4. [ ] Vote on a creature. The count changes. Reload; the vote is still there.
 5. [ ] Open `/lab`. It shows "3 left" (or similar) for a fresh visitor.
 6. [ ] Pick associations, a degree and a topic. Create a creature. It saves and shows a sprite and a celebration message.
-7. [ ] Create creatures until the limit message appears (3 attempts). The "lab is resting" banner shows and **Try demo mode** works. A demo creature appears and the counter does not change.
+7. [ ] Create creatures until the limit message appears (3 attempts). The "lab is resting for today" banner shows, a demo creature with a **Demo** tag appears, **Show another example** works, and the counter does not change.
 8. [ ] Enter the judge code in the lab page. The counter jumps to the judge limit (30). A wrong code shows the invalid-code hint.
 9. [ ] Offensive topic: send one. A friendly refusal appears and no attempt is used.
 10. [ ] Report a creature (the ReportButton works, once per creature).

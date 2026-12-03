@@ -1,0 +1,34 @@
+[
+  {
+    "id": "demo-open-data-seance",
+    "title": "Open Data Séance",
+    "summary": "A hands-on workshop where students clean, join and chart public campus data to spot how shared spaces are used, then present one finding each.",
+    "format": "workshop",
+    "topic": "Open data analysis",
+    "associationIds": ["ghoul", "ai-scream", "ghost-press"]
+  },
+  {
+    "id": "demo-ai-on-trial",
+    "title": "AI on Trial",
+    "summary": "Two teams argue for and against AI tools in coursework before a student jury, with a short briefing on academic integrity rules.",
+    "format": "mock-trial",
+    "topic": "Ethics of artificial intelligence",
+    "associationIds": ["iuris-mortis", "dead-bate", "innovamp-ai"]
+  },
+  {
+    "id": "demo-green-campus-hackathon",
+    "title": "Green Campus Hackathon",
+    "summary": "A weekend to prototype ideas that cut energy and paper use on campus, with mentors from several degrees and a pitch to a mixed panel.",
+    "format": "hackathon",
+    "topic": "Sustainability and technology",
+    "associationIds": ["frankenstart", "i2crypt", "fang-finance"]
+  },
+  {
+    "id": "demo-rockets-from-the-crypt",
+    "title": "Rockets from the Crypt",
+    "summary": "A talk on how student teams design, test and launch small rockets, followed by a Q&A on joining a project without prior experience.",
+    "format": "talk",
+    "topic": "Student aerospace projects",
+    "associationIds": ["ad-monstra", "graveyard-talks"]
+  }
+]

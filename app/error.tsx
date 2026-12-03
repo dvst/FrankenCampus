@@ -8,19 +8,7 @@ export default function RouteError({ retry }: { error: unknown; retry: () => voi
   return (
     <StateMessage icon={ERROR_COPY.icon} title={ERROR_COPY.title} tone="danger" alert>
       <p>{ERROR_COPY.body}</p>
-      <button
-        type="button"
-        onClick={() => retry()}
-        style={{
-          padding: "0.4rem 0.8rem",
-          border: "1px solid var(--accent)",
-          borderRadius: 999,
-          background: "var(--accent)",
-          color: "var(--on-accent)",
-          fontWeight: 600,
-          cursor: "pointer",
-        }}
-      >
+      <button type="button" onClick={() => retry()} className="comic-button">
         {ERROR_COPY.retry}
       </button>
       <p>

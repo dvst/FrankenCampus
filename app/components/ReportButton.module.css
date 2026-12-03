@@ -6,10 +6,11 @@
 }
 .button {
   padding: 0.3rem 0.8rem;
-  border: 1px solid var(--border-strong);
+  border: 2px solid var(--border-strong);
   border-radius: 999px;
   background: var(--surface);
   color: var(--fg);
+  box-shadow: var(--shadow-sm);
   font-size: 0.85rem;
   cursor: pointer;
 }

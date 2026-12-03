@@ -50,14 +50,14 @@
   font-weight: 700;
 }
 
-/* #7dff9c on #0d0d14: about 15:1. */
+/* --success on --bg: about 13:1. */
 .done {
   color: var(--success);
 }
 .done .marker {
   background: var(--success-bg);
 }
-/* #8ab8ff on #17284a: about 7:1; bold label and offset shadow mark it. */
+/* --info on --info-bg: about 7:1; bold label and offset shadow mark it. */
 .current {
   color: var(--info);
   font-weight: 700;
@@ -70,7 +70,7 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-/* #a8a8b8 on #0d0d14: about 8:1. Muted by colour and a dashed outline, not
+/* --muted on --bg: about 9.8:1. Muted by colour and a dashed outline, not
    by opacity, so the text keeps its contrast. */
 .upcoming {
   color: var(--muted);

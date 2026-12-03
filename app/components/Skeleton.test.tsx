@@ -6,6 +6,7 @@ import {
   FeedSkeleton,
   InlineSkeleton,
 } from "./Skeleton";
+import { LOADING_COPY } from "../../lib/copy";
 
 // Requirement 1.8: loading states are skeletons, announced to screen readers
 // by one hidden label, with the decorative blocks hidden from them.
@@ -20,9 +21,9 @@ function visibleText(html: string): string {
 
 describe("Skeleton regions", () => {
   const cases = [
-    ["FeedSkeleton", <FeedSkeleton key="f" />, "Loading creatures…"],
-    ["CreatureDetailSkeleton", <CreatureDetailSkeleton key="c" />, "Loading creature…"],
-    ["AuthorPanelSkeleton", <AuthorPanelSkeleton key="a" />, "Loading panel…"],
+    ["FeedSkeleton", <FeedSkeleton key="f" />, LOADING_COPY.feed],
+    ["CreatureDetailSkeleton", <CreatureDetailSkeleton key="c" />, LOADING_COPY.creature],
+    ["AuthorPanelSkeleton", <AuthorPanelSkeleton key="a" />, LOADING_COPY.panel],
   ] as const;
 
   for (const [name, element, label] of cases) {

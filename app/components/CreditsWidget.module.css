@@ -22,9 +22,10 @@
 .card {
   max-width: min(18rem, calc(100vw - 1.5rem));
   padding: 0.75rem 1rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 0.5rem;
+  border: var(--outline);
+  border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--shadow);
   color: var(--fg);
   font-size: 0.875rem;
 }
@@ -49,12 +50,13 @@
   25% { transform: scale(1.15) rotate(-8deg); }
   75% { transform: scale(1.15) rotate(8deg); }
 }
+/* Attention nudge from the credits-widget spec (its requirement 4). The
+   component also skips it with reduced motion; the CSS gate is the backstop. */
 .pulse {
-  animation: credits-wiggle 0.5s ease-in-out 4;
   border-color: var(--accent);
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-preference) {
   .pulse {
-    animation: none;
+    animation: credits-wiggle 0.5s ease-in-out 4;
   }
 }

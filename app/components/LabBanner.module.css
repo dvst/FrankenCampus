@@ -1,0 +1,96 @@
+/* Lab banner. Every title/text colour pair below is >= 4.5:1 on its background
+   (checked in LabBanner.test.tsx against the values in app/globals.css). */
+.banner {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  border: var(--outline-width) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+}
+.title {
+  margin: 0;
+  font-weight: 700;
+}
+.text {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.info {
+  border-color: var(--info);
+  background: var(--info-bg);
+}
+.info .title {
+  color: var(--info);
+}
+.success {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+.success .title {
+  color: var(--success);
+}
+.warning {
+  border-color: var(--orange);
+  background: var(--warn-bg);
+}
+.warning .title {
+  color: var(--orange);
+}
+.error {
+  border-color: var(--danger);
+  background: var(--surface);
+}
+.error .title {
+  color: var(--danger);
+}
+.text a {
+  color: inherit;
+  font-weight: 600;
+}
+.tag {
+  display: inline-block;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.primary,
+.secondary {
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.primary {
+  border: var(--outline-thin);
+  box-shadow: var(--shadow-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.secondary {
+  border: 2px solid var(--border-strong);
+  background: transparent;
+  color: inherit;
+}
+.primary:focus-visible,
+.secondary:focus-visible,
+.text a:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}

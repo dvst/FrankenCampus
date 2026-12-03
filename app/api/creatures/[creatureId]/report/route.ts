@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { CREATURES_TAG } from "@/lib/cache-tags";
+import { REPORT_ERROR_COPY } from "@/lib/copy";
 import { reportCreature } from "@/lib/reports";
 import { withServerTiming } from "@/lib/timing";
 
@@ -26,13 +27,13 @@ async function handlePost(
     }
     if (result.reason === "no-session") {
       return NextResponse.json(
-        { error: "no-session", message: "Start a session first." },
+        { error: "no-session", message: REPORT_ERROR_COPY.no_session },
         { status: 401 },
       );
     }
     if (result.reason === "not-found") {
       return NextResponse.json(
-        { error: "not-found", message: "That creature no longer exists." },
+        { error: "not-found", message: REPORT_ERROR_COPY.not_found },
         { status: 404 },
       );
     }
@@ -40,7 +41,7 @@ async function handlePost(
     console.error("[report] failed", e);
   }
   return NextResponse.json(
-    { error: "server-error", message: "Could not send your report. Try again." },
+    { error: "server-error", message: REPORT_ERROR_COPY.failed },
     { status: 500 },
   );
 }

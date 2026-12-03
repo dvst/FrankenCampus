@@ -1,0 +1,11 @@
+/* Box for the alive flash ring; the animation itself is `.alive-flash` in
+   app/globals.css. inline-flex so it adds no line-box gap around the sprite
+   or the status pill it wraps. */
+.wrap {
+  display: inline-flex;
+  vertical-align: middle;
+  border-radius: var(--radius);
+}
+.pill {
+  border-radius: 999px;
+}

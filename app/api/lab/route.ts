@@ -4,20 +4,28 @@ import { NextResponse } from "next/server";
 import {
   callBedrock,
   describeAssociation,
-  isLabError,
-  parseModelJson,
+  labOutputCheck,
 } from "@/lib/bedrock";
 import { CREATURES_TAG } from "@/lib/cache-tags";
+import { LAB_SERVER_COPY, labLimitDetail } from "@/lib/copy";
+import { pickDemoCreature } from "@/lib/demo-creatures";
+import {
+  fallsBackToDemo,
+  isLabError,
+  labErrorBody,
+  type LabErrorCode,
+} from "@/lib/lab-errors";
 import {
   containsBlockedWord,
-  validateModelOutput,
   validateSelection,
   validateTopic,
 } from "@/lib/lab";
+import type { LabOutput } from "@/lib/lab-schema";
 import {
   REJECTION_WINDOW_MINUTES,
   dailyLimitFor,
   decideLimits,
+  exceedsLimitsAfterInsert,
   isJudgeCode,
   parseGlobalCap,
   remainingFor,
@@ -33,23 +41,16 @@ import { withServerTiming } from "@/lib/timing";
 // remaining attempts so the page can show them before any submission.
 // Every response carries `remaining` (requirement 4.5).
 
-// Worst case is 3 model attempts (main, retry, fallback) at 15 s each, so 60 s covers it.
+// Worst case is 3 model attempts (main, retry, fallback). lib/bedrock.ts caps
+// each at 20 s and the whole sequence at 55 s, so 60 s covers it.
 export const maxDuration = 60;
 
 const JUDGE_HEADER = "x-judge-code";
 
-const MESSAGES = {
-  blockedTemp:
-    "Too many ideas were turned away in a short time. Please wait a few minutes and try again.",
-  retry: "The lab could not stitch a valid creature this time. Please try again.",
-  unavailable:
-    "Amazon Bedrock is unavailable right now, so the lab can't stitch your creature. Retry, or try demo mode.",
-  blocked:
-    "That topic includes words we can't use. Please rephrase it in a respectful, educational way.",
-  rejected:
-    "The lab couldn't turn that idea into a creature. Please rephrase it as a respectful, educational topic.",
-  ok: "Your creature is alive and waiting for votes!",
-} as const;
+// Server-written details shown in the lab banner under the themed title for
+// the code. All copy lives in lib/copy.ts. Our own text only: provider
+// messages never leave the server.
+const MESSAGES = LAB_SERVER_COPY;
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -58,7 +59,29 @@ function globalCap(): number {
 }
 
 function limitMessage(): string {
-  return `The lab is resting for today. It wakes up at ${resetLabel()}. You can try demo mode meanwhile.`;
+  return labLimitDetail(resetLabel());
+}
+
+const BEDROCK_MESSAGE: Partial<Record<LabErrorCode, string>> = {
+  invalid_output: MESSAGES.invalidOutput,
+  rate_limited: MESSAGES.throttled,
+  model_unavailable: MESSAGES.unavailable,
+};
+
+/**
+ * Typed lab error response: `{ ok: false, code, message }`. When the model
+ * can't answer or the limit is reached it also carries a pre-generated demo
+ * creature (requirement 6.6), so the UI falls back to demo mode at once.
+ */
+function labFailure(
+  code: LabErrorCode,
+  message: string,
+  status: number,
+  remaining: number,
+  extra: Record<string, unknown> = {},
+) {
+  const demo = fallsBackToDemo(code) ? { demo: pickDemoCreature() } : {};
+  return json({ ...extra, ...labErrorBody(code, message), ...demo }, status, remaining);
 }
 
 /**
@@ -129,6 +152,28 @@ async function loadCounts(admin: AdminClient, userId: string): Promise<Counts> {
   };
 }
 
+/** Today's attempt counts for the user and for everyone, read after an insert. */
+async function loadDayCounts(
+  admin: AdminClient,
+  userId: string,
+): Promise<{ userAttemptsToday: number; globalAttemptsToday: number }> {
+  const day = madridToday();
+  const [user, all] = await Promise.all([
+    admin
+      .from("lab_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("attempt_day", day),
+    admin
+      .from("lab_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("attempt_day", day),
+  ]);
+  const error = user.error ?? all.error;
+  if (error) throw new Error(`Could not count attempts: ${error.message}`);
+  return { userAttemptsToday: user.count ?? 0, globalAttemptsToday: all.count ?? 0 };
+}
+
 async function recordRejection(admin: AdminClient, userId: string) {
   const { error } = await admin.from("lab_rejections").insert({ user_id: userId });
   if (error) console.error("[lab] rejection log failed", error);
@@ -180,6 +225,8 @@ async function handleGet(request: Request) {
       tier,
       codeInvalid,
       session: Boolean(userId),
+      // Out of attempts before any submit: the UI shows the limit_reached banner.
+      code: remaining === 0 ? "limit_reached" : undefined,
       message: remaining === 0 ? limitMessage() : undefined,
     });
   } catch {
@@ -195,7 +242,7 @@ async function handlePost(request: Request) {
   const userId = await getUserId();
   if (!userId) {
     return NextResponse.json(
-      { error: "no-session", message: "Start a session first.", remaining: 0 },
+      { error: "no-session", message: MESSAGES.noSession, remaining: 0 },
       { status: 401 },
     );
   }
@@ -222,7 +269,7 @@ async function handlePost(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return json({ error: "bad-request", message: "Invalid request body." }, 400, remaining);
+    return json({ error: "bad-request", message: MESSAGES.badRequest }, 400, remaining);
   }
   const b = (typeof body === "object" && body !== null ? body : {}) as Record<
     string,
@@ -238,14 +285,14 @@ async function handlePost(request: Request) {
     !degreeId ||
     typeof topicRaw !== "string"
   ) {
-    return json({ error: "bad-request", message: "Invalid request body." }, 400, remaining);
+    return json({ error: "bad-request", message: MESSAGES.badRequest }, 400, remaining);
   }
   const topic = topicRaw.trim();
   const selected = associationIds as string[];
 
   const topicCheck = validateTopic(topic);
   if (!topicCheck.ok) {
-    return json({ error: topicCheck.reason, message: "Please check the topic text." }, 400, remaining);
+    return json({ error: topicCheck.reason, message: MESSAGES.badTopic }, 400, remaining);
   }
 
   // Server-side matchable check (1.5) against the static data
@@ -258,25 +305,33 @@ async function handlePost(request: Request) {
     matchable.map((a) => a.id),
   );
   if (!selectionCheck.ok) {
-    return json({ error: selectionCheck.reason, message: "Please check the selected associations." }, 400, remaining);
+    return json({ error: selectionCheck.reason, message: MESSAGES.badSelection }, 400, remaining);
   }
   if (!getDegree(degreeId)) {
-    return json({ error: "bad-degree", message: "Please choose a degree." }, 400, remaining);
+    return json({ error: "bad-degree", message: MESSAGES.badDegree }, 400, remaining);
   }
 
   // 3. Offensive-word filter before any model call. Does not use an attempt.
   if (containsBlockedWord(topic)) {
     await recordRejection(admin, userId);
-    return json({ status: "rejected", message: MESSAGES.blocked }, 200, remaining);
+    return labFailure("input_rejected", MESSAGES.blocked, 200, remaining, {
+      status: "rejected",
+    });
   }
 
   // 4. Limit check on the server, before the model call (tiers, global cap, temporary block).
+  // The daily limits are limit_reached; the short block after repeated
+  // rejections is rate_limited. Both fall back to demo mode.
   const decision = decideLimits({ tier, ...counts, globalCap: cap });
   if (!decision.allowed) {
     if (decision.reason === "temp_block") {
-      return json({ status: "blocked", message: MESSAGES.blockedTemp }, 429, remaining);
+      return labFailure("rate_limited", MESSAGES.blockedTemp, 429, remaining, {
+        status: "blocked",
+      });
     }
-    return json({ status: "limit", message: limitMessage() }, 429, remaining);
+    return labFailure("limit_reached", limitMessage(), 429, remaining, {
+      status: "limit",
+    });
   }
 
   // 5. Record the attempt as "failed" first, so a crash still counts.
@@ -289,6 +344,29 @@ async function handlePost(request: Request) {
     console.error("[lab] attempt insert failed", attemptError);
     return json({ error: "server-error", message: MESSAGES.retry }, 500, remaining);
   }
+  // 5b. Re-check with counts that include this row, so parallel requests
+  // cannot slip past the limits together. If over, drop our own row (no
+  // model call was made) and refuse. If the re-check itself fails, keep the
+  // row and refuse: the attempt is spent rather than risking a bypass.
+  try {
+    const after = await loadDayCounts(admin, userId);
+    if (exceedsLimitsAfterInsert({ tier, ...after, globalCap: cap })) {
+      const { error } = await admin.from("lab_attempts").delete().eq("id", attempt.id);
+      if (error) console.error("[lab] attempt rollback failed", error);
+      const left = remainingFor({
+        tier,
+        userAttemptsToday: Math.max(0, after.userAttemptsToday - 1),
+        globalAttemptsToday: Math.max(0, after.globalAttemptsToday - 1),
+        globalCap: cap,
+      });
+      return labFailure("limit_reached", limitMessage(), 429, left, {
+        status: "limit",
+      });
+    }
+  } catch (e) {
+    console.error("[lab] limit re-check failed", e);
+    return json({ error: "server-error", message: MESSAGES.retry }, 500, Math.max(0, remaining - 1));
+  }
   remaining = Math.max(0, remaining - 1);
 
   const finish = async (status: "ok" | "rejected" | "failed") => {
@@ -299,55 +377,46 @@ async function handlePost(request: Request) {
     if (error) console.error("[lab] attempt update failed", error);
   };
 
-  // 6. Bedrock call (main model, one retry, then fallback).
-  let raw: string;
+  // 6. Bedrock call (main model, one retry, then fallback). The check is the
+  // strict output schema plus "associationIds equals the selection"
+  // (requirement 6.3), so an invalid answer triggers the retry or the
+  // fallback. A refusal is a valid answer and comes back as kind "rejected".
+  let output: LabOutput;
   try {
-    raw = await callBedrock({
-      associations: matchable.map(describeAssociation),
-      topic,
-    });
+    ({ value: output } = await callBedrock(
+      { associations: matchable.map(describeAssociation), topic },
+      { check: labOutputCheck(selected) },
+    ));
   } catch (e) {
     console.error("[lab] bedrock failed", e);
-    return json(
-      {
-        status: "failed",
-        error: isLabError(e) ? e.code : "model_unavailable",
-        message: MESSAGES.unavailable,
-      },
-      502,
+    const code = isLabError(e) ? e.code : "model_unavailable";
+    return labFailure(
+      code,
+      BEDROCK_MESSAGE[code] ?? MESSAGES.unavailable,
+      code === "rate_limited" ? 503 : 502,
       remaining,
+      { status: "failed" },
     );
   }
 
-  // 7. Parse and validate. The model must not choose associations, so the
-  // selected ids are injected before validation.
-  const parsed = parseModelJson(raw);
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    return json({ status: "failed", message: MESSAGES.retry }, 502, remaining);
-  }
-  const result = validateModelOutput(
-    { ...(parsed as Record<string, unknown>), associationIds: selected },
-    selected,
-  );
+  // 7. Refusals and the output word filter. Nothing is saved; the model's
+  // reason is never shown, only the friendly message.
+  const rejectedResponse = async () => {
+    // Independent writes run in parallel (requirement 1.3).
+    await Promise.all([finish("rejected"), recordRejection(admin, userId)]);
+    return labFailure("input_rejected", MESSAGES.rejected, 200, remaining, {
+      status: "rejected",
+    });
+  };
+  if (output.kind === "rejected") return rejectedResponse();
 
-  if (!result.ok) {
-    if (result.rejected) {
-      // Independent writes run in parallel (requirement 1.3).
-      await Promise.all([finish("rejected"), recordRejection(admin, userId)]);
-      // Nothing is saved. The model's reason is shown only as a friendly note.
-      return json({ status: "rejected", message: MESSAGES.rejected }, 200, remaining);
-    }
-    return json({ status: "failed", message: MESSAGES.retry }, 502, remaining);
-  }
-
-  const { creature } = result;
+  const { creature } = output;
   if (
     containsBlockedWord(creature.title) ||
     containsBlockedWord(creature.summary) ||
     containsBlockedWord(creature.topic)
   ) {
-    await Promise.all([finish("rejected"), recordRejection(admin, userId)]);
-    return json({ status: "rejected", message: MESSAGES.rejected }, 200, remaining);
+    return rejectedResponse();
   }
 
   // 8. Save: creature (proposed, zero votes) plus its links.
@@ -386,7 +455,7 @@ async function handlePost(request: Request) {
   // fetch fresh data instead of serving the stale list.
   revalidateTag(CREATURES_TAG, { expire: 0 });
   return json(
-    { status: "ok", message: MESSAGES.ok, creatureId, href: `/creatures/${creatureId}` },
+    { ok: true, status: "ok", message: MESSAGES.ok, creatureId, href: `/creatures/${creatureId}` },
     200,
     remaining,
   );

@@ -1,13 +1,15 @@
 .card {
   display: block;
   padding: 1rem 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   text-decoration: none;
 }
 .card:hover,
 .card:focus-visible {
-  border-color: var(--fg);
+  box-shadow: var(--shadow-acid);
 }
 .name {
   margin: 0 0 0.25rem;

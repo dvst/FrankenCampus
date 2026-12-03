@@ -2,6 +2,8 @@
 // Server Action in app/actions/creatures.ts (the write). Kept free of React
 // and Next.js so it can be unit tested.
 
+import { VOTE_ERROR_COPY } from "./copy";
+
 export type VoteState = { count: number; voted: boolean };
 
 export type VoteErrorCode = "invalid_input" | "no_session" | "vote_failed";
@@ -36,8 +38,8 @@ export interface VoteClient {
   };
 }
 
-export const NO_SESSION_MESSAGE = "Voting isn't available right now. Reload and try again.";
-export const VOTE_FAILED_MESSAGE = "Couldn't save your vote. Try again.";
+export const NO_SESSION_MESSAGE = VOTE_ERROR_COPY.no_session;
+export const VOTE_FAILED_MESSAGE = VOTE_ERROR_COPY.vote_failed;
 
 export function voteError(code: VoteErrorCode): VoteResult {
   return {

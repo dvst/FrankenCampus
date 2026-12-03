@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ensureSession } from "@/lib/supabase/ensure-session";
+import { REPORT_ERROR_COPY } from "@/lib/copy";
 import styles from "./ReportButton.module.css";
 
 interface ReportButtonProps {
@@ -37,10 +38,10 @@ export default function ReportButton({
         const body = (await res.json().catch(() => null)) as {
           message?: string;
         } | null;
-        setError(body?.message ?? "Could not send your report. Try again.");
+        setError(body?.message ?? REPORT_ERROR_COPY.failed);
       }
     } catch {
-      setError("Could not send your report. Try again.");
+      setError(REPORT_ERROR_COPY.failed);
     }
     busy.current = false;
     setPending(false);

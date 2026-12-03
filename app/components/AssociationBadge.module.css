@@ -10,7 +10,8 @@
   line-height: 1;
   white-space: nowrap;
   user-select: none;
-  border: 2px solid var(--fg); /* ring keeps the badge visible on the dark theme */
+  border: var(--outline-thin);
+  box-shadow: var(--shadow-sm);
 }
 
 .sm {

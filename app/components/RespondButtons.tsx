@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { stitchAction } from "@/app/actions/creatures";
 import type { CreatureStatus } from "@/lib/types";
+import { STITCH_ERROR_COPY } from "@/lib/copy";
 import CelebrationMessage from "./CelebrationMessage";
 import { useOncePerSession } from "./useOncePerSession";
 import styles from "./RespondButtons.module.css";
@@ -58,7 +59,7 @@ export default function RespondButtons({
       if (decision === "accepted" && claimCelebration()) setCelebrate(true);
     } catch {
       setState(previous);
-      setError("Couldn't save your response. Try again.");
+      setError(STITCH_ERROR_COPY.stitch_failed);
     } finally {
       busy.current = false;
       setPending(false);

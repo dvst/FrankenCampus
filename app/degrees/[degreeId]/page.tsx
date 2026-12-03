@@ -11,6 +11,7 @@ import {
   getMyVotedCreatureIds,
   getVoteThreshold,
 } from "@/lib/queries";
+import { EMPTY_COPY } from "@/lib/copy";
 import { CREATURES_CRUMB, HOME_CRUMB } from "@/lib/nav";
 import { getAssociations, getDegree } from "@/lib/static-data";
 import styles from "./page.module.css";
@@ -53,11 +54,11 @@ async function DegreeContent({
       />
       <h1>{degree.name}</h1>
       {feed.length === 0 ? (
-        <StateMessage icon="⚗️" title="No creatures here yet">
-          <p>Be the first to stitch one for this degree.</p>
+        <StateMessage icon={EMPTY_COPY.feed.icon} title={EMPTY_COPY.feed.title}>
+          <p>{EMPTY_COPY.feed.body}</p>
           <p>
-            <Link href="/lab">Propose the first creature</Link> ·{" "}
-            <Link href="/">Pick another degree</Link>
+            <Link href="/lab">{EMPTY_COPY.feed.propose}</Link> ·{" "}
+            <Link href="/">{EMPTY_COPY.feed.otherDegree}</Link>
           </p>
         </StateMessage>
       ) : (

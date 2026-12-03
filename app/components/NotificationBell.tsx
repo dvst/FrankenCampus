@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { EMPTY_COPY, NOTIFICATIONS_COPY } from "@/lib/copy";
 import styles from "./NotificationBell.module.css";
 
 type Notification = {
@@ -97,9 +98,9 @@ export default function NotificationBell() {
       {open && (
         <div className={styles.dropdown} role="region" aria-label="Notifications">
           {error ? (
-            <p className={styles.empty}>Could not load notifications.</p>
+            <p className={styles.empty}>{NOTIFICATIONS_COPY.failed}</p>
           ) : items.length === 0 ? (
-            <p className={styles.empty}>No notifications yet.</p>
+            <p className={styles.empty}>{EMPTY_COPY.notifications}</p>
           ) : (
             <ul className={styles.list}>
               {items.map((n) => (

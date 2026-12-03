@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
+// Relative import so Vitest (no path aliases configured) can load this module.
+import { LOADING_COPY } from "../../lib/copy";
 import styles from "./Skeleton.module.css";
 
 // Skeleton loading states (requirement 1.8). No hooks, so these render in
@@ -108,7 +110,7 @@ function CreatureCardSkeleton() {
 /** Degree page: heading plus a grid of creature cards. */
 export function FeedSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <SkeletonRegion label="Loading creatures…">
+    <SkeletonRegion label={LOADING_COPY.feed}>
       <div className={styles.h1}>
         <SkeletonBlock width="16rem" height="1.2em" />
       </div>
@@ -124,7 +126,7 @@ export function FeedSkeleton({ count = 3 }: { count?: number }) {
 /** Creature detail page: sprite, title, meta, stepper, summary, actions. */
 export function CreatureDetailSkeleton() {
   return (
-    <SkeletonRegion label="Loading creature…">
+    <SkeletonRegion label={LOADING_COPY.creature}>
       <SkeletonBlock width="160px" height="160px" radius="8px" />
       <div className={styles.h1}>
         <SkeletonBlock width="60%" height="1.2em" />
@@ -167,7 +169,7 @@ export function CreatureDetailSkeleton() {
 /** Author panel (below its static heading): memberships, form, creatures. */
 export function AuthorPanelSkeleton() {
   return (
-    <SkeletonRegion label="Loading panel…">
+    <SkeletonRegion label={LOADING_COPY.panel}>
       <div className={styles.line}>
         <SkeletonBlock width="18rem" height="1rem" />
       </div>

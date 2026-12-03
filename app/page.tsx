@@ -1,5 +1,6 @@
 import StateMessage from "./components/StateMessage";
 import DegreeCard from "./components/DegreeCard";
+import { EMPTY_COPY } from "@/lib/copy";
 import { getDegrees } from "@/lib/static-data";
 import styles from "./page.module.css";
 
@@ -18,8 +19,8 @@ function DegreeList() {
   const degrees = getDegrees();
   if (degrees.length === 0) {
     return (
-      <StateMessage icon="🧟" title="No degrees yet">
-        <p>The campus is empty for now. Check back soon.</p>
+      <StateMessage icon={EMPTY_COPY.degrees.icon} title={EMPTY_COPY.degrees.title}>
+        <p>{EMPTY_COPY.degrees.body}</p>
       </StateMessage>
     );
   }

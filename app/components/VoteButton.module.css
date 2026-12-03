@@ -5,10 +5,11 @@
 }
 .button {
   padding: 0.3rem 0.8rem;
-  border: 1px solid var(--border-strong);
+  border: 2px solid var(--border-strong);
   border-radius: 999px;
   background: var(--surface);
   color: var(--fg);
+  box-shadow: var(--shadow-sm);
   font-size: 0.85rem;
   cursor: pointer;
 }
@@ -25,4 +26,20 @@
   margin: 0;
   font-size: 0.8rem;
   color: var(--danger);
+}
+
+/* Vote bounce (requirement 7.4): one hop after the server confirms a vote.
+   VoteButton adds .bounce at that moment and drops it when it ends. */
+@keyframes vote-bounce {
+  0% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-4px) scale(1.12); }
+  55% { transform: translateY(0) scale(0.96); }
+  75% { transform: translateY(-1px) scale(1.03); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bounce {
+    animation: vote-bounce 450ms ease-out 1;
+  }
 }

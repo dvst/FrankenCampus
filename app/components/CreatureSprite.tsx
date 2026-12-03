@@ -6,9 +6,7 @@ export default function CreatureSprite({
   associationIds,
   title,
   size = 64,
-  alive = false,
 }: {
-  alive?: boolean;
   id: string;
   associationIds: readonly string[];
   title: string;
@@ -27,10 +25,7 @@ export default function CreatureSprite({
     }),
   );
   return (
-    <span
-      className={alive ? `${styles.wrap} alive-anim` : styles.wrap}
-      data-sprite
-    >
+    <span className={styles.wrap} data-sprite>
       <svg
         role="img"
         aria-label={`Pixel sprite of ${title}`}

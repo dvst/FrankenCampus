@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ensureSession } from "@/lib/supabase/ensure-session";
 import {
@@ -9,9 +8,12 @@ import {
   TOPIC_MAX,
   TOPIC_MIN,
 } from "@/lib/lab";
+import { DEMO_COPY, LAB_SERVER_COPY, LOADING_COPY } from "@/lib/copy";
 import { pickDemoCreature, type DemoCreature } from "@/lib/demo-creatures";
+import { fallsBackToDemo, isLabErrorCode } from "@/lib/lab-errors";
 import CreatureSprite from "./CreatureSprite";
 import CelebrationMessage from "./CelebrationMessage";
+import LabBanner, { type LabBannerState } from "./LabBanner";
 import { InlineSkeleton } from "./Skeleton";
 import { useOncePerSession } from "./useOncePerSession";
 import styles from "./LabForm.module.css";
@@ -19,23 +21,46 @@ import styles from "./LabForm.module.css";
 type AssociationOption = { id: string; name: string };
 type DegreeOption = { id: string; name: string };
 
-type Result =
-  | { kind: "ok"; message: string; href: string }
-  | { kind: "info"; message: string }
-  | { kind: "limit"; message: string }
-  | { kind: "error"; message: string }
-  | { kind: "network" }
-  | { kind: "cancelled" }
-  | { kind: "unavailable"; message: string };
-
-const GENERIC_ERROR = "Something went wrong. Please try again.";
-const LIMIT_MESSAGE = "The lab is resting for today. Try demo mode meanwhile.";
-const NO_SESSION_MESSAGE =
-  "The lab couldn't start your session. Reload the page and try again.";
+/** A demo creature sent by the server, checked before it is shown. */
+function asDemo(value: unknown): DemoCreature | null {
+  const d = value as Partial<DemoCreature> | null;
+  return d &&
+    typeof d.id === "string" &&
+    typeof d.title === "string" &&
+    typeof d.summary === "string" &&
+    typeof d.topic === "string" &&
+    typeof d.format === "string" &&
+    Array.isArray(d.associationIds)
+    ? (d as DemoCreature)
+    : null;
+}
 
 function judgeHeaders(code: string): Record<string, string> {
   const trimmed = code.trim();
   return trimmed ? { "x-judge-code": trimmed } : {};
+}
+
+// The judge code the user typed is remembered for this browser tab only, and
+// only after the server accepted it. The real code is never in the bundle.
+const JUDGE_CODE_KEY = "fc-judge-code";
+// Wait for typing to pause before asking the server about a new code.
+const JUDGE_CODE_DEBOUNCE_MS = 400;
+
+function readStoredCode(): string {
+  try {
+    return window.sessionStorage.getItem(JUDGE_CODE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function storeCode(code: string | null) {
+  try {
+    if (code) window.sessionStorage.setItem(JUDGE_CODE_KEY, code);
+    else window.sessionStorage.removeItem(JUDGE_CODE_KEY);
+  } catch {
+    // Storage unavailable (private mode, blocked): the code just isn't remembered.
+  }
 }
 
 export default function LabForm({
@@ -50,12 +75,14 @@ export default function LabForm({
   const [topic, setTopic] = useState("");
   const [remaining, setRemaining] = useState<number | null>(null);
   const [limit, setLimit] = useState<number | null>(null);
-  const [result, setResult] = useState<Result | null>(null);
+  // Last outcome of a submit; null before the first one.
+  const [result, setResult] = useState<LabBannerState | null>(null);
   const [pending, setPending] = useState(false);
   const [judgeCode, setJudgeCode] = useState("");
   const [codeStatus, setCodeStatus] = useState<"none" | "judge" | "invalid">("none");
   const [demo, setDemo] = useState<DemoCreature | null>(null);
-  const [limitMessage, setLimitMessage] = useState(LIMIT_MESSAGE);
+  // Server detail for the limit_reached banner (includes the reset time).
+  const [limitMessage, setLimitMessage] = useState<string | undefined>();
   const [celebrate, setCelebrate] = useState(false);
   const claimCelebration = useOncePerSession("celebration");
   const busy = useRef(false);
@@ -66,8 +93,14 @@ export default function LabForm({
   // (requirement 1.4): without one, the server returns the allowance of a
   // fresh visitor, and the count is refreshed once a session exists in the
   // background (it may already have attempts if an old session was restored).
+  // The first check (and the one right after restoring a stored code) runs at
+  // once; checks after typing wait for a pause.
+  const immediateCheck = useRef(true);
+  const restoreTried = useRef(false);
+
   useEffect(() => {
     let cancelled = false;
+    let fired = false;
     async function load(): Promise<boolean | null> {
       const res = await fetch("/api/lab", { headers: judgeHeaders(judgeCode) });
       if (!res.ok) return null;
@@ -81,9 +114,24 @@ export default function LabForm({
       setCodeStatus(
         data.tier === "judge" ? "judge" : data.codeInvalid ? "invalid" : "none",
       );
+      storeCode(data.tier === "judge" ? judgeCode.trim() : null);
       return data.session !== false;
     }
-    (async () => {
+    const immediate = immediateCheck.current;
+    immediateCheck.current = false;
+    const timer = setTimeout(async () => {
+      fired = true;
+      // Restore a code accepted earlier in this tab; the state change runs
+      // this effect again, which does the check with that code.
+      if (!restoreTried.current) {
+        restoreTried.current = true;
+        const stored = judgeCode ? "" : readStoredCode();
+        if (stored) {
+          immediateCheck.current = true;
+          setJudgeCode(stored);
+          return;
+        }
+      }
       try {
         const hadSession = await load();
         if (hadSession !== false || cancelled) return;
@@ -92,9 +140,13 @@ export default function LabForm({
       } catch {
         // The indicator keeps its last value (or its loading state).
       }
-    })();
+    }, immediate ? 0 : JUDGE_CODE_DEBOUNCE_MS);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
+      // A check cancelled before it ran keeps its "run at once" turn (this
+      // also covers the double effect run of React Strict Mode).
+      if (!fired && immediate) immediateCheck.current = true;
     };
   }, [judgeCode]);
 
@@ -133,7 +185,7 @@ export default function LabForm({
       // Creating needs a user: wait for the anonymous session only now (req 1.4).
       const session = await ensureSession();
       if (!session.ok) {
-        setResult({ kind: "error", message: NO_SESSION_MESSAGE });
+        setResult({ kind: "failed", message: LAB_SERVER_COPY.clientNoSession });
         return;
       }
       const res = await fetch("/api/lab", {
@@ -149,22 +201,19 @@ export default function LabForm({
       const data = await res.json().catch(() => ({}));
       if (typeof data.remaining === "number") setRemaining(data.remaining);
       const message =
-        typeof data.message === "string" && data.message
-          ? data.message
-          : GENERIC_ERROR;
-      if (res.status === 429 || data.status === "limit") {
-        setLimitMessage(message || LIMIT_MESSAGE);
-        setResult({ kind: "limit", message: message || LIMIT_MESSAGE });
-      } else if (res.ok && data.status === "ok" && typeof data.href === "string") {
-        setResult({ kind: "ok", message, href: data.href });
+        typeof data.message === "string" && data.message ? data.message : undefined;
+      const code = data.code ?? data.error;
+      if (res.ok && data.status === "ok" && typeof data.href === "string") {
+        setResult({ kind: "success", message, href: data.href });
         if (claimCelebration()) setCelebrate(true);
-      } else if (res.ok && data.status === "rejected") {
-        setResult({ kind: "info", message });
-      } else if (data.error === "model_unavailable") {
-        setDemo(null);
-        setResult({ kind: "unavailable", message });
+      } else if (isLabErrorCode(code)) {
+        if (code === "limit_reached") setLimitMessage(message);
+        setResult({ kind: "error", code, message });
+        // Demo fallback (requirement 6.6): the server sends a pre-generated
+        // creature; the bundled list covers an older or partial response.
+        if (fallsBackToDemo(code)) setDemo(asDemo(data.demo) ?? pickDemoCreature());
       } else {
-        setResult({ kind: "error", message });
+        setResult({ kind: "failed", message });
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
@@ -179,17 +228,15 @@ export default function LabForm({
     }
   }
 
-  const demoButton = (
-    <div className={styles.bannerActions}>
-      <button
-        type="button"
-        className={styles.secondary}
-        onClick={() => setDemo((d) => pickDemoCreature(d?.id))}
-      >
-        Try demo mode
-      </button>
-    </div>
-  );
+  // The banner is always shown (requirement 6.11): stitching while a request
+  // runs, then the last outcome, else limit_reached when no attempts are
+  // left, else the idle status banner.
+  const banner: LabBannerState = pending
+    ? { kind: "pending" }
+    : (result ??
+      (outOfAttempts
+        ? { kind: "error", code: "limit_reached", message: limitMessage }
+        : { kind: "idle" }));
 
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
@@ -199,19 +246,11 @@ export default function LabForm({
         aria-busy={remaining === null}
       >
         {remaining === null ? (
-          <InlineSkeleton label="Checking your remaining attempts…" width="11em" />
+          <InlineSkeleton label={LOADING_COPY.attempts} width="11em" />
         ) : (
           `Attempts left today: ${remaining}${limit !== null ? ` of ${limit}` : ""}`
         )}
       </p>
-      {outOfAttempts && result?.kind !== "limit" && (
-        <div className={styles.banner} role="status">
-          <p className={styles.bannerTitle}>
-            <span aria-hidden="true">🌙</span> {limitMessage}
-          </p>
-          {demoButton}
-        </div>
-      )}
 
       <label className={styles.field}>
         Judge code (optional)
@@ -298,100 +337,35 @@ export default function LabForm({
       </label>
 
       <button type="submit" className={styles.submit} disabled={!canSubmit}>
-        {pending ? "Stitching…" : "Create creature"}
+        {pending ? LOADING_COPY.stitchButton : "Create creature"}
       </button>
-      {pending && (
-        <div className={styles.thinking} role="status">
-          <span aria-hidden="true">🧪</span> Stitching your creature...{" "}
-          <button
-            type="button"
-            className={styles.secondary}
-            onClick={() => controller.current?.abort()}
-          >
-            Cancel
-          </button>
-        </div>
-      )}
-
-      {result?.kind === "ok" && (
-        <p role="status" className={styles.success}>
-          {result.message}{" "}
-          <Link href={result.href}>See your creature</Link>
-        </p>
-      )}
-      {celebrate && result?.kind === "ok" && (
+      <LabBanner
+        state={banner}
+        canRetry={canSubmit}
+        demoShown={demo !== null}
+        onDemo={() => setDemo((d) => pickDemoCreature(d?.id))}
+        onCancel={() => controller.current?.abort()}
+      />
+      {celebrate && result?.kind === "success" && (
         <CelebrationMessage kind="saved" onDismiss={() => setCelebrate(false)} />
       )}
-      {result?.kind === "limit" && (
-        <div role="status" className={styles.banner}>
-          <p className={styles.bannerTitle}>
-            <span aria-hidden="true">🌙</span> {result.message}
-          </p>
-          {demoButton}
-        </div>
-      )}
-      {result?.kind === "cancelled" && (
-        <p role="status" className={styles.info}>
-          Cancelled. Nothing was saved to the graveyard.
-        </p>
-      )}
-      {result?.kind === "network" && (
-        <div role="alert" className={styles.banner}>
-          <p className={styles.bannerTitle}>
-            <span aria-hidden="true">🪦</span> The graveyard is unreachable
-          </p>
-          <p className={styles.bannerText}>
-            We could not reach the lab. Check your connection and try again.
-          </p>
-          <div className={styles.bannerActions}>
-            <button type="submit" className={styles.submit} disabled={!canSubmit}>
-              Retry
-            </button>
-          </div>
-        </div>
-      )}
-      {result?.kind === "info" && (
-        <p role="status" className={styles.info}>
-          {result.message}
-        </p>
-      )}
-      {result?.kind === "unavailable" && (
-        <div role="alert" className={styles.banner}>
-          <p className={styles.bannerTitle}>Amazon Bedrock is unavailable</p>
-          <p className={styles.bannerText}>{result.message}</p>
-          <div className={styles.bannerActions}>
-            <button
-              type="submit"
-              className={styles.submit}
-              disabled={!canSubmit}
-            >
-              Retry
-            </button>
-            <button
-              type="button"
-              className={styles.secondary}
-              onClick={() => setDemo((d) => pickDemoCreature(d?.id))}
-            >
-              Try demo mode
-            </button>
-          </div>
-        </div>
-      )}
       {demo && (
-        <article className={styles.demo} aria-label="Example creature">
-          <p className={styles.demoLabel}>Example creature (demo mode, not saved)</p>
-          <CreatureSprite id={demo.id} associationIds={[]} title={demo.title} size={96} />
+        <article className={styles.demo} aria-label={DEMO_COPY.label}>
+          <p className={styles.demoLabel}>
+            <span className={styles.demoTag}>{DEMO_COPY.tag}</span> {DEMO_COPY.label}
+          </p>
+          <CreatureSprite
+            id={demo.id}
+            associationIds={demo.associationIds}
+            title={demo.title}
+            size={96}
+          />
           <h3 className={styles.demoTitle}>{demo.title}</h3>
           <p>{demo.summary}</p>
           <p className={styles.hint}>
             Format: {demo.format} · Topic: {demo.topic}
           </p>
         </article>
-      )}
-      {result?.kind === "error" && (
-        <p role="alert" className={styles.error}>
-          {result.message}
-        </p>
       )}
     </form>
   );

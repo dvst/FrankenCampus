@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "name": "Forbidden terms check",
+  "description": "After saving source or data files, run the forbidden-terms and secrets check.",
+  "version": "1",
+  "when": { "type": "fileEdited", "patterns": ["app/**/*", "components/**/*", "lib/**/*", "data/**/*"] },
+  "then": { "type": "askAgent", "prompt": "Run `node scripts/check-forbidden.mjs` and fix any hit before continuing." }
+}

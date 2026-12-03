@@ -66,6 +66,7 @@ describe("persistVote", () => {
     const { client, calls } = fakeClient({ session: false });
     expect(await persistVote(client, "c1", false)).toEqual({
       ok: false,
+      code: "no_session",
       message: NO_SESSION_MESSAGE,
     });
     expect(calls).toEqual([]);
@@ -74,6 +75,7 @@ describe("persistVote", () => {
     const { client } = fakeClient({ session: true, error: { message: "boom" } });
     expect(await persistVote(client, "c1", false)).toEqual({
       ok: false,
+      code: "vote_failed",
       message: VOTE_FAILED_MESSAGE,
     });
   });

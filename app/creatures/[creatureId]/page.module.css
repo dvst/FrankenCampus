@@ -18,3 +18,11 @@
 .theme {
   color: var(--muted);
 }
+
+.actions:empty {
+  display: none;
+}
+
+.actions {
+  margin: 0.75rem 0;
+}

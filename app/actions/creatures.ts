@@ -3,10 +3,16 @@
 import { updateTag } from "next/cache";
 import { isActionId, isStitchDecision } from "@/lib/action-input";
 import { CREATURES_TAG } from "@/lib/cache-tags";
+import {
+  persistResponse,
+  stitchError,
+  type RespondClient,
+  type StitchResult,
+} from "@/lib/respond";
 import { createClient } from "@/lib/supabase/server";
 import {
-  VOTE_FAILED_MESSAGE,
   persistVote,
+  voteError,
   type VoteClient,
   type VoteResult,
 } from "@/lib/vote";
@@ -16,22 +22,27 @@ import {
 // a real, authenticated write: there is no revalidation-only endpoint that a
 // visitor could call in a loop.
 //
-// Both use the anon-key server client with the caller's own session cookie,
-// so RLS and the database functions decide what is allowed, exactly as when
-// the browser wrote directly. `updateTag` (Server Actions only) expires the
-// tag at once, so the page re-rendered after the action shows the new state.
+// Server Actions are public POST endpoints, so each one checks its input and
+// the caller's permissions itself (requirement 4.4) and returns
+// `{ ok: false, code, message }` instead of throwing. Both use the anon-key
+// server client with the caller's own session cookie, so RLS and the database
+// functions still apply on top of these checks. `updateTag` (Server Actions
+// only) expires the tag at once, so the page re-rendered after the action
+// shows the new state.
 
-export type StitchResult = { ok: true } | { ok: false; message: string };
+export type { StitchResult } from "@/lib/respond";
 
-const STITCH_FAILED_MESSAGE = "Couldn't save your response. Try again.";
-
-/** Adds or removes the caller's vote. `currentlyVoted` is the state before the click. */
+/**
+ * Adds or removes the caller's vote. `currentlyVoted` is the state before the
+ * click. Voting is open to every role, including anonymous students; the
+ * caller only needs a verified session.
+ */
 export async function voteAction(
   creatureId: unknown,
   currentlyVoted: unknown,
 ): Promise<VoteResult> {
   if (!isActionId(creatureId) || typeof currentlyVoted !== "boolean") {
-    return { ok: false, message: VOTE_FAILED_MESSAGE };
+    return voteError("invalid_input");
   }
   let result: VoteResult;
   try {
@@ -44,17 +55,17 @@ export async function voteAction(
       currentlyVoted,
     );
   } catch {
-    return { ok: false, message: VOTE_FAILED_MESSAGE };
+    return voteError("vote_failed");
   }
   if (result.ok) updateTag(CREATURES_TAG);
   return result;
 }
 
 /**
- * Records an association author's accept/decline (stitching). The
- * respond_to_creature function checks the caller is a non-anonymous member of
- * the association, that the association is part of the creature and that the
- * creature is voted or stitching, then recomputes its status.
+ * Records an association author's accept/decline (stitching). Author-only:
+ * persistResponse re-checks on the server that the caller is a non-anonymous
+ * author of `associationId`, and respond_to_creature checks it again together
+ * with the creature's associations and stage before recomputing its status.
  */
 export async function stitchAction(
   creatureId: unknown,
@@ -66,19 +77,20 @@ export async function stitchAction(
     !isActionId(associationId) ||
     !isStitchDecision(decision)
   ) {
-    return { ok: false, message: STITCH_FAILED_MESSAGE };
+    return stitchError("invalid_input");
   }
+  let result: StitchResult;
   try {
     const supabase = await createClient();
-    const { error } = await supabase.rpc("respond_to_creature", {
-      creature_id: creatureId,
-      association_id: associationId,
+    result = await persistResponse(
+      supabase as unknown as RespondClient,
+      creatureId,
+      associationId,
       decision,
-    });
-    if (error) return { ok: false, message: STITCH_FAILED_MESSAGE };
+    );
   } catch {
-    return { ok: false, message: STITCH_FAILED_MESSAGE };
+    return stitchError("stitch_failed");
   }
-  updateTag(CREATURES_TAG);
-  return { ok: true };
+  if (result.ok) updateTag(CREATURES_TAG);
+  return result;
 }

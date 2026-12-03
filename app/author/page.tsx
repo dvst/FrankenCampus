@@ -65,7 +65,11 @@ async function AuthorPanel() {
       ) : (
         <ul className={styles.list}>
           {panel.creatures.map((c) => (
-            <li key={c.id} className={styles.card}>
+            <li
+              key={c.id}
+              id={`creature-${c.id}`}
+              className={styles.card}
+            >
               <h3 className={styles.title}>{c.title}</h3>
               <p className={styles.meta}>
                 <StatusPill status={c.status} /> {c.votes}{" "}

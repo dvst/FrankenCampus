@@ -4,7 +4,10 @@
 
 export type VoteState = { count: number; voted: boolean };
 
-export type VoteResult = { ok: true } | { ok: false; message: string };
+export type VoteErrorCode = "invalid_input" | "no_session" | "vote_failed";
+export type VoteResult =
+  | { ok: true }
+  | { ok: false; code: VoteErrorCode; message: string };
 
 // Minimal slice of the Supabase client used here. The write runs on the
 // server, so the user comes from `getUser()`, which verifies the token with
@@ -36,6 +39,14 @@ export interface VoteClient {
 export const NO_SESSION_MESSAGE = "Voting isn't available right now. Reload and try again.";
 export const VOTE_FAILED_MESSAGE = "Couldn't save your vote. Try again.";
 
+export function voteError(code: VoteErrorCode): VoteResult {
+  return {
+    ok: false,
+    code,
+    message: code === "no_session" ? NO_SESSION_MESSAGE : VOTE_FAILED_MESSAGE,
+  };
+}
+
 // State shown immediately after a click.
 export function toggledState(state: VoteState): VoteState {
   return state.voted
@@ -53,7 +64,7 @@ export async function persistVote(
     const {
       data: { user },
     } = await client.auth.getUser();
-    if (!user) return { ok: false, message: NO_SESSION_MESSAGE };
+    if (!user) return voteError("no_session");
     const userId = user.id;
 
     const votes = client.from("votes");
@@ -62,7 +73,7 @@ export async function persistVote(
         .delete()
         .eq("creature_id", creatureId)
         .eq("user_id", userId);
-      if (error) return { ok: false, message: VOTE_FAILED_MESSAGE };
+      if (error) return voteError("vote_failed");
     } else {
       const { error } = await votes.insert({
         user_id: userId,
@@ -70,11 +81,11 @@ export async function persistVote(
       });
       // 23505: the vote already exists, which is the state we wanted.
       if (error && error.code !== "23505") {
-        return { ok: false, message: VOTE_FAILED_MESSAGE };
+        return voteError("vote_failed");
       }
     }
     return { ok: true };
   } catch {
-    return { ok: false, message: VOTE_FAILED_MESSAGE };
+    return voteError("vote_failed");
   }
 }

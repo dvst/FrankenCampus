@@ -1,17 +1,16 @@
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import { getRole } from "@/lib/get-role";
 import { AUTHOR_NAV_ITEM } from "@/lib/nav";
 import MainNav from "./MainNav";
 import NavLink from "./NavLink";
 import NotificationBell from "./NotificationBell";
+import RoleBadge from "./RoleBadge";
 import styles from "./TopBar.module.css";
 
 // Sticky top bar with the main menu (requirement 3). Part of the root layout,
 // so it also frames the 404 and error pages.
-//
-// `roleBadge` is the slot for the role badge next to the menu (task 4.2).
-export default function TopBar({ roleBadge }: { roleBadge?: ReactNode }) {
+export default function TopBar() {
   return (
     <header className={styles.bar}>
       <div className={styles.inner}>
@@ -28,7 +27,10 @@ export default function TopBar({ roleBadge }: { roleBadge?: ReactNode }) {
           }
         />
         <div className={styles.tools}>
-          {roleBadge}
+          {/* Same per-request role lookup as the author item; streams in too. */}
+          <Suspense fallback={null}>
+            <ViewerRoleBadge />
+          </Suspense>
           <NotificationBell />
         </div>
       </div>
@@ -45,4 +47,10 @@ async function AuthorNavItem() {
       <NavLink item={AUTHOR_NAV_ITEM} />
     </li>
   );
+}
+
+// Role badge next to the menu (requirement 4.1), decided on the server.
+async function ViewerRoleBadge() {
+  const role = await getRole();
+  return <RoleBadge role={role} />;
 }

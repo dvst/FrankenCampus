@@ -69,8 +69,12 @@
 
 @media (max-width: 640px) {
   .inner {
+    flex-wrap: wrap; /* at 360 px the role badge and bell may need a second row */
     gap: 0.5rem;
     padding: 0.6rem 1rem;
+  }
+  .tools {
+    margin-left: auto;
   }
   .menuButton {
     display: inline-block;

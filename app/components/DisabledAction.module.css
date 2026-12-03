@@ -1,0 +1,14 @@
+/* Muted but readable: #a8a8b8 on #161622 is about 7.4:1. The dashed border
+   and the lock icon mark it as unavailable without relying on colour. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.8rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.95rem;
+  cursor: not-allowed;
+}

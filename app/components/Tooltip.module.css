@@ -1,0 +1,63 @@
+.wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Transparent box under the trigger. Its top padding is the gap, so moving
+   the pointer from the trigger onto the bubble keeps the tooltip open. */
+.tooltip {
+  position: absolute;
+  top: 100%;
+  z-index: 60; /* above the top bar (30) and the credits widget (40) */
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 2rem));
+  padding-top: 0.4rem;
+}
+
+.tooltip[hidden] {
+  display: none;
+}
+
+/* Light text on a dark surface: about 13:1 contrast. */
+.bubble {
+  display: block;
+  padding: 0.4rem 0.6rem;
+  background: var(--surface-2);
+  color: var(--fg);
+  border: 2px solid var(--border-strong);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 var(--bg);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+}
+
+.start {
+  left: 0;
+}
+
+.center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.end {
+  right: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tooltip:not([hidden]) {
+    animation: tooltip-in 120ms ease-out;
+  }
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

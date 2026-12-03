@@ -6,7 +6,7 @@
     "format": "hackathon",
     "topic": "Sorting",
     "degreeIds": ["computer-engineering"],
-    "associationIds": ["assoc-byte-bakers", "assoc-night-owls-dev", "assoc-campus-cooks"],
+    "associationIds": ["assoc-i2crypt", "assoc-innovamp-ai", "assoc-red-calavera"],
     "votes": 42,
     "status": "stitching"
   },
@@ -17,7 +17,7 @@
     "format": "workshop",
     "topic": "SQL queries",
     "degreeIds": ["computer-engineering"],
-    "associationIds": ["assoc-open-source-otters", "assoc-pixel-pals"],
+    "associationIds": ["assoc-ghoul", "assoc-ghost-press"],
     "votes": 27,
     "status": "voted"
   },
@@ -28,7 +28,7 @@
     "format": "workshop",
     "topic": "Lidar mapping",
     "degreeIds": ["robotics-engineering"],
-    "associationIds": ["assoc-trail-trekkers", "assoc-gearheads", "assoc-drone-dreamers"],
+    "associationIds": ["assoc-spirits-abroad", "assoc-isa", "assoc-ad-monstra"],
     "votes": 35,
     "status": "alive"
   },
@@ -39,7 +39,7 @@
     "format": "talk",
     "topic": "PID control",
     "degreeIds": ["robotics-engineering"],
-    "associationIds": ["assoc-circuit-sirens", "assoc-gearheads"],
+    "associationIds": ["assoc-ai-scream", "assoc-isa"],
     "votes": 12,
     "status": "proposed"
   },
@@ -50,7 +50,7 @@
     "format": "mock-trial",
     "topic": "Liability",
     "degreeIds": ["law", "robotics-engineering"],
-    "associationIds": ["assoc-moot-masters", "assoc-drone-dreamers", "assoc-lab-coat-theatre"],
+    "associationIds": ["assoc-dead-bate", "assoc-ad-monstra", "assoc-dead-talks"],
     "votes": 58,
     "status": "alive"
   },
@@ -61,7 +61,7 @@
     "format": "mock-trial",
     "topic": "Data protection",
     "degreeIds": ["law", "computer-engineering"],
-    "associationIds": ["assoc-rights-roundtable", "assoc-moot-masters", "assoc-open-source-otters"],
+    "associationIds": ["assoc-iuris-mortis", "assoc-dead-bate", "assoc-ghoul"],
     "votes": 31,
     "status": "voted"
   },
@@ -72,7 +72,7 @@
     "format": "talk",
     "topic": "Sustainability reporting",
     "degreeIds": ["business-administration"],
-    "associationIds": ["assoc-green-ledger", "assoc-market-minds", "assoc-campus-cooks"],
+    "associationIds": ["assoc-fang-finance", "assoc-witch-consulting", "assoc-red-calavera"],
     "votes": 19,
     "status": "proposed"
   },
@@ -83,7 +83,7 @@
     "format": "hackathon",
     "topic": "Pitching",
     "degreeIds": ["business-administration"],
-    "associationIds": ["assoc-pitch-pirates", "assoc-pixel-pals"],
+    "associationIds": ["assoc-frankenstart", "assoc-ghost-press"],
     "votes": 23,
     "status": "stitching"
   }

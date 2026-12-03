@@ -43,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# real association names (never commit; see data/association-real-names.example.json)
+/data/association-real-names.local.json

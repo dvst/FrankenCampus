@@ -140,6 +140,27 @@ async function main() {
     await upsert("association_invites", rows, "association_id");
   }
 
+  // Real association names: read from a gitignored file into association_private
+  // (service role only). Values are never logged.
+  const realNamesPath = join(process.cwd(), "data", "association-real-names.local.json");
+  if (!existsSync(realNamesPath)) {
+    console.log(
+      "association_private: data/association-real-names.local.json not found, skipping " +
+        "(see data/association-real-names.example.json and docs/REBRAND.md).",
+    );
+  } else {
+    const names = JSON.parse(readFileSync(realNamesPath, "utf8")) as Record<string, unknown>;
+    const knownIds = new Set(associations.map((a) => a.id));
+    const rows: { association_id: string; real_name: string }[] = [];
+    for (const [associationId, name] of Object.entries(names)) {
+      if (!knownIds.has(associationId)) fail(`real names: unknown association "${associationId}"`);
+      if (typeof name !== "string" || name.trim().length === 0 || name === "REAL NAME HERE") {
+        fail(`real names: value for "${associationId}" must be a real, non-empty string`);
+      }
+      rows.push({ association_id: associationId, real_name: name });
+    }
+    await upsert("association_private", rows, "association_id");
+  }
   console.log("Seed complete.");
 }
 

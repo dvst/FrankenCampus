@@ -2,7 +2,7 @@
 
 FrankenCampus is a campus app where students stitch together creatures that combine student associations and a degree. Students vote on creatures, association authors accept or decline them, and an accepted creature comes alive. A lab page asks an Amazon Bedrock model to write a new creature, and each creature gets a deterministic pixel sprite in a Halloween theme.
 
-All associations, degrees, creatures and people in the seed data and demo creatures are fictional.
+All associations, degrees, creatures and people in the seed data and demo creatures are fictional. See `docs/REBRAND.md` for how association real names are kept private.
 
 - Live app: set your Vercel URL here after the first deploy, for example `https://<your-project>.vercel.app` (steps in [`docs/DEPLOY.md`](docs/DEPLOY.md)).
 - Stack: Next.js (App Router), Supabase (Postgres, anonymous auth), Amazon Bedrock (Converse API), Vercel.

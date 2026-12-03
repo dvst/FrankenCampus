@@ -334,3 +334,17 @@ export const LAB_SERVER_COPY = {
 export function labLimitDetail(resetAt: string): string {
   return `No more experiments today. The lab wakes up at ${resetAt}.`;
 }
+
+/**
+ * Accessible name of the stitching display shown while the lab generates
+ * (requirement 8.4): the "Stitching…" wink plus the selected associations.
+ */
+export function stitchingLabel(names: readonly string[]): string {
+  const list = names.map((n) => n.trim()).filter(Boolean);
+  if (list.length === 0) return WINKS.stitching;
+  const joined =
+    list.length === 1
+      ? list[0]
+      : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
+  return `${WINKS.stitching} ${joined} ${list.length === 1 ? "is joining the creature" : "are being stitched together"}`;
+}

@@ -15,6 +15,7 @@ import Creature from "./Creature";
 import CelebrationMessage from "./CelebrationMessage";
 import LabBanner, { type LabBannerState } from "./LabBanner";
 import { InlineSkeleton } from "./Skeleton";
+import StitchingAnimation from "./StitchingAnimation";
 import { useOncePerSession } from "./useOncePerSession";
 import styles from "./LabForm.module.css";
 
@@ -339,6 +340,9 @@ export default function LabForm({
       <button type="submit" className={styles.submit} disabled={!canSubmit}>
         {pending ? LOADING_COPY.stitchButton : "Create creature"}
       </button>
+      {/* While the lab generates, the selected badges are stitched together
+          (requirement 8.4); static final composition with reduced motion. */}
+      {pending && <StitchingAnimation associationIds={selected} />}
       <LabBanner
         state={banner}
         canRetry={canSubmit}

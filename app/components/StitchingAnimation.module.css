@@ -1,0 +1,84 @@
+/* Stitching display (requirement 8.4, 8.6). The rules outside the media
+   query are the final composition: badges side by side, joined by dashed
+   stitches. Motion is added only with prefers-reduced-motion: no-preference. */
+.stitching {
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0.75rem;
+  border: var(--outline-thin);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+}
+
+.piece {
+  display: inline-flex;
+  position: relative;
+  z-index: 1;
+}
+
+/* Dashed stitch line between two badges, drawn with a repeating gradient so
+   the dashes can travel along the seam while the lab works. */
+.stitch {
+  display: block;
+  width: 1.75rem;
+  height: 4px;
+  margin: 0 -0.25rem;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--acid) 0 6px,
+    transparent 6px 10px
+  );
+  background-size: 10px 4px;
+}
+
+@keyframes stitch-slide {
+  from {
+    transform: translateX(var(--stitch-from, 0));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes stitch-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes stitch-sew {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 10px 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .piece {
+    animation: stitch-slide 700ms cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+  }
+
+  .stitch {
+    transform-origin: center;
+    animation:
+      stitch-draw 400ms ease-out 600ms both,
+      stitch-sew 600ms linear 1s infinite;
+  }
+}

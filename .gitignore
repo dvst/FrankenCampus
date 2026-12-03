@@ -46,3 +46,6 @@ next-env.d.ts
 
 # real association names (never commit; see data/association-real-names.example.json)
 /data/association-real-names.local.json
+
+# forbidden-terms list for scripts/check-forbidden.mjs (real names; never commit)
+/scripts/forbidden-terms.txt

@@ -90,9 +90,16 @@ function CreatureCardSkeleton() {
         <SkeletonBlock width="2rem" height="2rem" round />
         <SkeletonBlock width="2rem" height="2rem" round />
       </div>
+      <div className={styles.cardStepper}>
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className={styles.row}>
+            <SkeletonBlock width="1.35rem" height="1.35rem" round />
+            <SkeletonBlock width="3.5rem" height="0.8rem" />
+          </div>
+        ))}
+      </div>
       <div className={styles.cardFooter}>
         <SkeletonBlock width="5.5rem" height="2rem" round />
-        <SkeletonBlock width="4.5rem" height="1.4rem" round />
       </div>
     </li>
   );
@@ -129,7 +136,7 @@ export function CreatureDetailSkeleton() {
       <div className={styles.stepper}>
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className={styles.row}>
-            <SkeletonBlock width="1.5rem" height="1.5rem" round />
+            <SkeletonBlock width="1.75rem" height="1.75rem" round />
             <SkeletonBlock width="4.5rem" height="1rem" />
           </div>
         ))}

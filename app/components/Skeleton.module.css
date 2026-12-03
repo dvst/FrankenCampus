@@ -133,6 +133,13 @@
   align-items: center;
 }
 
+/* Compact stepper on cards: same spacing as .compact in StatusStepper.module.css */
+.cardStepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin: 0.5rem 0 0.75rem;
+}
 /* Status stepper: same spacing as StatusStepper.module.css */
 .stepper {
   display: flex;

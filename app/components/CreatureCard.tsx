@@ -3,7 +3,7 @@ import type { Association, Creature } from "@/lib/types";
 import { progressText } from "@/lib/progress";
 import AssociationBadge from "./AssociationBadge";
 import CreatureSprite from "./CreatureSprite";
-import StatusPill from "./StatusPill";
+import StatusStepper from "./StatusStepper";
 import VoteButton from "./VoteButton";
 import styles from "./CreatureCard.module.css";
 
@@ -44,13 +44,14 @@ export default function CreatureCard({
           ))}
         </div>
       </Link>
+      {/* Outside the link: each stage is its own focusable tooltip trigger. */}
+      <StatusStepper status={creature.status} compact />
       <div className={styles.footer}>
         <VoteButton
           creatureId={creature.id}
           initialCount={creature.votes}
           initialVoted={voted}
         />
-        <StatusPill status={creature.status} />
       </div>
       {progress && <p className={styles.progress}>{progress}</p>}
     </div>

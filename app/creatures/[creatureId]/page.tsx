@@ -7,6 +7,7 @@ import Breadcrumbs from "@/app/components/Breadcrumbs";
 import CreatureSprite from "@/app/components/CreatureSprite";
 import StatusPill from "@/app/components/StatusPill";
 import StatusStepper from "@/app/components/StatusStepper";
+import NextStep, { NextStepFallback } from "@/app/components/NextStep";
 import ReportButton from "@/app/components/ReportButton";
 import StitchAction from "@/app/components/StitchAction";
 import VoteButton from "@/app/components/VoteButton";
@@ -81,6 +82,13 @@ async function CreatureContent({
         {creature.format} · {creature.topic} <StatusPill status={creature.status} />
       </p>
       <StatusStepper status={creature.status} />
+      {/* Role-aware wording streams in; students see the same text at once. */}
+      <Suspense fallback={<NextStepFallback status={creature.status} />}>
+        <NextStep
+          status={creature.status}
+          associationIds={creature.associationIds}
+        />
+      </Suspense>
       <p>{creature.summary}</p>
       <VoteButton
         creatureId={creature.id}

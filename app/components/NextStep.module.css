@@ -1,0 +1,18 @@
+/* #ecece6 on #161622: about 14:1; heading #b6ff3b on #161622: about 15:1. */
+.box {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.85rem;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--bg);
+}
+.heading {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+.text {
+  margin: 0;
+  color: var(--fg);
+}

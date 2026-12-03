@@ -177,6 +177,55 @@ This project uses a recent Next.js version with breaking changes. Read the guide
 
 Vercel, function region `iad1`. Follow [`docs/DEPLOY.md`](docs/DEPLOY.md) for IAM, Supabase, environment variables, the keep-alive workflow, and a phone run-through checklist.
 
+## Observability
+
+The target is main content visible in under 1.5 s on a warm load. Baseline and final timings, and how they were measured (`scripts/perf-measure.mjs`), are in [`docs/perf-notes.md`](docs/perf-notes.md). Vercel Analytics and Speed Insights are loaded in `app/layout.tsx` and show real-visitor data in the Vercel project.
+
+### Timing logs
+
+`lib/timing.ts` times every Supabase request. The Supabase clients (`lib/supabase/server.ts`, `public.ts`, `admin.ts`) pass `timedFetch()` as their `fetch`, so no call site needs wrapping. Bedrock attempts in the lab are timed too. Each request writes one JSON line to stdout:
+
+```json
+{"event":"timing","label":"db.creatures.get","ms":42.7}
+```
+
+- `ms` is the duration, rounded to 0.1 ms. A failed request adds `"error":true`.
+- `label` is built from the request path and method only. Filters, ids, keys and tokens are never logged.
+
+| Label | Meaning |
+| --- | --- |
+| `db.<table>.<method>` | REST read or write, for example `db.creature_vote_totals.get` or `db.votes.post` |
+| `rpc.<function>` | Postgres function call, for example `rpc.author_panel_states` |
+| `auth.<endpoint>` | Supabase Auth call, for example `auth.user` |
+| `bedrock.main`, `bedrock.retry`, `bedrock.fallback` | One lab model attempt |
+
+Where to read them:
+
+- Locally: the terminal running `npm run dev` or `npx next start`. To keep only timing lines: `npx next start | grep '"event":"timing"'`. Add `| grep 'db.creatures'` (or any label) to narrow further.
+- On Vercel: project → **Logs** (runtime logs), then type `"event":"timing"` or a label such as `db.creatures.get` in the search box. From the CLI: `vercel logs <deployment-url>`.
+
+Pages stream their HTML, so the headers leave before any query finishes and pages only get the log lines. Route Handlers wrapped in `withServerTiming` (`/api/health`, `/api/lab`, `/api/creatures/[creatureId]/report`) also return a `Server-Timing` header with one entry per request plus `total`, for example `db.creatures.head;dur=38.2, db.creature_vote_totals.get;dur=41.0, total;dur=45.9`. To see it:
+
+- Browser DevTools → **Network** → select the request → **Timing** tab (Chrome shows it under "Server Timing").
+- `curl -sI https://<your-app>.vercel.app/api/health | grep -i server-timing`
+
+When the summed `ms` of a page is much larger than its total time, the queries already run in parallel. A single slow label usually means a missing index or an expensive RLS policy; check it with the advisor below.
+
+### Supabase Performance Advisor
+
+In the Supabase dashboard, open **Advisors → Performance Advisor** (the **Security Advisor** sits next to it; check both after every migration). It lists deterministic checks, each with a "how to resolve" link. The ones that matter for this app:
+
+- **Unindexed foreign keys**: a foreign key column with no index. `supabase/migrations/20250101000007_indexes.sql` adds the missing ones (`lab_attempts.user_id`, `creature_reports.user_id`) and lists which columns earlier migrations already cover.
+- **Auth RLS initialization plan**: an RLS policy calls `auth.uid()` once per row. Writing it as `(select auth.uid())` makes Postgres evaluate it once per query.
+- **Multiple permissive policies** and **duplicate index**: extra work on every query or write.
+- **Unused index**: expected for a while on a small demo database. Do not drop an index from the migration only because of this warning.
+
+For individual slow queries, open the **Query Performance** report in the dashboard: sort by total or mean time, select a query, and its **Indexes** tab suggests an index (index_advisor). Confirm any new index with `EXPLAIN` in the SQL editor, as shown at the end of the indexes migration, and add it as a new migration rather than in the dashboard. Findings can be intentional, so check them against the schema and RLS rules before changing anything.
+
+### Keep-alive
+
+`.github/workflows/keepalive.yml` runs once a day (and on demand). It loads the home page and calls `GET /api/health`, which reads two Supabase sources (`creatures` and `creature_vote_totals`) and never calls Bedrock, so the free Supabase project is not paused. It needs the repository variable `SITE_URL`. Any non-2xx answer, timeout or body without `"ok": true` fails the run, and GitHub emails the owner. Setup and the forced-failure test are in [`docs/DEPLOY.md` section 6](docs/DEPLOY.md#6-keep-alive-and-uptime-monitor).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

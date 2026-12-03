@@ -61,7 +61,7 @@ Never add a `NEXT_PUBLIC_` prefix to any variable except the two Supabase ones a
 
 ## 6. Keep-alive and uptime monitor
 
-Repo side: `.github/workflows/keep-alive.yml` calls `GET /api/health` three times a week (Mon, Thu, Sat, different hours; the longest gap is about 3.4 days) and can also be started by hand. `/api/health` reads the row count of one public table (creatures, degrees or associations, rotating by day) and never calls Bedrock. It answers 200, or 503 if Supabase fails. The workflow fails on any non-2xx answer, and GitHub emails you about failed scheduled runs.
+Repo side: `.github/workflows/keepalive.yml` runs every day at 06:17 UTC and can also be started by hand. It loads the home page and then calls `GET /api/health`. `/api/health` reads two public Supabase sources in parallel with the anon key (the `creatures` row count and one row of the `creature_vote_totals` view, which reads `votes`) and never calls Bedrock. It answers 200 with `{"ok":true,...}` only when both reads succeed, or 503 with `{"ok":false,"failed":[...]}`. The workflow fails on any non-2xx answer, a timeout, or a body without `"ok": true`, and GitHub emails you about failed scheduled runs.
 
 ### 6.1 Set the site URL (no secret needed)
 
@@ -74,9 +74,9 @@ The URL is public, so a variable is enough. Scheduled workflows only run from th
 
 ### 6.2 Check it works, then force an error
 
-1. Try the endpoint by hand: `curl -i https://your-app.vercel.app/api/health`. Expect `200` and `{"status":"ok",...}`.
+1. Try the endpoint by hand: `curl -i https://your-app.vercel.app/api/health`. Expect `200` and `{"ok":true,"status":"ok",...}`.
 2. GitHub, Actions, **Keep alive**, **Run workflow**. The run should finish green and print the JSON.
-3. Force an error: change the variable `SITE_URL` to a wrong path or host, for example `https://your-app.vercel.app/nope` (the workflow then calls `/nope/api/health`, a 404), and run the workflow again. The run must turn red. You can also delete the variable to see the "SITE_URL is not set" error.
+3. Force an error: change the variable `SITE_URL` to a wrong path or host, for example `https://your-app.vercel.app/nope` (the workflow then calls `/nope/`, a 404), and run the workflow again. The run must turn red. You can also delete the variable to see the "SITE_URL is not set" error.
 4. Restore the real `SITE_URL` and run it once more to confirm green.
 5. Optional, to see the 503 path: temporarily set a wrong `NEXT_PUBLIC_SUPABASE_URL` on a Vercel preview deployment and call its `/api/health`. Do not do this on production.
 

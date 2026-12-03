@@ -1,40 +1,85 @@
 import { connection } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import { readPublicEnv } from "@/lib/env";
-import { timedFetch, withServerTiming } from "@/lib/timing";
+import { createPublicClient } from "@/lib/supabase/public";
+import { summarizeHealth, type HealthCheck } from "@/lib/health";
+import { withServerTiming } from "@/lib/timing";
 
-// GET /api/health. Used by the GitHub Actions keep-alive and the uptime monitor.
-// Reads one small piece of public data from Supabase (rotating by day, so the
-// project sees different activity) and never calls Amazon Bedrock.
-// Returns 200 when Supabase answers and 503 when it does not.
-const ROTATION = ["creatures", "degrees", "associations"] as const;
+// GET /api/health. Used by the GitHub Actions keep-alive workflow
+// (.github/workflows/keepalive.yml) and the uptime monitor.
+// Reads two different public Supabase sources in parallel with the anon key
+// (see lib/health.ts) and never calls Amazon Bedrock.
+// Returns 200 with {ok:true} only when both reads succeed, else 503 with
+// {ok:false, failed:[...]}. Raw error messages stay in the server log.
 
-// Returns its Supabase timing in a Server-Timing header.
+// Each read gets its own time limit so a hung request becomes a clear 503.
+const READ_TIMEOUT_MS = 8_000;
+
+const NO_STORE = { "Cache-Control": "no-store" };
+
+// Returns its Supabase timings in a Server-Timing header.
 export const GET = withServerTiming(handleGet);
 
 async function handleGet() {
   // Opt into request-time rendering so every call really reaches Supabase.
   await connection();
-  const table = ROTATION[Math.floor(Date.now() / 86_400_000) % ROTATION.length];
+  const start = performance.now();
+
+  let client: ReturnType<typeof createPublicClient>;
   try {
-    const { supabaseUrl, supabaseAnonKey } = readPublicEnv();
-    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: { fetch: timedFetch() },
-    });
-    const { count, error } = await supabase
-      .from(table)
-      .select("id", { count: "exact", head: true });
-    if (error) throw error;
-    return Response.json(
-      { status: "ok", checked: table, count },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    client = createPublicClient();
   } catch (e) {
-    console.error("[health] failed", e instanceof Error ? e.message : "unknown");
-    return Response.json(
-      { status: "error", checked: table },
-      { status: 503, headers: { "Cache-Control": "no-store" } },
+    logFailure("client", e);
+    const { status, body } = summarizeHealth(
+      { creatures: false, creature_vote_totals: false },
+      performance.now() - start,
     );
+    return Response.json(body, { status, headers: NO_STORE });
   }
+
+  const [creatures, creatureVoteTotals] = await Promise.all([
+    check("creatures", () =>
+      client
+        .from("creatures")
+        .select("id", { count: "exact", head: true })
+        .abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS)),
+    ),
+    check("creature_vote_totals", () =>
+      client
+        .from("creature_vote_totals")
+        .select("creature_id")
+        .limit(1)
+        .abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS)),
+    ),
+  ]);
+
+  const { status, body } = summarizeHealth(
+    { creatures, creature_vote_totals: creatureVoteTotals },
+    performance.now() - start,
+  );
+  return Response.json(body, { status, headers: NO_STORE });
+}
+
+/** Runs one read; true when Supabase answered without an error. */
+async function check(
+  name: HealthCheck,
+  read: () => PromiseLike<{ error: unknown }>,
+): Promise<boolean> {
+  try {
+    const { error } = await read();
+    if (error) {
+      logFailure(name, error);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    logFailure(name, e);
+    return false;
+  }
+}
+
+function logFailure(name: string, e: unknown) {
+  const message =
+    e && typeof e === "object" && "message" in e && typeof e.message === "string"
+      ? e.message
+      : "unknown";
+  console.error("[health] check failed", JSON.stringify({ check: name, message }));
 }

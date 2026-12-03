@@ -1,0 +1,77 @@
+name: Keep alive
+
+# Runs every day (requirement 10.2). It loads the home page and calls
+# /api/health, which reads two different Supabase sources (creatures and the
+# creature_vote_totals view over votes), so the free Supabase project never
+# pauses. Bedrock is never called.
+#
+# Any failure fails the run (requirement 10.4): a non-2xx answer, a timeout,
+# or a health body without "ok": true. GitHub emails the owner about failed
+# scheduled runs. No step uses continue-on-error or `|| true`.
+#
+# Setup: repository variable SITE_URL (Settings > Secrets and variables >
+# Actions > Variables), e.g. https://your-app.vercel.app with no path.
+# Scheduled workflows only run from the default branch.
+
+on:
+  schedule:
+    # Once a day at an off-peak minute (UTC).
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check SITE_URL
+        run: |
+          set -euo pipefail
+          if [ -z "${SITE_URL:-}" ]; then
+            echo "::error::Repository variable SITE_URL is not set."
+            exit 1
+          fi
+          case "$SITE_URL" in
+            https://*) ;;
+            *) echo "::error::SITE_URL must start with https://"; exit 1 ;;
+          esac
+
+      - name: Ping the home page
+        run: |
+          set -euo pipefail
+          url="${SITE_URL%/}/"
+          echo "Checking ${url}"
+          # --fail exits non-zero on 4xx/5xx. Retries cover cold starts.
+          code=$(curl --fail --silent --show-error --location \
+            --max-time 30 --retry 2 --retry-delay 10 --retry-all-errors \
+            --output /dev/null --write-out '%{http_code}' "$url")
+          echo "Home page answered HTTP ${code}"
+
+      - name: Check /api/health (two Supabase reads)
+        run: |
+          set -euo pipefail
+          url="${SITE_URL%/}/api/health"
+          echo "Checking ${url}"
+          curl --fail --silent --show-error --location \
+            --max-time 30 --retry 2 --retry-delay 10 --retry-all-errors \
+            --output response.json "$url"
+          cat response.json
+          echo
+          # A 200 without "ok": true also fails the run.
+          if ! jq -e '.ok == true' response.json > /dev/null; then
+            echo "::error::/api/health did not report ok:true."
+            exit 1
+          fi
+          echo "Health check passed."

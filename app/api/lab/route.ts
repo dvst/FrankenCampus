@@ -19,6 +19,7 @@ import {
 } from "@/lib/limits";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { withServerTiming } from "@/lib/timing";
 
 // Student lab. POST runs the request flow from the design; GET returns the
 // remaining attempts so the page can show them before any submission.
@@ -138,7 +139,11 @@ async function getUserId(): Promise<string | null> {
   return data.user.id;
 }
 
-export async function GET(request: Request) {
+// Both handlers return their Supabase timings in a Server-Timing header.
+export const GET = withServerTiming(handleGet);
+export const POST = withServerTiming(handlePost);
+
+async function handleGet(request: Request) {
   const userId = await getUserId();
   if (!userId) {
     return NextResponse.json(
@@ -165,7 +170,7 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   // 1. Session.
   const userId = await getUserId();
   if (!userId) {

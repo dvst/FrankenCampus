@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { reportCreature } from "@/lib/reports";
+import { withServerTiming } from "@/lib/timing";
 
 
 // POST /api/creatures/:creatureId/report. One report per user; repeating it
 // succeeds with `alreadyReported: true`.
-export async function POST(
+// Returns its Supabase timings in a Server-Timing header.
+export const POST = withServerTiming(handlePost);
+
+async function handlePost(
   _request: Request,
   { params }: { params: Promise<{ creatureId: string }> },
 ) {

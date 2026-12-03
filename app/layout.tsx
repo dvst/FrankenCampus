@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import Link from "next/link";
 import CreditsWidget from "./components/CreditsWidget";
 import Footer from "./components/Footer";
@@ -29,6 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
         </div>
         <CreditsWidget />
+        {/* Vercel Analytics and Speed Insights; they only send data on Vercel deployments. */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

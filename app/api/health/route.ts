@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { readPublicEnv } from "@/lib/env";
+import { timedFetch, withServerTiming } from "@/lib/timing";
 
 // GET /api/health. Used by the GitHub Actions keep-alive and the uptime monitor.
 // Reads one small piece of public data from Supabase (rotating by day, so the
@@ -8,7 +9,10 @@ import { readPublicEnv } from "@/lib/env";
 // Returns 200 when Supabase answers and 503 when it does not.
 const ROTATION = ["creatures", "degrees", "associations"] as const;
 
-export async function GET() {
+// Returns its Supabase timing in a Server-Timing header.
+export const GET = withServerTiming(handleGet);
+
+async function handleGet() {
   // Opt into request-time rendering so every call really reaches Supabase.
   await connection();
   const table = ROTATION[Math.floor(Date.now() / 86_400_000) % ROTATION.length];
@@ -16,6 +20,7 @@ export async function GET() {
     const { supabaseUrl, supabaseAnonKey } = readPublicEnv();
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: timedFetch() },
     });
     const { count, error } = await supabase
       .from(table)

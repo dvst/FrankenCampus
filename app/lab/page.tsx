@@ -1,9 +1,12 @@
+import Breadcrumbs from "@/app/components/Breadcrumbs";
 import LabForm from "@/app/components/LabForm";
+import { HOME_CRUMB, LAB_CRUMB } from "@/lib/nav";
 import { getAssociations, getDegrees } from "@/lib/static-data";
 
 export default function LabPage() {
   return (
     <>
+      <Breadcrumbs items={[HOME_CRUMB, { label: LAB_CRUMB.label }]} />
       <h1>Student lab</h1>
       <p>
         Combine 2 or 3 associations, pick your degree and describe what you want

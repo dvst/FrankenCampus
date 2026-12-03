@@ -5,19 +5,6 @@
   padding-bottom: 3.5rem; /* keeps the floating credits button clear of content */
 }
 
-.header {
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.brand {
-  font-weight: 700;
-  text-decoration: none;
-}
-
 .main {
   flex: 1;
   width: 100%;

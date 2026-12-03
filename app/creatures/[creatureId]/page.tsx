@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { CreatureDetailSkeleton } from "@/app/components/Skeleton";
 import AssociationBadge from "@/app/components/AssociationBadge";
+import Breadcrumbs from "@/app/components/Breadcrumbs";
 import CreatureSprite from "@/app/components/CreatureSprite";
 import StatusPill from "@/app/components/StatusPill";
 import StatusStepper from "@/app/components/StatusStepper";
@@ -14,7 +15,8 @@ import {
   getVoteThreshold,
   getVotedCreatureIds,
 } from "@/lib/queries";
-import { getAssociations } from "@/lib/static-data";
+import { CREATURES_CRUMB, HOME_CRUMB } from "@/lib/nav";
+import { getAssociations, getDegree } from "@/lib/static-data";
 import { progressText } from "@/lib/progress";
 import styles from "./page.module.css";
 
@@ -52,8 +54,20 @@ async function CreatureContent({
     creature.associationIds.includes(a.id),
   );
 
+  // Creatures are listed per degree, so the trail goes through the first one.
+  const degree = creature.degreeIds
+    .map((id) => getDegree(id))
+    .find((d) => d !== null);
   return (
     <>
+      <Breadcrumbs
+        items={[
+          HOME_CRUMB,
+          CREATURES_CRUMB,
+          ...(degree ? [{ label: degree.name, href: `/degrees/${degree.id}` }] : []),
+          { label: creature.title },
+        ]}
+      />
       <CreatureSprite
         id={creature.id}
         associationIds={creature.associationIds}

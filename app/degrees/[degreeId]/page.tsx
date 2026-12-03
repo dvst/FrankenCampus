@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Breadcrumbs from "@/app/components/Breadcrumbs";
 import { FeedSkeleton } from "@/app/components/Skeleton";
 import StateMessage from "@/app/components/StateMessage";
 import CreatureCard from "@/app/components/CreatureCard";
@@ -10,6 +11,7 @@ import {
   getMyVotedCreatureIds,
   getVoteThreshold,
 } from "@/lib/queries";
+import { CREATURES_CRUMB, HOME_CRUMB } from "@/lib/nav";
 import { getAssociations, getDegree } from "@/lib/static-data";
 import styles from "./page.module.css";
 
@@ -46,6 +48,9 @@ async function DegreeContent({
 
   return (
     <>
+      <Breadcrumbs
+        items={[HOME_CRUMB, CREATURES_CRUMB, { label: degree.name }]}
+      />
       <h1>{degree.name}</h1>
       {feed.length === 0 ? (
         <StateMessage icon="⚗️" title="No creatures here yet">

@@ -1,12 +1,13 @@
 "use client";
-
+import Link from "next/link";
 import StateMessage from "./components/StateMessage";
-
+import { ERROR_COPY } from "@/lib/copy";
 // Route error boundary. Next.js 16 passes `retry` (re-fetch and re-render).
+// It renders inside the root layout, so the top bar stays (requirement 3.4).
 export default function RouteError({ retry }: { error: unknown; retry: () => void }) {
   return (
-    <StateMessage icon="🪦" title="The graveyard is unreachable" tone="danger" alert>
-      <p>We could not load this page. Check your connection and try again.</p>
+    <StateMessage icon={ERROR_COPY.icon} title={ERROR_COPY.title} tone="danger" alert>
+      <p>{ERROR_COPY.body}</p>
       <button
         type="button"
         onClick={() => retry()}
@@ -20,8 +21,11 @@ export default function RouteError({ retry }: { error: unknown; retry: () => voi
           cursor: "pointer",
         }}
       >
-        Retry
+        {ERROR_COPY.retry}
       </button>
+      <p>
+        <Link href="/">{ERROR_COPY.home}</Link>
+      </p>
     </StateMessage>
   );
 }

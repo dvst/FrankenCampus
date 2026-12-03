@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import AssociationBadge from "@/app/components/AssociationBadge";
+import Breadcrumbs from "@/app/components/Breadcrumbs";
+import { AUTHOR_CRUMB, HOME_CRUMB } from "@/lib/nav";
 import LinkAssociationForm from "@/app/components/LinkAssociationForm";
 import RespondButtons from "@/app/components/RespondButtons";
 import StatusPill from "@/app/components/StatusPill";
@@ -19,6 +21,7 @@ const STATE_LABELS: Record<ResponseState, string> = {
 export default function AuthorPage() {
   return (
     <>
+      <Breadcrumbs items={[HOME_CRUMB, { label: AUTHOR_CRUMB.label }]} />
       <h1>Association panel</h1>
       <Suspense fallback={<AuthorPanelSkeleton />}>
         <AuthorPanel />

@@ -1,0 +1,97 @@
+/* Sticky top bar. It is the containing block of the mobile menu panel. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 30; /* below the credits widget (40) and modals (50+) */
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.75rem 1.5rem;
+}
+.brand {
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.link {
+  display: inline-block;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.link:hover {
+  background: var(--surface-2);
+}
+/* Current section: colour plus a thick underline, so it does not rely on colour alone. */
+.active {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.3em;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.menuButton {
+  display: none;
+  margin-left: auto;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .inner {
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+  }
+  .menuButton {
+    display: inline-block;
+  }
+  .list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 0.5rem 1rem 0.75rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .list.open {
+    display: flex;
+  }
+  .link {
+    display: block;
+    padding: 0.6rem 0.5rem;
+  }
+}

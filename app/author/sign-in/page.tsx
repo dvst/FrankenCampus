@@ -2,6 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Breadcrumbs from "@/app/components/Breadcrumbs";
+import { AUTHOR_CRUMB, HOME_CRUMB } from "@/lib/nav";
 import { createClient } from "@/lib/supabase/client";
 import { sessionSettled } from "@/lib/supabase/ensure-session";
 import styles from "./page.module.css";
@@ -52,6 +54,7 @@ export default function AuthorSignInPage() {
 
   return (
     <>
+      <Breadcrumbs items={[HOME_CRUMB, AUTHOR_CRUMB, { label: "Sign in" }]} />
       <h1>Author sign-in</h1>
       <p className={styles.hint}>
         Sign in with the email and password of your association account.

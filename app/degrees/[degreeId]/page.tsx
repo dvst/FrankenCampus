@@ -2,16 +2,15 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import CardSkeleton from "@/app/components/CardSkeleton";
+import { FeedSkeleton } from "@/app/components/Skeleton";
 import StateMessage from "@/app/components/StateMessage";
 import CreatureCard from "@/app/components/CreatureCard";
 import {
-  getAssociations,
   getCreaturesForDegree,
-  getDegree,
+  getMyVotedCreatureIds,
   getVoteThreshold,
-  getVotedCreatureIds,
 } from "@/lib/queries";
+import { getAssociations, getDegree } from "@/lib/static-data";
 import styles from "./page.module.css";
 
 export default function DegreePage({
@@ -20,7 +19,7 @@ export default function DegreePage({
   params: Promise<{ degreeId: string }>;
 }) {
   return (
-    <Suspense fallback={<CardSkeleton label="Loading creatures…" />}>
+    <Suspense fallback={<FeedSkeleton />}>
       <DegreeContent params={params} />
     </Suspense>
   );
@@ -33,15 +32,17 @@ async function DegreeContent({
 }) {
   await io();
   const { degreeId } = await params;
-  const degree = await getDegree(degreeId);
+  const degree = getDegree(degreeId);
   if (!degree) notFound();
 
-  const [feed, associations, threshold] = await Promise.all([
+  const associations = getAssociations();
+  // Independent queries run in parallel (requirement 1.3). The user's votes
+  // are loaded without the feed ids so they don't wait for the feed.
+  const [feed, threshold, votedIds] = await Promise.all([
     getCreaturesForDegree(degree.id),
-    getAssociations(),
     getVoteThreshold(),
+    getMyVotedCreatureIds(),
   ]);
-  const votedIds = await getVotedCreatureIds(feed.map((c) => c.id));
 
   return (
     <>

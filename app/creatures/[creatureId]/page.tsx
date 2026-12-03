@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
-import CardSkeleton from "@/app/components/CardSkeleton";
+import { CreatureDetailSkeleton } from "@/app/components/Skeleton";
 import AssociationBadge from "@/app/components/AssociationBadge";
 import CreatureSprite from "@/app/components/CreatureSprite";
 import StatusPill from "@/app/components/StatusPill";
@@ -10,11 +10,11 @@ import ReportButton from "@/app/components/ReportButton";
 import VoteButton from "@/app/components/VoteButton";
 import { hasReported } from "@/lib/reports";
 import {
-  getAssociations,
   getCreature,
   getVoteThreshold,
   getVotedCreatureIds,
 } from "@/lib/queries";
+import { getAssociations } from "@/lib/static-data";
 import { progressText } from "@/lib/progress";
 import styles from "./page.module.css";
 
@@ -24,7 +24,7 @@ export default function CreaturePage({
   params: Promise<{ creatureId: string }>;
 }) {
   return (
-    <Suspense fallback={<CardSkeleton count={1} label="Loading creature…" />}>
+    <Suspense fallback={<CreatureDetailSkeleton />}>
       <CreatureContent params={params} />
     </Suspense>
   );
@@ -37,15 +37,16 @@ async function CreatureContent({
 }) {
   await io();
   const { creatureId } = await params;
-  const creature = await getCreature(creatureId);
+  // All four queries only need the id, so they run in parallel (requirement 1.3).
+  const [creature, threshold, votedIds, reported] = await Promise.all([
+    getCreature(creatureId),
+    getVoteThreshold(),
+    getVotedCreatureIds([creatureId]),
+    hasReported(creatureId),
+  ]);
   if (!creature) notFound();
 
-  const [associations, threshold, votedIds, reported] = await Promise.all([
-    getAssociations(),
-    getVoteThreshold(),
-    getVotedCreatureIds([creature.id]),
-    hasReported(creature.id),
-  ]);
+  const associations = getAssociations();
   const progress = progressText(creature.status, creature.votes, threshold);
   const linked = associations.filter((a) =>
     creature.associationIds.includes(a.id),
@@ -79,8 +80,8 @@ async function CreatureContent({
           <li key={a.id} className={styles.item}>
             <AssociationBadge association={a} size="lg" />
             <div>
-              <strong>{a.displayName}</strong>
-              <div className={styles.theme}>{a.theme}</div>
+              <strong>{a.name}</strong>
+              <div className={styles.theme}>{a.tagline}</div>
             </div>
           </li>
         ))}

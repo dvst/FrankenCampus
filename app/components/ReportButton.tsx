@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { ensureSession } from "@/lib/supabase/ensure-session";
 import styles from "./ReportButton.module.css";
 
 interface ReportButtonProps {
@@ -23,6 +24,8 @@ export default function ReportButton({
     setPending(true);
     setError(null);
     try {
+      // Reporting needs a user; the anonymous session is created lazily.
+      await ensureSession();
       const res = await fetch(
         `/api/creatures/${encodeURIComponent(creatureId)}/report`,
         { method: "POST" },

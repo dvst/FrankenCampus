@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { sessionSettled } from "@/lib/supabase/ensure-session";
 import styles from "./page.module.css";
 
 export default function AuthorSignInPage() {
@@ -25,6 +26,9 @@ export default function AuthorSignInPage() {
     setError(null);
 
     try {
+      // A background anonymous sign-in started on another page must finish
+      // first, so it can never land after (and replace) the author session.
+      await sessionSettled();
       const { error: signInError } = await createClient().auth.signInWithPassword(
         { email: email.trim(), password },
       );

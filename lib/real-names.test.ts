@@ -19,7 +19,7 @@ describe("association real names", () => {
   it.skipIf(!existsSync(localPath))("no tracked file contains a real name", () => {
     const local = JSON.parse(readFileSync(localPath, "utf8")) as Record<string, string>;
     // A real name that is also a word in a fictional display name (same initials) cannot be checked.
-    const fictionalWords = new Set(A.flatMap((a) => a.displayName.toLowerCase().split(/[^\p{L}\p{N}]+/u)));
+    const fictionalWords = new Set(A.flatMap((a) => a.name.toLowerCase().split(/[^\p{L}\p{N}]+/u)));
     // Whole-word, case-insensitive match, so short names do not hit inside other words.
     const esc = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const patterns = Object.values(local)

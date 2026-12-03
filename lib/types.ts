@@ -1,9 +1,12 @@
+// Fields of data/associations.json, the single source for associations.
 export type Association = {
   id: string;
-  displayName: string;
-  theme: string;
-  campus: string;
+  name: string;
+  initials: string;
+  category: string;
   color: string;
+  tagline: string;
+  description: string;
 };
 
 export type Course = {

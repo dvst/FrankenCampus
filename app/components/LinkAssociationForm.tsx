@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./LinkAssociationForm.module.css";
 
-type Option = { id: string; displayName: string };
+type Option = { id: string; name: string };
 
 export default function LinkAssociationForm({
   associations,
@@ -73,7 +73,7 @@ export default function LinkAssociationForm({
           <option value="">Select an association…</option>
           {associations.map((a) => (
             <option key={a.id} value={a.id}>
-              {a.displayName}
+              {a.name}
             </option>
           ))}
         </select>

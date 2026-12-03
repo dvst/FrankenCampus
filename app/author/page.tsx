@@ -5,7 +5,8 @@ import AssociationBadge from "@/app/components/AssociationBadge";
 import LinkAssociationForm from "@/app/components/LinkAssociationForm";
 import RespondButtons from "@/app/components/RespondButtons";
 import StatusPill from "@/app/components/StatusPill";
-import { getAssociations } from "@/lib/queries";
+import { AuthorPanelSkeleton } from "@/app/components/Skeleton";
+import { getAssociations } from "@/lib/static-data";
 import { getAuthorPanel, type ResponseState } from "@/lib/author-queries";
 import styles from "./page.module.css";
 
@@ -19,7 +20,7 @@ export default function AuthorPage() {
   return (
     <>
       <h1>Association panel</h1>
-      <Suspense fallback={<p>Loading panel…</p>}>
+      <Suspense fallback={<AuthorPanelSkeleton />}>
         <AuthorPanel />
       </Suspense>
     </>
@@ -30,7 +31,7 @@ async function AuthorPanel() {
   await io();
   const panel = await getAuthorPanel();
   if (panel.kind === "signed-out") redirect("/author/sign-in");
-  const allAssociations = await getAssociations();
+  const allAssociations = getAssociations();
   if (panel.kind === "not-author") {
     return (
       <>
@@ -47,7 +48,7 @@ async function AuthorPanel() {
     <>
       <p className={styles.meta}>
         Your associations:{" "}
-        {panel.associations.map((a) => a.displayName).join(", ")}
+        {panel.associations.map((a) => a.name).join(", ")}
       </p>
       <div data-slot="link-association-form">
         <LinkAssociationForm
@@ -72,7 +73,7 @@ async function AuthorPanel() {
                   <li key={a.association.id} className={styles.assoc}>
                     <AssociationBadge association={a.association} size="sm" />
                     <span>
-                      {a.association.displayName}
+                      {a.association.name}
                       {a.mine ? " (you)" : ""}
                     </span>
                     {a.mine ? (

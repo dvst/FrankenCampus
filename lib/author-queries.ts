@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { getAssociations } from "@/lib/static-data";
 import type { Association, CreatureStatus } from "@/lib/types";
 
 // Queries for the /author panel. Anon-key client only; every read goes through RLS
@@ -37,37 +38,25 @@ export async function getAuthorPanel(): Promise<AuthorPanelData> {
   const user = userData.user;
   if (!user || user.is_anonymous) return { kind: "signed-out" };
 
-  // RLS: returns only the caller's own memberships.
-  const { data: memberships, error: memberError } = await supabase
-    .from("association_authors")
-    .select("association_id");
+  // Independent queries run in parallel (requirement 1.3).
+  // RLS: the first returns only the caller's own memberships.
+  const [membershipRes, statesRes] = await Promise.all([
+    supabase.from("association_authors").select("association_id"),
+    supabase.rpc("author_panel_states"),
+  ]);
+  const { data: memberships, error: memberError } = membershipRes;
   if (memberError) {
     throw new Error(`Failed to load memberships: ${memberError.message}`);
   }
   const myIds = new Set((memberships ?? []).map((m) => m.association_id as string));
   if (myIds.size === 0) return { kind: "not-author" };
 
-  const [assocRes, statesRes] = await Promise.all([
-    supabase.from("associations").select("id, display_name, theme, campus, color"),
-    supabase.rpc("author_panel_states"),
-  ]);
-  if (assocRes.error) {
-    throw new Error(`Failed to load associations: ${assocRes.error.message}`);
-  }
   if (statesRes.error) {
     throw new Error(`Failed to load response states: ${statesRes.error.message}`);
   }
+  // Associations are static data (lib/static-data.ts).
   const allAssociations = new Map<string, Association>(
-    (assocRes.data ?? []).map((a) => [
-      a.id as string,
-      {
-        id: a.id,
-        displayName: a.display_name,
-        theme: a.theme,
-        campus: a.campus,
-        color: a.color,
-      },
-    ]),
+    getAssociations().map((a) => [a.id, a]),
   );
 
   const states = (statesRes.data ?? []) as {
@@ -112,7 +101,7 @@ export async function getAuthorPanel(): Promise<AuthorPanelData> {
         });
       }
       associations.sort((a, b) =>
-        a.association.displayName.localeCompare(b.association.displayName),
+        a.association.name.localeCompare(b.association.name),
       );
       return {
         id: c.id,
@@ -128,7 +117,7 @@ export async function getAuthorPanel(): Promise<AuthorPanelData> {
   const mine = [...myIds]
     .map((id) => allAssociations.get(id))
     .filter((a): a is Association => a !== undefined)
-    .sort((a, b) => a.displayName.localeCompare(b.displayName));
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   return { kind: "author", associations: mine, creatures };
 }

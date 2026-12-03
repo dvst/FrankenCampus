@@ -1,9 +1,6 @@
-import { io } from "next/cache";
-import { Suspense } from "react";
-import CardSkeleton from "./components/CardSkeleton";
 import StateMessage from "./components/StateMessage";
 import DegreeCard from "./components/DegreeCard";
-import { getDegrees } from "@/lib/queries";
+import { getDegrees } from "@/lib/static-data";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -11,16 +8,14 @@ export default function Home() {
     <>
       <h1>FrankenCampus</h1>
       <p>Pick your degree to see creatures.</p>
-      <Suspense fallback={<CardSkeleton label="Loading degrees…" />}>
-        <DegreeList />
-      </Suspense>
+      <DegreeList />
     </>
   );
 }
 
-async function DegreeList() {
-  await io();
-  const degrees = await getDegrees();
+// Degrees come from data/degrees.json, so the list is part of the static page.
+function DegreeList() {
+  const degrees = getDegrees();
   if (degrees.length === 0) {
     return (
       <StateMessage icon="🧟" title="No degrees yet">

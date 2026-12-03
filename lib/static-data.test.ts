@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import associationsJson from "../data/associations.json";
+import degreesJson from "../data/degrees.json";
+import { getAssociations, getDegree, getDegrees } from "./static-data";
+
+describe("static data", () => {
+  it("returns every degree, sorted by name", () => {
+    const names = getDegrees().map((d) => d.name);
+    expect(names).toHaveLength(degreesJson.length);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en")));
+  });
+
+  it("finds a degree by id with its courses and returns null for unknown ids", () => {
+    const first = degreesJson[0];
+    expect(getDegree(first.id)).toEqual(first);
+    expect(getDegree("no-such-degree")).toBeNull();
+  });
+
+  it("returns every association in file order, with only the public fields", () => {
+    const list = getAssociations();
+    expect(list.map((a) => a.id)).toEqual(associationsJson.map((a) => a.id));
+    for (const a of list) {
+      expect(Object.keys(a).sort()).toEqual([
+        "category",
+        "color",
+        "description",
+        "id",
+        "initials",
+        "name",
+        "tagline",
+      ]);
+    }
+  });
+
+  it("has 15 associations with unique ids, initials and hex colors", () => {
+    const list = getAssociations();
+    expect(list).toHaveLength(15);
+    expect(new Set(list.map((a) => a.id)).size).toBe(list.length);
+    for (const a of list) {
+      expect(a.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(a.initials).toMatch(/^[A-Z0-9]{2,5}$/);
+      expect(a.color).toMatch(/^#[0-9A-F]{6}$/i);
+      for (const field of [a.name, a.category, a.tagline, a.description]) {
+        expect(field.trim()).not.toBe("");
+      }
+    }
+  });
+
+  it("treats associations without a matchable flag as matchable", () => {
+    const flagged = associationsJson.filter(
+      (a) => (a as { matchable?: boolean }).matchable === false,
+    );
+    expect(getAssociations({ matchableOnly: true })).toHaveLength(
+      associationsJson.length - flagged.length,
+    );
+  });
+
+  it("returns copies, so callers cannot change the shared list", () => {
+    getDegrees().pop();
+    expect(getDegrees()).toHaveLength(degreesJson.length);
+  });
+});

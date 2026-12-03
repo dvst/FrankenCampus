@@ -1,0 +1,157 @@
+/* Skeleton placeholders (requirement 1.8). Blocks are decorative and hidden
+   from assistive technology; each region carries a visually hidden label.
+   Sizes mirror the completed UI so the swap causes no layout shift. */
+
+.region {
+  display: block;
+}
+
+.block {
+  display: block;
+  width: var(--sk-w, 100%);
+  height: var(--sk-h, 1em);
+  border-radius: var(--sk-r, 4px);
+  background-color: var(--surface-2);
+}
+
+.inline {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.round {
+  --sk-r: 999px;
+}
+
+/* Shimmer only when the user has not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .block {
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(236, 236, 230, 0.08) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+/* Windows High Contrast: backgrounds are dropped, so draw an outline. */
+@media (forced-colors: active) {
+  .block {
+    border: 1px solid CanvasText;
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Heading placeholders take the line box of the real heading. */
+.h1 {
+  margin: 0.67em 0;
+  font-size: 2em;
+  line-height: 1.2;
+}
+
+.h2 {
+  margin: 0.83em 0;
+  font-size: 1.5em;
+  line-height: 1.2;
+}
+
+.line {
+  margin: 1em 0;
+  line-height: 1.5;
+}
+
+.stack {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Degree feed: same grid as app/degrees/[degreeId]/page.module.css .list */
+.feed {
+  list-style: none;
+  padding: 0;
+  margin: 1em 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+/* Same box as CreatureCard.module.css .card and author page .card */
+.card {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.cardSprite {
+  margin-bottom: 0.5rem;
+}
+
+.cardTitle {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.cardMeta {
+  margin: 0 0 0.75rem;
+  line-height: 1.5;
+}
+
+.cardBadges {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Status stepper: same spacing as StatusStepper.module.css */
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 1rem 0;
+}
+
+.panelList {
+  list-style: none;
+  padding: 0;
+  margin: 1em 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 22rem;
+  margin: 1rem 0;
+}

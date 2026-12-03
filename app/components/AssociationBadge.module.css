@@ -1,26 +1,35 @@
+/* Pill instead of a circle: initials run from 2 to 5 characters. */
 .badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: 50%;
-  font-weight: 600;
+  box-sizing: border-box;
+  border-radius: 999px;
+  font-weight: 700;
   line-height: 1;
+  white-space: nowrap;
   user-select: none;
-  border: 2px solid var(--fg); /* ring keeps the circle visible on the dark theme */
+  border: 2px solid var(--fg); /* ring keeps the badge visible on the dark theme */
 }
+
 .sm {
-  width: 1.5rem;
+  min-width: 1.5rem;
   height: 1.5rem;
+  padding: 0 0.3rem;
   font-size: 0.625rem;
 }
+
 .md {
-  width: 2rem;
+  min-width: 2rem;
   height: 2rem;
+  padding: 0 0.4rem;
   font-size: 0.75rem;
 }
+
 .lg {
-  width: 3rem;
+  min-width: 3rem;
   height: 3rem;
+  padding: 0 0.6rem;
   font-size: 1rem;
 }

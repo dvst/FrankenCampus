@@ -1,8 +1,5 @@
-import { Suspense } from "react";
-import { io } from "next/cache";
-import CardSkeleton from "@/app/components/CardSkeleton";
 import LabForm from "@/app/components/LabForm";
-import { getAssociations, getDegrees } from "@/lib/queries";
+import { getAssociations, getDegrees } from "@/lib/static-data";
 
 export default function LabPage() {
   return (
@@ -12,24 +9,21 @@ export default function LabPage() {
         Combine 2 or 3 associations, pick your degree and describe what you want
         to practise. The lab will stitch one creature for others to vote on.
       </p>
-      <Suspense fallback={<CardSkeleton count={1} label="Loading lab…" />}>
-        <LabContent />
-      </Suspense>
+      <LabContent />
     </>
   );
 }
 
-async function LabContent() {
-  await io();
-  const [associations, degrees] = await Promise.all([
-    getAssociations({ matchableOnly: true }),
-    getDegrees(),
-  ]);
+// Associations and degrees come from /data, so the form is part of the static
+// page. LabForm loads the remaining attempts itself on the client.
+function LabContent() {
+  const associations = getAssociations({ matchableOnly: true });
+  const degrees = getDegrees();
   return (
     <LabForm
       associations={associations.map((a) => ({
         id: a.id,
-        displayName: a.displayName,
+        name: a.name,
       }))}
       degrees={degrees.map((d) => ({ id: d.id, name: d.name }))}
     />

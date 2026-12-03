@@ -1,14 +1,18 @@
-// Vote toggle logic used by VoteButton. Kept free of React so it can be unit tested.
+// Vote toggle logic used by VoteButton (optimistic state) and by the vote
+// Server Action in app/actions/creatures.ts (the write). Kept free of React
+// and Next.js so it can be unit tested.
 
 export type VoteState = { count: number; voted: boolean };
 
 export type VoteResult = { ok: true } | { ok: false; message: string };
 
-// Minimal slice of the Supabase client used here.
+// Minimal slice of the Supabase client used here. The write runs on the
+// server, so the user comes from `getUser()`, which verifies the token with
+// Supabase Auth instead of trusting the cookie contents.
 export interface VoteClient {
   auth: {
-    getSession(): Promise<{
-      data: { session: { user: { id: string } } | null };
+    getUser(): Promise<{
+      data: { user: { id: string } | null };
     }>;
   };
   from(table: "votes"): {
@@ -47,10 +51,10 @@ export async function persistVote(
 ): Promise<VoteResult> {
   try {
     const {
-      data: { session },
-    } = await client.auth.getSession();
-    if (!session) return { ok: false, message: NO_SESSION_MESSAGE };
-    const userId = session.user.id;
+      data: { user },
+    } = await client.auth.getUser();
+    if (!user) return { ok: false, message: NO_SESSION_MESSAGE };
+    const userId = user.id;
 
     const votes = client.from("votes");
     if (currentlyVoted) {

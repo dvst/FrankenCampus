@@ -1,4 +1,6 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
+import { CREATURES_TAG } from "@/lib/cache-tags";
 import { reportCreature } from "@/lib/reports";
 import { withServerTiming } from "@/lib/timing";
 
@@ -16,6 +18,10 @@ async function handlePost(
   try {
     const result = await reportCreature(creatureId);
     if (result.ok) {
+      // A new report can hide the creature (3 reports), so the cached feed
+      // and detail must not keep showing it. One report per user per
+      // creature keeps this cheap. `expire: 0`: next read is fresh.
+      if (!result.alreadyReported) revalidateTag(CREATURES_TAG, { expire: 0 });
       return NextResponse.json({ reported: true, alreadyReported: result.alreadyReported });
     }
     if (result.reason === "no-session") {

@@ -1,8 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { persistVote, toggledState, type VoteClient } from "@/lib/vote";
+import { voteAction } from "@/app/actions/creatures";
+import { ensureSession } from "@/lib/supabase/ensure-session";
+import {
+  NO_SESSION_MESSAGE,
+  VOTE_FAILED_MESSAGE,
+  toggledState,
+  type VoteResult,
+} from "@/lib/vote";
 import styles from "./VoteButton.module.css";
 
 interface VoteButtonProps {
@@ -33,11 +39,20 @@ export default function VoteButton({
     const previous = state;
     setState(toggledState(previous));
 
-    const result = await persistVote(
-      createClient() as unknown as VoteClient,
-      creatureId,
-      previous.voted,
-    );
+    // The anonymous session is created lazily: wait for it only now (req 1.4).
+    const session = await ensureSession();
+    // The write runs in a Server Action so it can refresh the cached
+    // creature lists after it succeeds (requirement 1.5).
+    let result: VoteResult;
+    if (!session.ok) {
+      result = { ok: false, message: NO_SESSION_MESSAGE };
+    } else {
+      try {
+        result = await voteAction(creatureId, previous.voted);
+      } catch {
+        result = { ok: false, message: VOTE_FAILED_MESSAGE };
+      }
+    }
     if (!result.ok) {
       setState(previous);
       setError(result.message);

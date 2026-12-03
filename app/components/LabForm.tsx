@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { sessionReady } from "./SessionBootstrap";
+import { ensureSession } from "@/lib/supabase/ensure-session";
 import {
   MAX_ASSOCIATIONS,
   MIN_ASSOCIATIONS,
@@ -12,10 +12,11 @@ import {
 import { pickDemoCreature, type DemoCreature } from "@/lib/demo-creatures";
 import CreatureSprite from "./CreatureSprite";
 import CelebrationMessage from "./CelebrationMessage";
+import { InlineSkeleton } from "./Skeleton";
 import { useOncePerSession } from "./useOncePerSession";
 import styles from "./LabForm.module.css";
 
-type AssociationOption = { id: string; displayName: string };
+type AssociationOption = { id: string; name: string };
 type DegreeOption = { id: string; name: string };
 
 type Result =
@@ -29,6 +30,8 @@ type Result =
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 const LIMIT_MESSAGE = "The lab is resting for today. Try demo mode meanwhile.";
+const NO_SESSION_MESSAGE =
+  "The lab couldn't start your session. Reload the page and try again.";
 
 function judgeHeaders(code: string): Record<string, string> {
   const trimmed = code.trim();
@@ -58,26 +61,36 @@ export default function LabForm({
   const busy = useRef(false);
   const controller = useRef<AbortController | null>(null);
 
-  // Remaining attempts are shown before any submit, and refreshed when the code changes.
+  // Remaining attempts are shown before any submit, and refreshed when the code
+  // changes. The first request does not wait for the anonymous session
+  // (requirement 1.4): without one, the server returns the allowance of a
+  // fresh visitor, and the count is refreshed once a session exists in the
+  // background (it may already have attempts if an old session was restored).
   useEffect(() => {
     let cancelled = false;
+    async function load(): Promise<boolean | null> {
+      const res = await fetch("/api/lab", { headers: judgeHeaders(judgeCode) });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (cancelled) return null;
+      if (typeof data.remaining === "number") setRemaining(data.remaining);
+      if (typeof data.limit === "number") setLimit(data.limit);
+      if (typeof data.message === "string" && data.message) {
+        setLimitMessage(data.message);
+      }
+      setCodeStatus(
+        data.tier === "judge" ? "judge" : data.codeInvalid ? "invalid" : "none",
+      );
+      return data.session !== false;
+    }
     (async () => {
       try {
-        await sessionReady();
-        const res = await fetch("/api/lab", { headers: judgeHeaders(judgeCode) });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (cancelled) return;
-        if (typeof data.remaining === "number") setRemaining(data.remaining);
-        if (typeof data.limit === "number") setLimit(data.limit);
-        if (typeof data.message === "string" && data.message) {
-          setLimitMessage(data.message);
-        }
-        setCodeStatus(
-          data.tier === "judge" ? "judge" : data.codeInvalid ? "invalid" : "none",
-        );
+        const hadSession = await load();
+        if (hadSession !== false || cancelled) return;
+        const session = await ensureSession();
+        if (session.ok && !cancelled) await load();
       } catch {
-        // The indicator stays in its loading state.
+        // The indicator keeps its last value (or its loading state).
       }
     })();
     return () => {
@@ -117,7 +130,12 @@ export default function LabForm({
     const ctrl = new AbortController();
     controller.current = ctrl;
     try {
-      await sessionReady();
+      // Creating needs a user: wait for the anonymous session only now (req 1.4).
+      const session = await ensureSession();
+      if (!session.ok) {
+        setResult({ kind: "error", message: NO_SESSION_MESSAGE });
+        return;
+      }
       const res = await fetch("/api/lab", {
         method: "POST",
         signal: ctrl.signal,
@@ -175,10 +193,16 @@ export default function LabForm({
 
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
-      <p className={styles.attempts} role="status">
-        {remaining === null
-          ? "Checking your remaining attempts…"
-          : `Attempts left today: ${remaining}${limit !== null ? ` of ${limit}` : ""}`}
+      <p
+        className={styles.attempts}
+        role="status"
+        aria-busy={remaining === null}
+      >
+        {remaining === null ? (
+          <InlineSkeleton label="Checking your remaining attempts…" width="11em" />
+        ) : (
+          `Attempts left today: ${remaining}${limit !== null ? ` of ${limit}` : ""}`
+        )}
       </p>
       {outOfAttempts && result?.kind !== "limit" && (
         <div className={styles.banner} role="status">
@@ -224,7 +248,7 @@ export default function LabForm({
                 disabled={locked}
                 onChange={() => toggle(a.id)}
               />
-              {a.displayName}
+              {a.name}
             </label>
           );
         })}

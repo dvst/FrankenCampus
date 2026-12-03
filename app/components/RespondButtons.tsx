@@ -1,8 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { stitchAction } from "@/app/actions/creatures";
 import type { CreatureStatus } from "@/lib/types";
 import CelebrationMessage from "./CelebrationMessage";
 import { useOncePerSession } from "./useOncePerSession";
@@ -29,7 +28,6 @@ export default function RespondButtons({
   status,
   initialState,
 }: RespondButtonsProps) {
-  const router = useRouter();
   const [state, setState] = useState<ResponseState>(initialState);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -49,21 +47,15 @@ export default function RespondButtons({
     setState(decision);
 
     try {
-      const { error: rpcError } = await createClient().rpc(
-        "respond_to_creature",
-        {
-          creature_id: creatureId,
-          association_id: associationId,
-          decision,
-        },
-      );
-      if (rpcError) {
+      // The Server Action writes and expires the `creatures` cache tag; its
+      // response already carries the re-rendered panel, so no router.refresh().
+      const result = await stitchAction(creatureId, associationId, decision);
+      if (!result.ok) {
         setState(previous);
-        setError("Couldn't save your response. Try again.");
+        setError(result.message);
         return;
       }
       if (decision === "accepted" && claimCelebration()) setCelebrate(true);
-      router.refresh();
     } catch {
       setState(previous);
       setError("Couldn't save your response. Try again.");

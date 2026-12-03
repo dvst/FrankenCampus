@@ -15,8 +15,8 @@ function fakeClient(opts: { session: boolean; error?: Err }) {
   const error = opts.error ?? null;
   const client: VoteClient = {
     auth: {
-      getSession: async () => ({
-        data: { session: opts.session ? { user: { id: "u1" } } : null },
+      getUser: async () => ({
+        data: { user: opts.session ? { id: "u1" } : null },
       }),
     },
     from: () => ({

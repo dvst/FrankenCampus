@@ -49,17 +49,59 @@ async function main() {
     console.log(`${table}: ${rows.length} rows upserted`);
   }
 
+  // The app reads associations from data/associations.json; the rows exist for
+  // foreign keys and the stitching messages (display_name). `theme` holds the
+  // category. `campus` is legacy: an existing value is kept, new rows get null
+  // (nullable since migration 20250101000008).
+  const { data: existingAssociations, error: existingAssociationsError } = await supabase
+    .from("associations")
+    .select("id, campus");
+  if (existingAssociationsError) fail(`associations: ${existingAssociationsError.message}`);
+  const campusById = new Map(
+    (existingAssociations ?? []).map((r: { id: string; campus: string | null }) => [r.id, r.campus]),
+  );
   await upsert(
     "associations",
     associations.map((a) => ({
       id: a.id,
-      display_name: a.displayName,
-      theme: a.theme,
-      campus: a.campus,
+      display_name: a.name,
+      theme: a.category,
+      campus: campusById.get(a.id) ?? null,
       color: a.color,
     })),
     "id",
   );
+  // Rows not in the JSON (older ids) must not stay in the database. Deleting a
+  // referenced row would cascade and drop data, so any reference stops the
+  // seed: apply migration 20250101000008 first, which moves references to the
+  // new ids and removes the old rows.
+  const knownAssociationIds = new Set(associations.map((a) => a.id));
+  const staleIds = (existingAssociations ?? [])
+    .map((r: { id: string }) => r.id)
+    .filter((id) => !knownAssociationIds.has(id));
+  if (staleIds.length > 0) {
+    for (const table of [
+      "association_authors",
+      "association_invites",
+      "association_responses",
+      "creature_associations",
+    ]) {
+      const { count, error } = await supabase
+        .from(table)
+        .select("association_id", { count: "exact", head: true })
+        .in("association_id", staleIds);
+      if (error) fail(`${table}: ${error.message}`);
+      if ((count ?? 0) > 0) {
+        fail(
+          `${table} still references ${staleIds.length} old association id(s). ` +
+            "Apply supabase/migrations/20250101000008_association_ids.sql, then seed again.",
+        );
+      }
+    }
+    const { error } = await supabase.from("associations").delete().in("id", staleIds);
+    if (error) fail(`associations: ${error.message}`);
+    console.log(`associations: ${staleIds.length} old rows deleted`);
+  }
 
   await upsert(
     "degrees",

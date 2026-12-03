@@ -1,6 +1,13 @@
 import { randomUUID } from "node:crypto";
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-import { callBedrock, isLabError, parseModelJson } from "@/lib/bedrock";
+import {
+  callBedrock,
+  describeAssociation,
+  isLabError,
+  parseModelJson,
+} from "@/lib/bedrock";
+import { CREATURES_TAG } from "@/lib/cache-tags";
 import {
   containsBlockedWord,
   validateModelOutput,
@@ -17,6 +24,7 @@ import {
   resetLabel,
   type Tier,
 } from "@/lib/limits";
+import { getAssociations, getDegree } from "@/lib/static-data";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { withServerTiming } from "@/lib/timing";
@@ -81,6 +89,16 @@ type Counts = {
   recentRejections: number;
 };
 
+/** Global count only, for a visitor who has no session yet (no own attempts). */
+async function loadGlobalCount(admin: AdminClient): Promise<Counts> {
+  const { count, error } = await admin
+    .from("lab_attempts")
+    .select("id", { count: "exact", head: true })
+    .eq("attempt_day", madridToday());
+  if (error) throw new Error(`Could not count attempts: ${error.message}`);
+  return { userAttemptsToday: 0, globalAttemptsToday: count ?? 0, recentRejections: 0 };
+}
+
 async function loadCounts(admin: AdminClient, userId: string): Promise<Counts> {
   const day = madridToday();
   const since = new Date(
@@ -143,23 +161,25 @@ async function getUserId(): Promise<string | null> {
 export const GET = withServerTiming(handleGet);
 export const POST = withServerTiming(handlePost);
 
+// GET is informational only; POST still requires a session and enforces every
+// limit. A visitor whose anonymous session is still being created in the
+// background (requirement 1.4) gets the allowance of a fresh user, with
+// `session: false` so the form can refresh it once the session exists.
 async function handleGet(request: Request) {
   const userId = await getUserId();
-  if (!userId) {
-    return NextResponse.json(
-      { error: "no-session", message: "Start a session first.", remaining: 0 },
-      { status: 401 },
-    );
-  }
   try {
     const { tier, codeInvalid } = resolveTier(request);
-    const counts = await loadCounts(createAdminClient(), userId);
+    const admin = createAdminClient();
+    const counts = userId
+      ? await loadCounts(admin, userId)
+      : await loadGlobalCount(admin);
     const remaining = remainingFor({ tier, ...counts, globalCap: globalCap() });
     return NextResponse.json({
       remaining,
       limit: dailyLimitFor(tier),
       tier,
       codeInvalid,
+      session: Boolean(userId),
       message: remaining === 0 ? limitMessage() : undefined,
     });
   } catch {
@@ -228,28 +248,19 @@ async function handlePost(request: Request) {
     return json({ error: topicCheck.reason, message: "Please check the topic text." }, 400, remaining);
   }
 
-  // Server-side matchable check (1.5): fetch the selected rows that are matchable.
-  const [assocRes, degreeRes] = await Promise.all([
-    admin
-      .from("associations")
-      .select("id, theme")
-      .eq("matchable", true)
-      .in("id", selected.length > 0 ? selected : [""]),
-    admin.from("degrees").select("id").eq("id", degreeId).maybeSingle(),
-  ]);
-  if (assocRes.error || degreeRes.error) {
-    console.error("[lab] lookup failed", assocRes.error ?? degreeRes.error);
-    return json({ error: "server-error", message: MESSAGES.retry }, 500, remaining);
-  }
-  const matchable = assocRes.data ?? [];
+  // Server-side matchable check (1.5) against the static data
+  // (lib/static-data.ts): keep the selected associations that are matchable.
+  const matchable = getAssociations({ matchableOnly: true }).filter((a) =>
+    selected.includes(a.id),
+  );
   const selectionCheck = validateSelection(
     selected,
-    matchable.map((a) => a.id as string),
+    matchable.map((a) => a.id),
   );
   if (!selectionCheck.ok) {
     return json({ error: selectionCheck.reason, message: "Please check the selected associations." }, 400, remaining);
   }
-  if (!degreeRes.data) {
+  if (!getDegree(degreeId)) {
     return json({ error: "bad-degree", message: "Please choose a degree." }, 400, remaining);
   }
 
@@ -292,7 +303,7 @@ async function handlePost(request: Request) {
   let raw: string;
   try {
     raw = await callBedrock({
-      associationThemes: matchable.map((a) => a.theme as string),
+      associations: matchable.map(describeAssociation),
       topic,
     });
   } catch (e) {
@@ -321,8 +332,8 @@ async function handlePost(request: Request) {
 
   if (!result.ok) {
     if (result.rejected) {
-      await finish("rejected");
-      await recordRejection(admin, userId);
+      // Independent writes run in parallel (requirement 1.3).
+      await Promise.all([finish("rejected"), recordRejection(admin, userId)]);
       // Nothing is saved. The model's reason is shown only as a friendly note.
       return json({ status: "rejected", message: MESSAGES.rejected }, 200, remaining);
     }
@@ -335,8 +346,7 @@ async function handlePost(request: Request) {
     containsBlockedWord(creature.summary) ||
     containsBlockedWord(creature.topic)
   ) {
-    await finish("rejected");
-    await recordRejection(admin, userId);
+    await Promise.all([finish("rejected"), recordRejection(admin, userId)]);
     return json({ status: "rejected", message: MESSAGES.rejected }, 200, remaining);
   }
 
@@ -371,6 +381,10 @@ async function handlePost(request: Request) {
   }
 
   await finish("ok");
+  // The new creature must appear in the cached feed (requirement 1.5).
+  // Route Handlers cannot use updateTag; `expire: 0` makes the next read
+  // fetch fresh data instead of serving the stale list.
+  revalidateTag(CREATURES_TAG, { expire: 0 });
   return json(
     { status: "ok", message: MESSAGES.ok, creatureId, href: `/creatures/${creatureId}` },
     200,

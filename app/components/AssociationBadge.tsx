@@ -3,15 +3,6 @@ import styles from "./AssociationBadge.module.css";
 
 export type BadgeSize = "sm" | "md" | "lg";
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => Array.from(w)[0].toUpperCase())
-    .join("");
-}
-
 // Pick black or white text depending on the background's perceived brightness.
 function textColor(hex: string): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
@@ -42,15 +33,15 @@ export default function AssociationBadge({
   return (
     <span
       role="img"
-      title={association.displayName}
-      aria-label={association.displayName}
+      title={association.name}
+      aria-label={association.name}
       className={`${styles.badge} ${styles[size]}`}
       style={{
         background: association.color,
         color: textColor(association.color),
       }}
     >
-      <span aria-hidden="true">{initials(association.displayName)}</span>
+      <span aria-hidden="true">{association.initials}</span>
     </span>
   );
 }

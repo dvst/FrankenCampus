@@ -44,7 +44,7 @@ async function run(modelId: string, i: number) {
           {
             role: "user",
             content: [
-              { text: buildUserPrompt({ associationThemes: c.themes, topic: c.topic }) },
+              { text: buildUserPrompt({ associations: c.themes, topic: c.topic }) },
             ],
           },
         ],

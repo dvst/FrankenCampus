@@ -19,3 +19,24 @@
 .code {
   text-decoration: none;
 }
+
+.lg {
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.9rem;
+}
+
+/* Linked chips (detail page, degree trail): the focus ring follows the pill shape. */
+a:focus-visible > .chip {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

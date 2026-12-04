@@ -57,6 +57,7 @@
     "emptyLink": "Be the first in the lab"
   },
   "creaturePage": {
+    "degrees": "Degrees",
     "stitchedFrom": "Stitched from",
     "shownInOriginal": "Shown in {language}, the language it was written in.",
     "languageEn": "English",

@@ -3,7 +3,13 @@ import associationsJson from "../data/associations.json";
 import degreesJson from "../data/degrees.json";
 import degreesMetaJson from "../data/degrees-meta.json";
 import { localizeAssociation, localizeDegree } from "./i18n-data";
-import type { Association, ContentLocale, Degree, DegreeMeta } from "./types";
+import type {
+  Association,
+  ContentLocale,
+  Degree,
+  DegreeChipData,
+  DegreeMeta,
+} from "./types";
 
 // Degrees and associations are imported from /data at build time instead of
 // being read from Supabase (requirement 1.1). The seed script writes the same
@@ -64,6 +70,29 @@ export function getDegreeMeta(id: string): DegreeMeta | null {
   return Object.hasOwn(DEGREE_META, id) ? { ...DEGREE_META[id] } : null;
 }
 
+/**
+ * Everything the DegreeChip needs for one degree, with the name in `locale`
+ * (Phase 8, req 1.2). Null for unknown ids or degrees without meta.
+ */
+export function getDegreeChip(
+  id: string,
+  locale: ContentLocale = "en",
+): DegreeChipData | null {
+  const degree = getDegree(id, locale);
+  const meta = getDegreeMeta(id);
+  if (!degree || !meta) return null;
+  return { id, name: degree.name, icon: meta.icon, code: meta.code, color: meta.color };
+}
+/** Chips for a list of degree ids, in the given order, skipping unknown ids. */
+export function getDegreeChips(
+  ids: readonly string[],
+  locale: ContentLocale = "en",
+): DegreeChipData[] {
+  return [...new Set(ids)].flatMap((id) => {
+    const chip = getDegreeChip(id, locale);
+    return chip ? [chip] : [];
+  });
+}
 /** Copy of the whole degree identity map, keyed by degree id. */
 export function getDegreesMeta(): Record<string, DegreeMeta> {
   return Object.fromEntries(

@@ -39,6 +39,15 @@ export type DegreeMeta = {
   student: string;
 };
 
+/** What the shared DegreeChip shows (Phase 8, req 1.2): name in the active language. */
+export type DegreeChipData = {
+  id: string;
+  name: string;
+  icon: string;
+  code: string;
+  color: string;
+};
+
 export type CreatureFormat = "workshop" | "hackathon" | "mock-trial" | "talk";
 
 export type CreatureStatus = "proposed" | "voted" | "stitching" | "alive";

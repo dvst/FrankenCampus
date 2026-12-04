@@ -18,6 +18,7 @@ import {
   type Persona,
   type PersonaOption,
 } from "../../lib/persona";
+import DegreeChip from "./DegreeChip";
 import { useT } from "./I18nProvider";
 import styles from "./PersonaPill.module.css";
 
@@ -166,10 +167,17 @@ export default function PersonaPill({
                 onMouseMove={() => setActive(index)}
                 onClick={() => choose(o)}
               >
-                <span className={styles.swatch} style={{ background: o.color }} aria-hidden="true" />
-                <span className={styles.optionIcon} aria-hidden="true">
-                  {o.icon}
-                </span>
+                {o.kind === "student" && o.code ? (
+                  // Degree chip (req 1.2); the name is written next to it.
+                  <DegreeChip icon={o.icon} code={o.code} color={o.color} name={o.name} decorative />
+                ) : (
+                  <>
+                    <span className={styles.swatch} style={{ background: o.color }} aria-hidden="true" />
+                    <span className={styles.optionIcon} aria-hidden="true">
+                      {o.icon}
+                    </span>
+                  </>
+                )}
                 <span className={styles.optionName}>{o.name}</span>
                 <span className={styles.check} aria-hidden="true">
                   {selected ? "✓" : ""}

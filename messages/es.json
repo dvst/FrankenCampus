@@ -57,6 +57,7 @@
     "emptyLink": "Sé la primera persona en el laboratorio"
   },
   "creaturePage": {
+    "degrees": "Grados",
     "stitchedFrom": "Cosida a partir de",
     "shownInOriginal": "Se muestra en {language}, el idioma en que se escribió.",
     "languageEn": "inglés",

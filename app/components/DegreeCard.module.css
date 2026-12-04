@@ -12,6 +12,10 @@
   box-shadow: var(--shadow-acid);
 }
 .name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0 0 0.25rem;
   font-size: 1.1rem;
 }

@@ -30,7 +30,9 @@ import {
   getVotedCreatureIds,
 } from "@/lib/queries";
 import { CREATURES_CRUMB, HOME_CRUMB } from "@/lib/nav";
-import { getAssociations, getDegree } from "@/lib/static-data";
+import Link from "next/link";
+import DegreeChip from "@/app/components/DegreeChip";
+import { getAssociations, getDegree, getDegreeChips } from "@/lib/static-data";
 import { progressText } from "@/lib/progress";
 import { displayAssociations } from "@/lib/creatures";
 import styles from "./page.module.css";
@@ -90,6 +92,9 @@ async function CreatureContent({
   const degree = creature.degreeIds
     .map((id) => getDegree(id, locale))
     .find((d) => d !== null);
+  // Phase 8 (req 1.2): every degree of the creature as a chip, each linking
+  // to that degree's creatures.
+  const degreeChips = getDegreeChips(creature.degreeIds, locale);
   return (
     <>
       <Breadcrumbs
@@ -131,6 +136,17 @@ async function CreatureContent({
       <p className={styles.meta}>
         {creature.format} <StatusPill status={creature.status} t={t} />
       </p>
+      {degreeChips.length > 0 && (
+        <ul className={styles.degrees} aria-label={t("creaturePage.degrees")}>
+          {degreeChips.map((d) => (
+            <li key={d.id}>
+              <Link href={`/degrees/${d.id}`} className={styles.degreeLink}>
+                <DegreeChip icon={d.icon} code={d.code} color={d.color} name={d.name} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       <StatusStepper status={creature.status} t={t} />
       {/* Phase 8 (req 8): both answers for everyone, Accept / Decline for
           authors of the pair, right here. The viewer lookup streams in. */}

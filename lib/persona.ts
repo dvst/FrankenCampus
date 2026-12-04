@@ -28,6 +28,8 @@ export type PersonaOption = {
   associationId?: string;
   /** Degree emoji for students, the author icon for authors. */
   icon: string;
+  /** 2-letter degree code, set for students (DegreeChip, req 1.2). */
+  code?: string;
   /** Degree or association colour, used only as a decorative swatch. */
   color: string;
   /** Text in the list: "Alex · Computer Engineering" or "GHOUL author". */
@@ -92,6 +94,7 @@ export function buildPersonaOptions(
         kind: "student" as const,
         degreeId: d.id,
         icon: m.icon,
+        code: m.code,
         color: m.color,
         name: t("persona.studentName", { name: m.student, degree: d.name }),
         label: studentLabel(m, t),

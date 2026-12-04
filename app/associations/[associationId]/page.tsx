@@ -122,6 +122,7 @@ async function AssociationContent({ params }: { params: Params }) {
                   threshold={threshold}
                   commentCount={counts?.[c.id]}
                   contentLang={c.contentLang}
+                  locale={locale}
                   t={t}
                   associations={all.filter((a) =>
                     c.associationIds.includes(a.id),

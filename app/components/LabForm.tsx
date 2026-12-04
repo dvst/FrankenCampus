@@ -449,6 +449,7 @@ export default function LabForm({
             code={studentDegree.code}
             color={studentDegree.color}
             name={studentDegree.name}
+            decorative
           />
           <span>{studentDegree.name}</span>
           <span className={styles.hint}>{t("lab.suggest.degreeHint")}</span>

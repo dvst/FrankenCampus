@@ -26,3 +26,21 @@
 .actions {
   margin: 0.75rem 0;
 }
+
+/* Degree chips under the title (Phase 8, req 1.2). */
+.degrees {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+.degreeLink {
+  display: inline-flex;
+  border-radius: 999px;
+  text-decoration: none;
+}
+.degreeLink:focus-visible {
+  outline: none;
+}

@@ -17,7 +17,8 @@ import { ICONS } from "@/lib/copy";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { contentLangFor, localizeCreature } from "@/lib/i18n-data";
 import { CREATURES_CRUMB, HOME_CRUMB } from "@/lib/nav";
-import { getAssociations, getDegree } from "@/lib/static-data";
+import DegreeChip from "@/app/components/DegreeChip";
+import { getAssociations, getDegree, getDegreeChip } from "@/lib/static-data";
 import styles from "./page.module.css";
 
 export default function DegreePage({
@@ -42,6 +43,7 @@ async function DegreeContent({
   const degree = getDegree(degreeId, locale);
   if (!degree) notFound();
 
+  const chip = getDegreeChip(degree.id, locale);
   const associations = getAssociations({ locale });
   // Independent queries run in parallel (requirement 1.3). The user's votes
   // are loaded without the feed ids so they don't wait for the feed. The
@@ -71,7 +73,19 @@ async function DegreeContent({
         items={[HOME_CRUMB, CREATURES_CRUMB, { label: degree.name }]}
         t={t}
       />
-      <h1>{degree.name}</h1>
+      <h1 className={styles.heading}>
+        {chip && (
+          <DegreeChip
+            icon={chip.icon}
+            code={chip.code}
+            color={chip.color}
+            name={chip.name}
+            size="lg"
+            decorative
+          />
+        )}
+        {degree.name}
+      </h1>
       {feed.length === 0 ? (
         <StateMessage icon={ICONS.emptyFeed} title={t("empty.feed.title")}>
           <p>{t("empty.feed.body")}</p>
@@ -90,6 +104,7 @@ async function DegreeContent({
                 threshold={threshold}
                 commentCount={counts?.[c.id]}
                 contentLang={c.contentLang}
+                locale={locale}
                 t={t}
                 associations={associations.filter((a) =>
                   c.associationIds.includes(a.id),

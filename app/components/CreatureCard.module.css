@@ -24,6 +24,12 @@
   margin: 0 0 0.75rem;
   color: var(--muted);
 }
+.degrees {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
 .badges {
   display: flex;
   gap: 0.35rem;

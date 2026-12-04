@@ -54,7 +54,12 @@ async function LabContent() {
   return (
     <LabForm
       associations={associations}
-      degrees={degrees.map((d) => ({ id: d.id, name: d.name }))}
+      degrees={degrees.map((d) => {
+        const meta = getDegreeMeta(d.id);
+        return meta
+          ? { id: d.id, name: d.name, icon: meta.icon, code: meta.code, color: meta.color }
+          : { id: d.id, name: d.name };
+      })}
       studentDegree={studentDegreeOf(
         persona.kind === "student" ? persona.degreeId : undefined,
         locale,

@@ -22,7 +22,10 @@ import {
   validateSelection,
   validateTopic,
 } from "@/lib/lab";
+import { resolveLabDegree } from "@/lib/lab-idea";
 import type { LabOutput } from "@/lib/lab-schema";
+import { getPersona } from "@/lib/get-role";
+import type { Persona } from "@/lib/persona";
 import {
   REJECTION_WINDOW_MINUTES,
   dailyLimitFor,
@@ -217,6 +220,20 @@ function json(body: Record<string, unknown>, status: number, remaining: number) 
   return NextResponse.json({ ...body, remaining }, { status });
 }
 
+/**
+ * The caller's persona, or null if the lookup fails. With null the lab falls
+ * back to the Phase 7 behaviour (degree from the request), which is what a
+ * plain student without a persona gets anyway.
+ */
+async function personaOrNull(): Promise<Persona | null> {
+  try {
+    return await getPersona();
+  } catch (e) {
+    console.error("[lab] persona lookup failed", e);
+    return null;
+  }
+}
+
 async function getUserId(): Promise<string | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
@@ -299,7 +316,9 @@ async function handlePost(request: Request) {
     unknown
   >;
   const associationIds = b.associationIds;
-  const degreeId = b.degreeId;
+  // Phase 8 (req 9.1): a student persona's degree is decided on the server;
+  // the degree in the body is used only for other personas (Phase 7 picker).
+  const { degreeId } = resolveLabDegree(await personaOrNull(), b.degreeId);
   const topicRaw = b.topic;
   // Requirement 2.8: an empty or missing topic is input_rejected, before any
   // limit check, attempt or model call (so it costs no attempt).
@@ -311,7 +330,6 @@ async function handlePost(request: Request) {
   if (
     !Array.isArray(associationIds) ||
     !associationIds.every((i) => typeof i === "string") ||
-    typeof degreeId !== "string" ||
     !degreeId
   ) {
     return json({ error: "bad-request", message: MESSAGES.badRequest }, 400, remaining);

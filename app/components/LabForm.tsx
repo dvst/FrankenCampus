@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
+import { suggestAction } from "@/app/actions/lab-suggest";
 import { ensureSession } from "@/lib/supabase/ensure-session";
-import {
-  PAIR_SIZE,
-  TOPIC_MAX,
-  TOPIC_MIN,
-} from "@/lib/lab";
-import { DEMO_COPY, LAB_SERVER_COPY, LOADING_COPY } from "@/lib/copy";
+import { PAIR_SIZE } from "@/lib/lab";
+import { IDEA_MAX, suggestError, validateIdea, type SuggestResult } from "@/lib/lab-idea";
+import { DEMO_COPY, LAB_SERVER_COPY, LAB_SUGGEST_COPY, LOADING_COPY } from "@/lib/copy";
 import { buildDemoCreature, pickDemoCreature, type DemoCreature } from "@/lib/demo-creatures";
 import { fallsBackToDemo, isLabErrorCode } from "@/lib/lab-errors";
 import type { Association } from "@/lib/types";
 import AssociationPicker from "./AssociationPicker";
+import DegreeChip from "./DegreeChip";
 import DegreePicker, { type DegreeOption } from "./DegreePicker";
 import PairSummary from "./PairSummary";
 import Creature from "./Creature";
@@ -77,16 +76,37 @@ function storeCode(code: string | null) {
   }
 }
 
+/** Degree of the student persona, shown as a chip instead of the degree selector. */
+export type StudentDegree = {
+  id: string;
+  name: string;
+  icon: string;
+  code: string;
+  color: string;
+};
+
 export default function LabForm({
   associations,
   degrees,
+  studentDegree = null,
 }: {
   associations: Association[];
   degrees: DegreeOption[];
+  /** Set when acting as a student of one degree (Phase 8, req 9.1). */
+  studentDegree?: StudentDegree | null;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
-  const [degreeId, setDegreeId] = useState("");
+  const [pickedDegreeId, setDegreeId] = useState("");
+  // A student persona fixes the degree; the server derives it again and
+  // ignores the value sent here. Other visitors pick it as in Phase 7.
+  const degreeId = studentDegree?.id ?? pickedDegreeId;
   const [topic, setTopic] = useState("");
+  const [suggestResult, setSuggestResult] = useState<SuggestResult | null>(null);
+  const [suggesting, startSuggest] = useTransition();
+  const ideaId = useId();
+  const counterId = useId();
+  const suggestHelpId = useId();
+  const manualHeadingId = useId();
   const [remaining, setRemaining] = useState<number | null>(null);
   const [limit, setLimit] = useState<number | null>(null);
   // Last outcome of a submit; null before the first one.
@@ -170,11 +190,42 @@ export default function LabForm({
   }
 
   const trimmedLength = topic.trim().length;
-  const topicValid = trimmedLength >= TOPIC_MIN && trimmedLength <= TOPIC_MAX;
+  // Same rule the server applies (trim, 1..280 characters, no links).
+  const ideaCheck = validateIdea(topic);
+  const topicValid = ideaCheck.ok;
+  // Shown under the box once the visitor has typed something invalid.
+  const ideaProblem =
+    !ideaCheck.ok && topic.length > 0 ? suggestError(ideaCheck.code).message : null;
   const selectionValid = selected.length === PAIR_SIZE;
   const outOfAttempts = remaining === 0;
+  const busyAny = pending || suggesting;
   const canSubmit =
-    !pending && selectionValid && degreeId !== "" && topicValid && !outOfAttempts;
+    !busyAny && selectionValid && degreeId !== "" && topicValid && !outOfAttempts;
+  const canSuggest = !busyAny && degreeId !== "" && topicValid && !outOfAttempts;
+
+  // "Suggest" (req 9.2). Task 3.2 turns the result into the 3 suggestions;
+  // for now the action validates and answers not_available, using no attempt.
+  function onSuggest() {
+    if (!canSuggest) return;
+    setSuggestResult(null);
+    startSuggest(async () => {
+      try {
+        const session = await ensureSession();
+        if (!session.ok) {
+          setSuggestResult(suggestError("no_session"));
+          return;
+        }
+        const res = await suggestAction({
+          idea: topic.trim(),
+          // Ignored by the server for a student persona.
+          degreeId,
+        });
+        setSuggestResult(res);
+      } catch {
+        setSuggestResult(suggestError("failed"));
+      }
+    });
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -278,49 +329,96 @@ export default function LabForm({
         )}
       </label>
 
-      <AssociationPicker
-        associations={associations}
-        selected={selected}
-        onChange={setSelected}
-        max={PAIR_SIZE}
-        disabled={pending}
-      />
+      {/* Req 9.1: a student persona's degree is shown, never asked for. */}
+      {studentDegree ? (
+        <div className={styles.degreeRow}>
+          <span className={styles.degreeLabel}>{LAB_SUGGEST_COPY.degreeLabel}:</span>
+          <DegreeChip
+            icon={studentDegree.icon}
+            code={studentDegree.code}
+            color={studentDegree.color}
+            name={studentDegree.name}
+          />
+          <span>{studentDegree.name}</span>
+          <span className={styles.hint}>{LAB_SUGGEST_COPY.degreeHint}</span>
+        </div>
+      ) : (
+        <>
+          <p className={styles.hint}>{LAB_SUGGEST_COPY.pickPersonaHint}</p>
+          <DegreePicker
+            degrees={degrees}
+            selected={degreeId}
+            onChange={setDegreeId}
+            disabled={busyAny}
+          />
+        </>
+      )}
 
-      <DegreePicker
-        degrees={degrees}
-        selected={degreeId}
-        onChange={setDegreeId}
-        disabled={pending}
-      />
-
-      <label className={styles.field}>
-        Topic
+      <div className={styles.field}>
+        <label htmlFor={ideaId}>{LAB_SUGGEST_COPY.ideaLabel}</label>
         <textarea
+          id={ideaId}
           name="topic"
           rows={5}
-          maxLength={TOPIC_MAX}
+          maxLength={IDEA_MAX}
           value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-          disabled={pending}
-          placeholder="Describe what you want to practise"
+          onChange={(e) => {
+            setTopic(e.target.value);
+            setSuggestResult(null);
+          }}
+          disabled={busyAny}
+          placeholder={LAB_SUGGEST_COPY.ideaPlaceholder}
+          aria-describedby={`${counterId} ${suggestHelpId}`}
+          aria-invalid={ideaProblem ? true : undefined}
           required
         />
-        <span
-          className={topic.length > 0 && !topicValid ? styles.countBad : styles.hint}
-        >
-          {trimmedLength}/{TOPIC_MAX} characters (required)
+        <span id={counterId} className={ideaProblem ? styles.countBad : styles.hint}>
+          {trimmedLength}/{IDEA_MAX} {LAB_SUGGEST_COPY.counterSuffix}
+          {ideaProblem && <> · {ideaProblem}</>}
         </span>
-      </label>
+      </div>
 
-      <PairSummary
-        selected={selected
-          .map((id) => associations.find((a) => a.id === id))
-          .filter((a): a is Association => a !== undefined)}
-        size={PAIR_SIZE}
-      />
-      <button type="submit" className={styles.submit} disabled={!canSubmit}>
-        {pending ? LOADING_COPY.stitchButton : "Create creature"}
-      </button>
+      <div className={styles.suggestRow}>
+        <button
+          type="button"
+          className={styles.submit}
+          onClick={onSuggest}
+          disabled={!canSuggest}
+          aria-describedby={suggestHelpId}
+        >
+          {suggesting ? LAB_SUGGEST_COPY.suggesting : LAB_SUGGEST_COPY.suggest}
+        </button>
+        <p id={suggestHelpId} className={styles.hint}>
+          {LAB_SUGGEST_COPY.suggestHelp}
+        </p>
+      </div>
+      <p className={styles.suggestStatus} role="status">
+        {suggestResult?.message ?? ""}
+      </p>
+
+      {/* Phase 7 manual flow (req 9.6); task 3.3 puts it behind a link. */}
+      <section className={styles.manual} aria-labelledby={manualHeadingId}>
+        <h2 id={manualHeadingId} className={styles.manualHeading}>
+          {LAB_SUGGEST_COPY.manualHeading}
+        </h2>
+        <p className={styles.hint}>{LAB_SUGGEST_COPY.manualHelp}</p>
+        <AssociationPicker
+          associations={associations}
+          selected={selected}
+          onChange={setSelected}
+          max={PAIR_SIZE}
+          disabled={busyAny}
+        />
+        <PairSummary
+          selected={selected
+            .map((id) => associations.find((a) => a.id === id))
+            .filter((a): a is Association => a !== undefined)}
+          size={PAIR_SIZE}
+        />
+        <button type="submit" className={styles.submit} disabled={!canSubmit}>
+          {pending ? LOADING_COPY.stitchButton : "Create creature"}
+        </button>
+      </section>
       {/* While the lab generates, the selected badges are stitched together
           (requirement 8.4); static final composition with reduced motion. */}
       {pending && <StitchingAnimation associationIds={selected} />}

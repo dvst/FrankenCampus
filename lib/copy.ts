@@ -271,6 +271,7 @@ export const LOADING_COPY = {
   creature: "Waking this creature…",
   panel: "Unlocking your association panel…",
   attempts: "Counting your remaining attempts…",
+  lab: "Opening the lab…",
   stitchButton: WINKS.stitching,
   signInButton: "Opening the crypt…",
   linkButton: "Stitching you in…",
@@ -428,4 +429,31 @@ export const COMMENT_TAG_COPY = {
   like: { icon: "👍", label: "I like" },
   dislike: { icon: "👎", label: "I don't like" },
   idea: { icon: "💡", label: "Idea" },
+} as const;
+// Lab idea box and "Suggest" (Phase 8, requirement 9.1, 9.2). The suggestions
+// themselves arrive in task 3.2; until then Suggest validates and answers
+// `notAvailable` without using an attempt.
+export const LAB_SUGGEST_COPY = {
+  intro:
+    "Describe your idea and press Suggest, or choose 2 associations yourself and create one creature for others to vote on.",
+  degreeLabel: "Your degree",
+  degreeHint: "Taken from the student you are acting as.",
+  pickPersonaHint:
+    "Tip: act as a student from the persona menu at the top and the lab fills in your degree.",
+  ideaLabel: "Your topic or idea",
+  ideaPlaceholder: "Describe what you want to practise",
+  counterSuffix: "characters (required)",
+  suggest: "Suggest",
+  suggesting: "Suggesting…",
+  suggestHelp: "The lab proposes 3 versions of your idea, each with a different pair of associations.",
+  manualHeading: "Choose the associations myself",
+  manualHelp: "Pick exactly 2 associations and create one creature from your idea.",
+  ideaEmpty: "Write your topic or idea, then try again.",
+  ideaTooLong: "Keep your idea to 280 characters or fewer.",
+  ideaHasUrl: "Please remove links from your idea.",
+  degreeRequired: "Choose your degree first, or act as a student.",
+  noSession: "The lab doesn't know you yet. Reload the page and try again.",
+  notAvailable:
+    "Suggestions are almost ready to hatch. For now, choose the associations yourself below. This did not use an attempt.",
+  failed: "The lab couldn't read your idea this time. Try again.",
 } as const;

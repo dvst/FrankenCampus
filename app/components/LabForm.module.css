@@ -84,3 +84,39 @@
 .demoTitle {
   margin: 0;
 }
+/* Phase 8 (req 9.1, 9.2): degree chip of the student persona, Suggest, and the
+   manual Phase 7 flow below it. No animation here, so nothing to reduce. */
+.degreeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+.degreeLabel {
+  font-weight: 600;
+}
+.suggestRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.suggestStatus {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.manual {
+  display: grid;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.manualHeading {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.submit:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}

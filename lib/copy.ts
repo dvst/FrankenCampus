@@ -131,9 +131,9 @@ export const NEXT_STEP_COPY = {
   },
   author: {
     voted:
-      "Your association can approve and stitch it from your author panel.",
+      "Your association can accept or decline it right here on this page.",
     stitching:
-      "Your association can still respond from your author panel while it is built.",
+      "Your association can still accept or decline it here while it is built.",
   },
 } as const;
 
@@ -509,4 +509,48 @@ export const LAB_PICK_COPY = {
 /** Accessible name of a pick button: the visible text first, then the title. */
 export function pickButtonLabel(title: string, busy = false): string {
   return `${busy ? LAB_PICK_COPY.picking : LAB_PICK_COPY.pick}: ${title}`;
+}
+
+// Phase 8 (req 8): Accept / Decline on the creature page (CreatureDecision).
+// Every answer has an icon and a text label, so none relies on colour alone.
+export const CREATURE_DECISION_COPY = {
+  heading: "Association answers",
+  states: {
+    accepted: { icon: "✅", label: "Accepted" },
+    declined: { icon: "✖️", label: "Declined" },
+    pending: { icon: "⏳", label: "Waiting" },
+  },
+  accept: "Accept",
+  decline: "Decline",
+  saving: "Saving…",
+  noteLabel: "Next step (optional)",
+  notePlaceholder: "What happens next? e.g. Kick-off meeting on Friday",
+  noteHelp: "Posted as a next step for your association when you accept.",
+  othersHint:
+    "Only authors of this creature's two associations can accept or decline it.",
+  aliveHint: "Both associations accepted: it's alive!",
+  answered: "Your answer is saved. You can still change it while the creature is being stitched.",
+  noteFailed:
+    "Your answer was saved, but the next step was not posted. Add it from the comments below.",
+  statusNow: "Status now:",
+} as const;
+
+/** "Accept for GHOUL" / "Decline for GHOUL": the button's accessible name. */
+export function decisionButtonLabel(
+  decision: "accepted" | "declined",
+  associationName: string,
+): string {
+  const verb =
+    decision === "accepted" ? CREATURE_DECISION_COPY.accept : CREATURE_DECISION_COPY.decline;
+  return `${verb} for ${associationName}`;
+}
+
+/** Live-region text after an answer: "GHOUL accepted. Status now: Stitching." */
+export function decisionAnnouncement(
+  associationName: string,
+  decision: "accepted" | "declined",
+  statusLabel: string,
+): string {
+  const verb = decision === "accepted" ? "accepted" : "declined";
+  return `${associationName} ${verb}. ${CREATURE_DECISION_COPY.statusNow} ${statusLabel}.`;
 }

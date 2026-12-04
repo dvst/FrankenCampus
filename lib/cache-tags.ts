@@ -4,6 +4,7 @@
 // threshold with `'use cache: remote'`, tagged with CREATURES_TAG. Writes that
 // change those reads invalidate the tag:
 //   - vote and stitch: Server Actions in app/actions/creatures.ts (updateTag)
+//   - accept/decline on the creature page: app/actions/decision.ts (same)
 //   - create: app/api/lab/route.ts (revalidateTag, expire 0)
 //   - report (may hide a creature): the report Route Handler (same)
 //

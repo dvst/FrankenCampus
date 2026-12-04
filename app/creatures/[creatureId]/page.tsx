@@ -16,7 +16,7 @@ import StatusPill from "@/app/components/StatusPill";
 import StatusStepper from "@/app/components/StatusStepper";
 import NextStep, { NextStepFallback } from "@/app/components/NextStep";
 import ReportButton from "@/app/components/ReportButton";
-import StitchAction from "@/app/components/StitchAction";
+import CreatureDecisionSection from "@/app/components/CreatureDecisionSection";
 import VoteButton from "@/app/components/VoteButton";
 import { hasReported } from "@/lib/reports";
 import {
@@ -101,6 +101,15 @@ async function CreatureContent({
         {creature.format} <StatusPill status={creature.status} />
       </p>
       <StatusStepper status={creature.status} />
+      {/* Phase 8 (req 8): both answers for everyone, Accept / Decline for
+          authors of the pair, right here. The viewer lookup streams in. */}
+      <Suspense fallback={null}>
+        <CreatureDecisionSection
+          creatureId={creature.id}
+          status={creature.status}
+          associations={linked}
+        />
+      </Suspense>
       {/* Role-aware wording streams in; students see the same text at once. */}
       <Suspense fallback={<NextStepFallback status={creature.status} />}>
         <NextStep
@@ -115,16 +124,6 @@ async function CreatureContent({
         initialVoted={votedIds.has(creature.id)}
       />
       <ReportButton creatureId={creature.id} initialReported={reported} />
-      {/* Author-only action (requirement 4.3); its role lookup streams in. */}
-      <Suspense fallback={null}>
-        <div className={styles.actions}>
-          <StitchAction
-            creatureId={creature.id}
-            status={creature.status}
-            associationIds={creature.associationIds}
-          />
-        </div>
-      </Suspense>
       {progress && <p className={styles.meta}>{progress}</p>}
       <h2>Stitched from</h2>
       <ul className={styles.list}>

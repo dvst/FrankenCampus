@@ -7,6 +7,11 @@ import { getPersona } from "@/lib/get-role";
 import { HOME_CRUMB, LAB_CRUMB } from "@/lib/nav";
 import { getAssociations, getDegree, getDegreeMeta, getDegrees } from "@/lib/static-data";
 
+// Server Actions take the timeout of the page that uses them. Suggest makes
+// up to 3 model attempts (main, retry, fallback), capped at 55 s by
+// lib/bedrock.ts, like the /api/lab route (also 60 s).
+export const maxDuration = 60;
+
 export default function LabPage() {
   return (
     <>

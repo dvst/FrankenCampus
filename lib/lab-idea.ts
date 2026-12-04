@@ -3,6 +3,7 @@
 // app/api/lab/route.ts bind it to the request.
 import { LAB_SUGGEST_COPY } from "./copy";
 import { TOPIC_MAX, TOPIC_MIN, validateTopic } from "./lab";
+import type { LabLocale, Suggestion, SuggestionSource } from "./lab-suggestions";
 import type { Persona } from "./persona";
 
 // Same bounds as the Phase 7 topic: 1..280 characters after trimming.
@@ -61,14 +62,37 @@ export type SuggestErrorCode =
   | "degree_required"
   | "no_session"
   | "not_available"
+  | "input_rejected"
+  | "limit_reached"
+  | "rate_limited"
+  | "invalid_output"
   | "failed";
 
-/** Result of suggestAction. Task 3.2 adds the `ok: true` branch with the 3 suggestions. */
-export type SuggestResult = {
+/** A refused or failed Suggest. `remaining` is set once the limits were read. */
+export type SuggestFailure = {
   ok: false;
   code: SuggestErrorCode;
   message: string;
+  remaining?: number;
 };
+
+/** The 3 suggestions of one Suggest press (req 9.3), stored as one set. */
+export type SuggestSuccess = {
+  ok: true;
+  /** lab_suggestions.id; task 3.3 picks one suggestion of this set. */
+  suggestionSetId: string;
+  /** ISO time after which the set can no longer be picked. */
+  expiresAt: string;
+  locale: LabLocale;
+  /** "demo" when the model was unavailable and the demo vault answered (req 9.9). */
+  source: SuggestionSource;
+  suggestions: Suggestion[];
+  /** Attempts left today, after this one. */
+  remaining: number;
+  message: string;
+};
+
+export type SuggestResult = SuggestSuccess | SuggestFailure;
 
 const SUGGEST_MESSAGES: Record<SuggestErrorCode, string> = {
   idea_empty: LAB_SUGGEST_COPY.ideaEmpty,
@@ -77,16 +101,29 @@ const SUGGEST_MESSAGES: Record<SuggestErrorCode, string> = {
   degree_required: LAB_SUGGEST_COPY.degreeRequired,
   no_session: LAB_SUGGEST_COPY.noSession,
   not_available: LAB_SUGGEST_COPY.notAvailable,
+  input_rejected: LAB_SUGGEST_COPY.rejected,
+  limit_reached: LAB_SUGGEST_COPY.limitReached,
+  rate_limited: LAB_SUGGEST_COPY.blockedTemp,
+  invalid_output: LAB_SUGGEST_COPY.invalidOutput,
   failed: LAB_SUGGEST_COPY.failed,
 };
 
-export function suggestError(code: SuggestErrorCode): SuggestResult {
-  return { ok: false, code, message: SUGGEST_MESSAGES[code] };
+/**
+ * Failure result with the default message for `code`. `message` overrides it
+ * (for example the limit text with the reset time, built on the server).
+ */
+export function suggestError(
+  code: SuggestErrorCode,
+  extra: { remaining?: number; message?: string } = {},
+): SuggestFailure {
+  const result: SuggestFailure = { ok: false, code, message: extra.message ?? SUGGEST_MESSAGES[code] };
+  if (typeof extra.remaining === "number") result.remaining = extra.remaining;
+  return result;
 }
 
 export type SuggestInput =
   | { ok: true; idea: string; degreeId: string; fromPersona: boolean }
-  | SuggestResult;
+  | SuggestFailure;
 
 /**
  * Checks a Suggest request (untrusted input from a Server Action): a valid

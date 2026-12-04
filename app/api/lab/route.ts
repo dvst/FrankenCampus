@@ -27,7 +27,14 @@ import type { LabOutput } from "@/lib/lab-schema";
 import { getPersona } from "@/lib/get-role";
 import type { Persona } from "@/lib/persona";
 import {
-  REJECTION_WINDOW_MINUTES,
+  loadCounts,
+  loadDayCounts,
+  loadGlobalCount,
+  recordRejection,
+  type AdminClient,
+  type Counts,
+} from "@/lib/lab-attempts";
+import {
   dailyLimitFor,
   decideLimits,
   exceedsLimitsAfterInsert,
@@ -56,8 +63,6 @@ const JUDGE_HEADER = "x-judge-code";
 // the code. All copy lives in lib/copy.ts. Our own text only: provider
 // messages never leave the server.
 const MESSAGES = LAB_SERVER_COPY;
-
-type AdminClient = ReturnType<typeof createAdminClient>;
 
 // DAILY_GLOBAL_CAP, LAB_DAILY_LIMIT and LAB_JUDGE_DAILY_LIMIT are read on the
 // server only, with defaults for missing or invalid values (phase 8, req 10).
@@ -120,89 +125,6 @@ function resolveTier(request: Request): { tier: Tier; codeInvalid: boolean } {
     return { tier: "judge", codeInvalid: false };
   }
   return { tier: "friend", codeInvalid: Boolean(supplied?.trim()) };
-}
-
-/** Today's calendar date in Europe/Madrid, as YYYY-MM-DD (matches lab_attempts.attempt_day). */
-function madridToday(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Madrid",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
-
-type Counts = {
-  userAttemptsToday: number;
-  globalAttemptsToday: number;
-  recentRejections: number;
-};
-
-/** Global count only, for a visitor who has no session yet (no own attempts). */
-async function loadGlobalCount(admin: AdminClient): Promise<Counts> {
-  const { count, error } = await admin
-    .from("lab_attempts")
-    .select("id", { count: "exact", head: true })
-    .eq("attempt_day", madridToday());
-  if (error) throw new Error(`Could not count attempts: ${error.message}`);
-  return { userAttemptsToday: 0, globalAttemptsToday: count ?? 0, recentRejections: 0 };
-}
-
-async function loadCounts(admin: AdminClient, userId: string): Promise<Counts> {
-  const day = madridToday();
-  const since = new Date(
-    Date.now() - REJECTION_WINDOW_MINUTES * 60_000,
-  ).toISOString();
-  const [user, all, rejected] = await Promise.all([
-    admin
-      .from("lab_attempts")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .eq("attempt_day", day),
-    admin
-      .from("lab_attempts")
-      .select("id", { count: "exact", head: true })
-      .eq("attempt_day", day),
-    admin
-      .from("lab_rejections")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .gte("created_at", since),
-  ]);
-  const error = user.error ?? all.error ?? rejected.error;
-  if (error) throw new Error(`Could not count attempts: ${error.message}`);
-  return {
-    userAttemptsToday: user.count ?? 0,
-    globalAttemptsToday: all.count ?? 0,
-    recentRejections: rejected.count ?? 0,
-  };
-}
-
-/** Today's attempt counts for the user and for everyone, read after an insert. */
-async function loadDayCounts(
-  admin: AdminClient,
-  userId: string,
-): Promise<{ userAttemptsToday: number; globalAttemptsToday: number }> {
-  const day = madridToday();
-  const [user, all] = await Promise.all([
-    admin
-      .from("lab_attempts")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .eq("attempt_day", day),
-    admin
-      .from("lab_attempts")
-      .select("id", { count: "exact", head: true })
-      .eq("attempt_day", day),
-  ]);
-  const error = user.error ?? all.error;
-  if (error) throw new Error(`Could not count attempts: ${error.message}`);
-  return { userAttemptsToday: user.count ?? 0, globalAttemptsToday: all.count ?? 0 };
-}
-
-async function recordRejection(admin: AdminClient, userId: string) {
-  const { error } = await admin.from("lab_rejections").insert({ user_id: userId });
-  if (error) console.error("[lab] rejection log failed", error);
 }
 
 function slugify(title: string): string {

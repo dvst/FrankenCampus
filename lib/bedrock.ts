@@ -17,6 +17,16 @@ import {
   type AttemptFailure,
 } from "./lab-errors";
 import { toLabOutput, type LabOutput } from "./lab-schema";
+import {
+  SUGGEST_MAX_TOKENS,
+  SUGGEST_TEMPERATURE,
+  buildSuggestUserPrompt,
+  suggestSystemPrompt,
+  toSuggestOutput,
+  type LabLocale,
+  type SuggestOutput,
+  type SuggestPromptInput,
+} from "./lab-suggestions";
 import { timed } from "./timing";
 
 // Bedrock Converse client for the student lab (requirement 6.1, 6.2, 6.9, 6.10).
@@ -331,7 +341,78 @@ export async function runModelAttempts<T>(options: {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Lab suggestions (Phase 8, requirement 9.3, 9.4): 3 suggestions in one call,
+// with the same main / retry / fallback sequence. An answer that breaks the
+// rules (count, pairs, contributions, tooLiteral) is invalid, so it triggers
+// the retry or the fallback inside the same lab attempt.
+// ---------------------------------------------------------------------------
+
+/** Prompt of the suggestions call: system text and user message. */
+export type SuggestPrompt = { system: string; user: string };
+
+/** Builds the suggestions prompt in the active language (lib/lab-suggestions.ts). */
+export function buildSuggestPrompt(locale: LabLocale, input: SuggestPromptInput): SuggestPrompt {
+  return { system: suggestSystemPrompt(locale), user: buildSuggestUserPrompt(input) };
+}
+
+/** Converse request for one suggestions attempt: max_tokens 1600 for this call only. */
+export function buildSuggestConverseInput(
+  modelId: string,
+  prompt: SuggestPrompt,
+): ConverseCommandInput {
+  return {
+    modelId,
+    system: [{ text: prompt.system }],
+    messages: [{ role: "user", content: [{ text: prompt.user }] }],
+    inferenceConfig: { maxTokens: SUGGEST_MAX_TOKENS, temperature: SUGGEST_TEMPERATURE },
+  };
+}
+
+/** Suggestions check: parsed JSON through validateSuggestions. A refusal is valid. */
+export function suggestionsCheck(
+  allowedIds: readonly string[],
+  idea?: string,
+): ModelCheck<SuggestOutput> {
+  return (text) => toSuggestOutput(parseModelJson(text), { allowedIds, idea });
+}
+
+/** Calls Bedrock for the 3 suggestions with the main / retry / fallback sequence. */
+export async function callBedrockSuggestions(
+  prompt: SuggestPrompt,
+  check: ModelCheck<SuggestOutput>,
+): Promise<ModelResult<SuggestOutput>> {
+  const bedrock = bedrockClient();
+  const { modelId, fallbackModelId } = readModelIds();
+  const send: SendModel = (id, signal) =>
+    converseText(bedrock, buildSuggestConverseInput(id, prompt), signal);
+  return runModelAttempts({ modelId, fallbackModelId, send, check });
+}
+
 let client: BedrockRuntimeClient | undefined;
+
+/** Shared client; throws model_unavailable when the credentials are missing. */
+function bedrockClient(): BedrockRuntimeClient {
+  const { region, accessKeyId, secretAccessKey } = readCredentials();
+  return (client ??= new BedrockRuntimeClient({
+    region,
+    credentials: { accessKeyId, secretAccessKey },
+    maxAttempts: 1, // retries are handled by runModelAttempts, not by the SDK
+  }));
+}
+
+/** Sends one Converse request and returns the model text. */
+async function converseText(
+  bedrock: BedrockRuntimeClient,
+  input: ConverseCommandInput,
+  signal: AbortSignal,
+): Promise<string> {
+  const response = await bedrock.send(new ConverseCommand(input), { abortSignal: signal });
+  return (response.output?.message?.content ?? [])
+    .map((block) => block.text ?? "")
+    .join("")
+    .trim();
+}
 
 function readCredentials() {
   const region = process.env.AWS_REGION?.trim() || DEFAULT_REGION;
@@ -357,26 +438,10 @@ export async function callBedrock<T = JsonObject>(
   input: LabPromptInput,
   options: { check?: ModelCheck<T> } = {},
 ): Promise<ModelResult<T>> {
-  const { region, accessKeyId, secretAccessKey } = readCredentials();
+  const bedrock = bedrockClient();
   const { modelId, fallbackModelId } = readModelIds();
   const check = (options.check ?? jsonObjectCheck) as ModelCheck<T>;
-
-  const bedrock = (client ??= new BedrockRuntimeClient({
-    region,
-    credentials: { accessKeyId, secretAccessKey },
-    maxAttempts: 1, // retries are handled by runModelAttempts, not by the SDK
-  }));
-
-  const send: SendModel = async (id, signal) => {
-    const response = await bedrock.send(
-      new ConverseCommand(buildConverseInput(id, input)),
-      { abortSignal: signal },
-    );
-    return (response.output?.message?.content ?? [])
-      .map((block) => block.text ?? "")
-      .join("")
-      .trim();
-  };
-
+  const send: SendModel = (id, signal) =>
+    converseText(bedrock, buildConverseInput(id, input), signal);
   return runModelAttempts({ modelId, fallbackModelId, send, check });
 }

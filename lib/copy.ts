@@ -430,9 +430,9 @@ export const COMMENT_TAG_COPY = {
   dislike: { icon: "👎", label: "I don't like" },
   idea: { icon: "💡", label: "Idea" },
 } as const;
-// Lab idea box and "Suggest" (Phase 8, requirement 9.1, 9.2). The suggestions
-// themselves arrive in task 3.2; until then Suggest validates and answers
-// `notAvailable` without using an attempt.
+// Lab idea box and "Suggest" (Phase 8, requirement 9.1 to 9.4, 9.9). One
+// press of Suggest uses one attempt and returns 3 suggestions; `notAvailable`
+// is shown when suggestions can't be stored yet and uses no attempt.
 export const LAB_SUGGEST_COPY = {
   intro:
     "Describe your idea and press Suggest, or choose 2 associations yourself and create one creature for others to vote on.",
@@ -454,6 +454,17 @@ export const LAB_SUGGEST_COPY = {
   degreeRequired: "Choose your degree first, or act as a student.",
   noSession: "The lab doesn't know you yet. Reload the page and try again.",
   notAvailable:
-    "Suggestions are almost ready to hatch. For now, choose the associations yourself below. This did not use an attempt.",
+    "Suggestions are not available right now. Choose the associations yourself below. This did not use an attempt.",
+  rejected:
+    "The lab couldn't turn that idea into suggestions. Please rephrase it as a respectful, educational topic.",
+  blocked:
+    "That idea includes words we can't use. Please rephrase it in a respectful, educational way.",
+  limitReached: "No more experiments today. Come back after midnight (Europe/Madrid).",
+  blockedTemp:
+    "Too many ideas were turned away in a short time. Please wait a few minutes and try again.",
+  invalidOutput: "The lab couldn't stitch 3 valid suggestions this time. Try again.",
+  ready: "Your 3 suggestions are ready. Compare them and pick one.",
+  readyDemo:
+    "Amazon Bedrock is resting, so these 3 suggestions come from the demo vault. Compare them and pick one.",
   failed: "The lab couldn't read your idea this time. Try again.",
 } as const;

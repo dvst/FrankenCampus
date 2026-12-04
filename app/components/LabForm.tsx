@@ -203,8 +203,9 @@ export default function LabForm({
     !busyAny && selectionValid && degreeId !== "" && topicValid && !outOfAttempts;
   const canSuggest = !busyAny && degreeId !== "" && topicValid && !outOfAttempts;
 
-  // "Suggest" (req 9.2). Task 3.2 turns the result into the 3 suggestions;
-  // for now the action validates and answers not_available, using no attempt.
+  // "Suggest" (req 9.2 to 9.4). One press uses one attempt and returns 3
+  // suggestions; task 3.3 shows them side by side and lets the student pick.
+  // For now the status line shows the outcome and the attempts are refreshed.
   function onSuggest() {
     if (!canSuggest) return;
     setSuggestResult(null);
@@ -219,7 +220,11 @@ export default function LabForm({
           idea: topic.trim(),
           // Ignored by the server for a student persona.
           degreeId,
+          // Compared on the server only; same code as the manual flow.
+          judgeCode: judgeCode.trim() || undefined,
         });
+        if (typeof res.remaining === "number") setRemaining(res.remaining);
+        if (!res.ok && res.code === "limit_reached") setLimitMessage(res.message);
         setSuggestResult(res);
       } catch {
         setSuggestResult(suggestError("failed"));

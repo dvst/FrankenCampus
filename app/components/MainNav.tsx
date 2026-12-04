@@ -1,91 +1,41 @@
-"use client";
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type MouseEvent,
-  type ReactNode,
-} from "react";
-import { NAV_ITEMS, type NavLabels } from "@/lib/nav";
+import type { ReactNode } from "react";
+import { BAR_NAV_ITEMS, type NavLabels } from "@/lib/nav";
 import NavLink from "./NavLink";
 import styles from "./TopBar.module.css";
 
-// Main menu (requirement 3.1 to 3.3). On wide screens the links are always
-// shown. Below 640 px they collapse behind a button with aria-expanded;
-// Escape closes the menu and returns focus to the button, and following a
-// link or clicking outside closes it too.
+// Main links (Phase 8, requirement 3.2): Creatures, Lab, Associations, and
+// My association for authors. The logo links home, so there is no Home link.
+// Rendered twice by the top bar: in the bar itself on wide screens
+// ("bar"), and at the top of the site menu below 640 px ("menu",
+// requirement 3.6). CSS shows only one of them at a time, so only one
+// "Main" navigation landmark is ever exposed.
 //
 // `authorItem` is rendered by the server (it reads the session), so the
 // "My association" entry only exists in the HTML for authors.
-//
 // `labels` come from the server in the active language (Phase 8, req 5);
 // the static shell fallback gets the English ones.
 export default function MainNav({
   authorItem,
-  actAsItem,
   labels,
+  variant = "bar",
 }: {
   authorItem?: ReactNode;
-  /** "Act as" selector, shown inside the menu on small screens only. */
-  actAsItem?: ReactNode;
   labels: NavLabels;
+  variant?: "bar" | "menu";
 }) {
-  const [open, setOpen] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const listId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(event: PointerEvent) {
-      if (!navRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
-
-  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (event.key === "Escape" && open) {
-      setOpen(false);
-      buttonRef.current?.focus();
-    }
-  }
-
-  function onListClick(event: MouseEvent<HTMLUListElement>) {
-    if ((event.target as HTMLElement).closest("a")) setOpen(false);
-  }
-
   return (
     <nav
-      ref={navRef}
       aria-label={labels.main}
-      className={styles.nav}
-      onKeyDown={onKeyDown}
+      className={variant === "bar" ? styles.nav : styles.menuNav}
+      data-nav-variant={variant}
     >
-      <button
-        ref={buttonRef}
-        type="button"
-        className={styles.menuButton}
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <span aria-hidden="true">{open ? "✕" : "☰"}</span> {labels.menu}
-      </button>
-      <ul
-        id={listId}
-        className={`${styles.list} ${open ? styles.open : ""}`}
-        onClick={onListClick}
-      >
-        {NAV_ITEMS.filter((item) => !item.authorsOnly).map((item) => (
+      <ul className={variant === "bar" ? styles.list : styles.menuList}>
+        {BAR_NAV_ITEMS.map((item) => (
           <li key={item.href}>
             <NavLink item={{ ...item, label: labels.items[item.href] ?? item.label }} />
           </li>
         ))}
         {authorItem}
-        {actAsItem && <li className={styles.actAsMobile}>{actAsItem}</li>}
       </ul>
     </nav>
   );

@@ -1,25 +1,34 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { THEMES, isThemeId, type ThemeId } from "../../lib/themes";
 import { resolveTheme, storeTheme } from "../../lib/theme-resolve";
 import type { MessageKey } from "../../lib/i18n/format";
 import { useT } from "./I18nProvider";
 import styles from "./ThemePicker.module.css";
 
-// Theme picker in the top bar (phase 7, requirement 6.3). A disclosure button
-// opens a radio group of swatches. Arrow keys move between themes (roving
-// tabindex), Escape closes. The selected swatch shows a check mark, so the
-// state does not depend on colour alone. The choice is saved in localStorage
-// inside try/catch; if storage is blocked the theme still applies for the visit.
-export default function ThemePicker() {
+// Theme swatches (Phase 7, requirement 6.3), shown in the site menu since
+// Phase 8 (requirement 3.4). A radio group: arrow keys, Home and End move
+// between themes and apply them as you go (roving tabindex), like any radio
+// group. A click, or Enter or Space on a swatch, is the final choice: the
+// theme applies and `onChosen` lets the menu close and give focus back to its
+// button (Phase 8, requirement 2.1). The selected swatch shows a check mark,
+// so the state does not depend on colour alone. The choice is saved in
+// localStorage inside try/catch; if storage is blocked the theme still
+// applies for the visit.
+export default function ThemePicker({
+  labelledBy,
+  onChosen,
+}: {
+  /** id of the visible section title that names the group. */
+  labelledBy?: string;
+  /** Called after a click (or Enter or Space) applied a theme. */
+  onChosen?: (id: ThemeId) => void;
+}) {
   const t = useT();
-  const [open, setOpen] = useState(false);
   // null until mounted: the pre-paint script owns the real value.
   const [current, setCurrent] = useState<ThemeId | null>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
   const radios = useRef<(HTMLButtonElement | null)[]>([]);
-  const panelId = useId();
 
   useEffect(() => {
     const applied = document.documentElement.dataset.theme;
@@ -28,14 +37,16 @@ export default function ThemePicker() {
     setCurrent(isThemeId(applied) ? applied : resolveTheme(null, prefersDark));
   }, []);
 
-  // Applies the choice to <html>; runs for the initial synced value too (a no-op).
-  useEffect(() => {
-    if (current) document.documentElement.dataset.theme = current;
-  }, [current]);
-
-  function choose(id: ThemeId) {
+  function apply(id: ThemeId) {
     storeTheme(id);
+    // Applied at once, so the change is visible even if the menu unmounts this.
+    document.documentElement.dataset.theme = id;
     setCurrent(id);
+  }
+
+  function select(id: ThemeId) {
+    apply(id);
+    onChosen?.(id);
   }
 
   function onRadioKey(e: React.KeyboardEvent, index: number) {
@@ -47,13 +58,8 @@ export default function ThemePicker() {
     else if (e.key === "End") next = last;
     else return;
     e.preventDefault();
-    choose(THEMES[next].id);
+    apply(THEMES[next].id);
     radios.current[next]?.focus();
-  }
-
-  function close() {
-    setOpen(false);
-    buttonRef.current?.focus();
   }
 
   const selectedIndex = THEMES.findIndex((theme) => theme.id === current);
@@ -61,57 +67,42 @@ export default function ThemePicker() {
 
   return (
     <div
-      className={styles.wrap}
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && open) close();
-      }}
+      role="radiogroup"
+      aria-labelledby={labelledBy}
+      aria-label={labelledBy ? undefined : t("theme.group")}
+      className={styles.group}
     >
-      <button
-        ref={buttonRef}
-        type="button"
-        className={styles.toggle}
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
-      >
-        {t("theme.button")}
-      </button>
-      {open && (
-        <div id={panelId} className={styles.panel}>
-          <div role="radiogroup" aria-label={t("theme.group")} className={styles.group}>
-            {THEMES.map((theme, i) => {
-              const checked = theme.id === current;
-              return (
-                <button
-                  key={theme.id}
-                  ref={(el) => {
-                    radios.current[i] = el;
-                  }}
-                  type="button"
-                  role="radio"
-                  aria-checked={checked}
-                  tabIndex={i === tabbable ? 0 : -1}
-                  className={styles.option}
-                  onClick={() => choose(theme.id)}
-                  onKeyDown={(e) => onRadioKey(e, i)}
-                >
-                  <span
-                    className={styles.swatch}
-                    aria-hidden="true"
-                    style={{
-                      background: `linear-gradient(135deg, ${theme.swatch[0]} 0 50%, ${theme.swatch[1]} 50% 75%, ${theme.swatch[2]} 75% 100%)`,
-                    }}
-                  />
-                  <span className={styles.label}>{t(`theme.names.${theme.id}` as MessageKey)}</span>
-                  <span className={styles.check} aria-hidden="true">
-                    {checked ? "✓" : ""}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {THEMES.map((theme, i) => {
+        const checked = theme.id === current;
+        return (
+          <button
+            key={theme.id}
+            ref={(el) => {
+              radios.current[i] = el;
+            }}
+            type="button"
+            role="radio"
+            aria-checked={checked}
+            tabIndex={i === tabbable ? 0 : -1}
+            className={styles.option}
+            data-theme-option={theme.id}
+            onClick={() => select(theme.id)}
+            onKeyDown={(e) => onRadioKey(e, i)}
+          >
+            <span
+              className={styles.swatch}
+              aria-hidden="true"
+              style={{
+                background: `linear-gradient(135deg, ${theme.swatch[0]} 0 50%, ${theme.swatch[1]} 50% 75%, ${theme.swatch[2]} 75% 100%)`,
+              }}
+            />
+            <span className={styles.label}>{t(`theme.names.${theme.id}` as MessageKey)}</span>
+            <span className={styles.check} aria-hidden="true">
+              {checked ? "✓" : ""}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }

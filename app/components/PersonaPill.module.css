@@ -194,6 +194,12 @@
   border: 0;
 }
 
+/* Narrower bars keep the one-row top bar (requirement 3.1): shorter label. */
+@media (max-width: 1100px) {
+  .pill {
+    max-width: 10rem;
+  }
+}
 /* Mobile (requirement 3.6): icon only; the label stays for screen readers. */
 @media (max-width: 640px) {
   .pill {

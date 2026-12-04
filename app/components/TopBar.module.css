@@ -1,51 +1,78 @@
-/* Sticky top bar. It is the containing block of the mobile menu panel. */
+/* Lean top bar (Phase 8, requirement 3.1): one row, 56 px tall in total
+   (border included) on desktop and mobile, never wrapping. Logo, links,
+   persona pill and menu button. At 960 px and below the links move into the
+   menu (there is no room for them in one row, in Spanish especially); at
+   640 px and below the pill also shows its icon only (PersonaPill.module.css). Text pairs: --acid on --bg (logo),
+   --fg on --bg (links), both 4.5:1 in every theme. */
 .bar {
   position: sticky;
   top: 0;
   view-transition-name: topbar; /* stays fixed during page transitions */
   z-index: 30; /* below the credits widget (40) and modals (50+) */
+  box-sizing: border-box;
+  height: 56px;
   background: var(--bg);
   border-bottom: var(--outline);
   box-shadow: 0 4px 0 var(--ink);
 }
 .inner {
+  box-sizing: border-box;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 1rem;
-  max-width: 960px;
+  gap: 0.75rem;
+  height: 100%;
+  min-height: 0;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 0.75rem 1.5rem;
+  padding-block: 6px;
+  padding-inline: 1.5rem;
 }
 .brand {
+  flex: none;
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: 1.5rem;
+  line-height: 28px; /* logo 28 px */
   letter-spacing: 0.04em;
   color: var(--acid);
   text-decoration: none;
   white-space: nowrap;
 }
+.brand:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
 .nav {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
 }
 .list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
+  flex-wrap: nowrap;
+  gap: 0.15rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  white-space: nowrap;
 }
 .link {
   display: inline-block;
-  padding: 0.35rem 0.6rem;
+  padding: 0.35rem 0.55rem;
   border-radius: 6px;
   color: var(--fg);
+  font-size: 0.9rem; /* 14.4 px */
+  font-weight: 600;
+  line-height: 1.2;
   text-decoration: none;
 }
 .link:hover {
   background: var(--surface-2);
+}
+.link:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 /* Current section: colour plus a thick underline, so it does not rely on colour alone. */
 .active {
@@ -56,59 +83,48 @@
   text-underline-offset: 0.3em;
 }
 .tools {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-}
-.actAsMobile {
-  display: none;
-}
-
-.menuButton {
-  display: none;
   margin-left: auto;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--fg);
-  font-size: 1rem;
-  cursor: pointer;
 }
 
+/* Links inside the site menu (shown at 960 px and below only, see SiteMenu.module.css).
+   --fg on --surface there; the current link keeps --primary on --surface. */
+.menuNav {
+  display: block;
+}
+.menuList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.menuList .link {
+  display: block;
+  padding: 0.55rem 0.6rem;
+  font-size: 0.95rem;
+}
+
+/* Requirement 3.6: the links move into the menu. Keep in sync with
+   .mobileNav in SiteMenu.module.css. */
+@media (max-width: 960px) {
+  .nav {
+    display: none;
+  }
+}
 @media (max-width: 640px) {
   .inner {
-    flex-wrap: wrap; /* at 360 px the role badge and bell may need a second row */
     gap: 0.5rem;
-    padding: 0.6rem 1rem;
+    padding-inline: 0.75rem;
+  }
+  .brand {
+    font-size: 1.3rem;
   }
   .tools {
-    margin-left: auto;
-  }
-  .menuButton {
-    display: inline-block;
-  }
-  .actAsMobile {
-    display: block;
-    padding: 0.6rem 0.5rem;
-  }
-  .list {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    gap: 0;
-    padding: 0.5rem 1rem 0.75rem;
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
-  }
-  .list.open {
-    display: flex;
-  }
-  .link {
-    display: block;
-    padding: 0.6rem 0.5rem;
+    gap: 0.35rem;
   }
 }

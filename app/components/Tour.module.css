@@ -1,0 +1,94 @@
+/* Tour bubble. --fg on --surface (text, buttons), --muted on --surface
+   (step count), --on-accent on --primary (Next / Done): pairs every theme
+   keeps at 4.5:1 (lib/themes.test.ts). */
+.bubble {
+  position: fixed;
+  z-index: 45; /* above the top bar menus (35) and the credits widget (40) */
+  box-sizing: border-box;
+  width: min(20rem, calc(100vw - 1rem));
+  padding: 0.75rem 0.85rem;
+  border: var(--outline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+  font-size: 0.9rem;
+}
+.bubble:focus {
+  outline: none;
+}
+.bubble:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.progress {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.title {
+  margin: 0 0 0.3rem;
+  font-weight: 800;
+}
+.body {
+  margin: 0 0 0.75rem;
+  line-height: 1.4;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.spacer {
+  flex: 1;
+}
+.button,
+.skip {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.skip {
+  border-color: transparent;
+  text-decoration: underline;
+}
+.button:hover,
+.skip:hover {
+  background: var(--surface-2);
+}
+.primary {
+  border-color: var(--ink);
+  background: var(--primary);
+  color: var(--on-accent);
+}
+.primary:hover {
+  background: var(--primary);
+  filter: brightness(1.08);
+}
+.button:focus-visible,
+.skip:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.primary:focus-visible {
+  outline-color: var(--fg);
+}
+/* Fades in, opacity only, and only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .bubble {
+    animation: tour-in 160ms ease-out;
+  }
+}
+@keyframes tour-in {
+  from {
+    opacity: 0;
+  }
+}

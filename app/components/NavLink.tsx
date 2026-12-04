@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isActivePath, type NavItem } from "@/lib/nav";
+import { navAnchor } from "@/lib/tour";
 import styles from "./TopBar.module.css";
 
 // Menu link that marks the current section with aria-current="page".
@@ -41,6 +42,8 @@ function PlainLink({
       href={href}
       className={`${styles.link} ${active ? styles.active : ""}`}
       aria-current={active ? "page" : undefined}
+      // Anchor for the onboarding tour bubbles (lib/tour.ts).
+      data-tour={navAnchor(href)}
     >
       {children}
     </Link>

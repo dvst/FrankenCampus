@@ -105,7 +105,7 @@
   "actAs": {
     "label": "Act as",
     "switching": "Switching…",
-    "banner": "Demo: switch roles with Act as at the top.",
+    "banner": "Demo: choose who you act as, a student or an association author, with the button at the top.",
     "bannerLabel": "Demo tip",
     "dismiss": "Dismiss",
     "errors": {
@@ -113,7 +113,9 @@
       "no_session": "We could not start your demo session. Reload the page and try again.",
       "not_found": "That association or degree does not exist.",
       "act_as_failed": "We could not switch roles. Try again in a moment."
-    }
+    },
+    "takeTour": "Take the tour",
+    "dismissLabel": "Dismiss the demo tip"
   },
   "role": {
     "prefix": "Your role:",
@@ -607,5 +609,52 @@
     },
     "emptyFilterTitle": "No creatures with this status",
     "emptyFilterBody": "Pick another status chip to see more creatures."
+  },
+  "menu": {
+    "button": "Menu",
+    "pages": "Pages",
+    "theme": "Theme",
+    "language": "Language",
+    "tour": "Take the tour"
+  },
+  "tour": {
+    "label": "Tour",
+    "progress": "Step {current} of {total}",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "skip": "Skip tour",
+    "student": {
+      "persona": {
+        "title": "This is you",
+        "body": "You act as a student of one degree. Open this button to switch degree or to speak as an association author."
+      },
+      "creatures": {
+        "title": "Creatures",
+        "body": "Browse the creatures, read their twist and vote for the ones you want brought to life."
+      },
+      "lab": {
+        "title": "The lab",
+        "body": "Type an idea and press Suggest: you get 3 versions, each with a different pair of associations."
+      }
+    },
+    "author": {
+      "persona": {
+        "title": "You speak for an association",
+        "body": "You act as an author of one association. Open this button to switch association or to go back to a student."
+      },
+      "panel": {
+        "title": "My association",
+        "body": "Your panel lists the creatures waiting for your association's answer."
+      },
+      "creatures": {
+        "title": "Answer on the page",
+        "body": "On a voted creature of your association, accept or decline right on its page, with an optional next step."
+      }
+    },
+    "menu": {
+      "title": "The menu",
+      "body": "Theme, language, this tour and a fresh demo identity live here."
+    }
   }
 }

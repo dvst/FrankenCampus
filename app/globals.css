@@ -299,3 +299,10 @@ button {
     animation: none !important;
   }
 }
+
+/* Element the onboarding tour bubble points at (app/components/Tour.tsx).
+   An outline, so the highlight never shifts the layout of the top bar. */
+[data-tour-active] {
+  outline: 3px dashed var(--primary);
+  outline-offset: 3px;
+}

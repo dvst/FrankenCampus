@@ -3,44 +3,47 @@ import Link from "next/link";
 import { accountsEnabled } from "@/lib/accounts";
 import { getPersona, getRole, getSessionKind } from "@/lib/get-role";
 import { getLocale, getT } from "@/lib/i18n/server";
+import type { Namespace } from "@/lib/i18n/translate";
 import { plainStudent } from "@/lib/persona";
 import { getPersonaOptions } from "@/lib/persona-catalog";
 import AuthControl from "./AuthControl";
 import { AUTHOR_NAV_ITEM, localizeNavItem, navLabels } from "@/lib/nav";
-import LanguageSwitcher, { LanguageSwitch } from "./LanguageSwitcher";
-import { ClientLocalized, EnglishI18n, STATIC_T } from "./Localized";
+import { EnglishI18n, STATIC_T } from "./Localized";
 import MainNav from "./MainNav";
 import NavLink from "./NavLink";
 import NotificationBell from "./NotificationBell";
 import PersonaPill from "./PersonaPill";
-import ThemePicker from "./ThemePicker";
+import SiteMenu from "./SiteMenu";
 import styles from "./TopBar.module.css";
 
-// Sticky top bar with the main menu (requirement 3). Part of the root layout,
-// so it also frames the 404 and error pages.
+// Lean top bar (Phase 8, requirement 3): one row, 56 px. Left to right: the
+// logo (the link home), the main links, the persona pill and one menu button
+// (theme, language, tour, reset). On small screens the links move into the
+// menu. Part of the root layout, so it also frames the 404 and error pages.
 //
-// Phase 8 (req 5): the language is only known at request time, so the
-// translated menu streams in; the static shell shows the English menu, which
-// English visitors never see change.
+// The language and the session are only known at request time, so the
+// translated and per-visitor parts stream in; the static shell shows the
+// English links, a disabled pill and an English menu button.
 export default function TopBar() {
+  // The role needs the session cookie, so it streams in after the static
+  // shell; students simply never get this item.
   const authorItem = (
-    // The role needs the session cookie, so it streams in after the
-    // static shell; students simply never get this item.
     <Suspense fallback={null}>
       <AuthorNavItem />
     </Suspense>
   );
+  const englishLabels = navLabels(STATIC_T);
   return (
     <header className={styles.bar}>
       <div className={styles.inner}>
         <Link href="/" className={styles.brand}>
           FrankenCampus
         </Link>
-        <Suspense fallback={<MainNav labels={navLabels(STATIC_T)} />}>
+        <Suspense fallback={<MainNav labels={englishLabels} />}>
           <LocalizedMainNav authorItem={authorItem} />
         </Suspense>
         <div className={styles.tools}>
-          {/* Phase 8 (req 3.3): the persona pill replaces the role badge and
+          {/* Requirement 3.3: the persona pill replaces the role badge and
               the Act as select; it stays in the bar on mobile (icon only). */}
           <Suspense
             fallback={
@@ -55,17 +58,25 @@ export default function TopBar() {
           <Suspense fallback={null}>
             <NotificationBell />
           </Suspense>
-          <ClientLocalized namespaces={["theme"]}>
-            <ThemePicker />
-          </ClientLocalized>
-          {/* Task 8 moves the switcher into the site menu. */}
           <Suspense
-            fallback={<LanguageSwitch locale={null} label={STATIC_T("language.label")} disabled />}
+            fallback={
+              <EnglishI18n namespaces={MENU_NAMESPACES}>
+                <SiteMenu nav={<MainNav variant="menu" labels={englishLabels} />} />
+              </EnglishI18n>
+            }
           >
-            <LanguageSwitcher />
-          </Suspense>
-          <Suspense fallback={null}>
-            <ViewerAuthControl />
+            <SiteMenu
+              nav={
+                <Suspense fallback={<MainNav variant="menu" labels={englishLabels} />}>
+                  <LocalizedMainNav authorItem={authorItem} variant="menu" />
+                </Suspense>
+              }
+              account={
+                <Suspense fallback={null}>
+                  <ViewerAuthControl />
+                </Suspense>
+              }
+            />
           </Suspense>
         </div>
       </div>
@@ -73,10 +84,16 @@ export default function TopBar() {
   );
 }
 
-// Menu labels in the active language (Phase 8, requirement 5).
-async function LocalizedMainNav({ authorItem }: { authorItem: ReactNode }) {
+// Link labels in the active language (Phase 8, requirement 5).
+async function LocalizedMainNav({
+  authorItem,
+  variant,
+}: {
+  authorItem: ReactNode;
+  variant?: "bar" | "menu";
+}) {
   const t = await getT();
-  return <MainNav authorItem={authorItem} labels={navLabels(t)} />;
+  return <MainNav authorItem={authorItem} labels={navLabels(t)} variant={variant} />;
 }
 
 // Decided on the server from association_authors (requirement 4.4).
@@ -90,14 +107,17 @@ async function AuthorNavItem() {
   );
 }
 
-// "Log out" or "Sign in" from the server session (Phase 7, requirement 4.1).
+// "Reset my demo identity" (or, with real accounts, "Log out" / "Sign in"),
+// inside the site menu (Phase 8, requirement 3.4).
 async function ViewerAuthControl() {
   const kind = await getSessionKind();
-  return <AuthControl kind={kind} accountsEnabled={accountsEnabled()} />;
+  return <AuthControl kind={kind} accountsEnabled={accountsEnabled()} inline />;
 }
 
 // Dictionary groups PersonaPill reads (sent in English with the static shell).
-const PERSONA_NAMESPACES = ["persona", "role", "actAs"] as const;
+const PERSONA_NAMESPACES = ["persona", "role", "actAs"] as const satisfies readonly Namespace[];
+// Dictionary groups the site menu reads before the visitor's language is known.
+const MENU_NAMESPACES = ["menu", "theme", "language"] as const satisfies readonly Namespace[];
 
 // Persona stored for this visitor's session (Phase 8, requirement 6), with the
 // list in the active language.

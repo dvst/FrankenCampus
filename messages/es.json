@@ -105,7 +105,7 @@
   "actAs": {
     "label": "Actuar como",
     "switching": "Cambiando…",
-    "banner": "Demo: cambia de rol con «Actuar como» arriba.",
+    "banner": "Demo: elige con el botón de arriba como quién actúas, estudiante o autor de una asociación.",
     "bannerLabel": "Consejo de la demo",
     "dismiss": "Cerrar",
     "errors": {
@@ -113,7 +113,9 @@
       "no_session": "No hemos podido iniciar tu sesión de demo. Recarga la página e inténtalo de nuevo.",
       "not_found": "Esa asociación o ese grado no existen.",
       "act_as_failed": "No hemos podido cambiar de rol. Inténtalo de nuevo en un momento."
-    }
+    },
+    "takeTour": "Hacer el recorrido",
+    "dismissLabel": "Cerrar el consejo de la demo"
   },
   "role": {
     "prefix": "Tu rol:",
@@ -607,5 +609,52 @@
     },
     "emptyFilterTitle": "No hay criaturas con este estado",
     "emptyFilterBody": "Elige otro estado para ver más criaturas."
+  },
+  "menu": {
+    "button": "Menú",
+    "pages": "Páginas",
+    "theme": "Tema",
+    "language": "Idioma",
+    "tour": "Hacer el recorrido"
+  },
+  "tour": {
+    "label": "Recorrido",
+    "progress": "Paso {current} de {total}",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "done": "Hecho",
+    "skip": "Saltar el recorrido",
+    "student": {
+      "persona": {
+        "title": "Este eres tú",
+        "body": "Actúas como estudiante de un grado. Abre este botón para cambiar de grado o para hablar como autor de una asociación."
+      },
+      "creatures": {
+        "title": "Criaturas",
+        "body": "Explora las criaturas, lee su giro y vota las que quieras ver cobrar vida."
+      },
+      "lab": {
+        "title": "El laboratorio",
+        "body": "Escribe una idea y pulsa «Sugerir»: recibes 3 versiones, cada una con una pareja de asociaciones distinta."
+      }
+    },
+    "author": {
+      "persona": {
+        "title": "Hablas por una asociación",
+        "body": "Actúas como autor de una asociación. Abre este botón para cambiar de asociación o para volver a ser estudiante."
+      },
+      "panel": {
+        "title": "Mi asociación",
+        "body": "Tu panel muestra las criaturas que esperan la respuesta de tu asociación."
+      },
+      "creatures": {
+        "title": "Responde en la página",
+        "body": "En una criatura votada de tu asociación, acepta o rechaza en su propia página, con un siguiente paso opcional."
+      }
+    },
+    "menu": {
+      "title": "El menú",
+      "body": "Aquí están el tema, el idioma, este recorrido y una identidad de demo nueva."
+    }
   }
 }

@@ -26,6 +26,19 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
 export const AUTHOR_NAV_ITEM: NavItem = NAV_ITEMS.find((i) => i.authorsOnly)!;
 
+const navItem = (href: string): NavItem => NAV_ITEMS.find((i) => i.href === href)!;
+
+/**
+ * Links in the top bar, left to right (Phase 8, requirement 3.2): Creatures,
+ * Lab, Associations. The logo is the link home; My association is added for
+ * authors only (AUTHOR_NAV_ITEM, rendered on the server).
+ */
+export const BAR_NAV_ITEMS: readonly NavItem[] = [
+  navItem("/creatures"),
+  navItem("/lab"),
+  navItem("/associations"),
+];
+
 /** The item with its label in the active language. */
 export function localizeNavItem(item: NavItem, t: Translate): NavItem {
   return { ...item, label: t(item.labelKey) };

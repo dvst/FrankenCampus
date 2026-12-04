@@ -10,6 +10,7 @@ import I18nProvider, { HtmlLang } from "./components/I18nProvider";
 import { ClientLocalized } from "./components/Localized";
 import SessionBootstrap from "./components/SessionBootstrap";
 import TopBar from "./components/TopBar";
+import Tour from "./components/Tour";
 import { DEFAULT_LOCALE, localeInitScript } from "../lib/i18n/config";
 import { getClientI18n, getT } from "../lib/i18n/server";
 import { themeInitScript } from "../lib/theme-resolve";
@@ -75,6 +76,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <main className={styles.main}>{children}</main>
             <Footer />
           </div>
+          {/* Tour bubble, started from the site menu or the toast (Phase 8, req 3.4). */}
+          <Suspense fallback={null}>
+            <Tour />
+          </Suspense>
           <ClientLocalized namespaces={["credits"]}>
             <CreditsWidget />
           </ClientLocalized>

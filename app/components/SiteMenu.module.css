@@ -1,0 +1,134 @@
+/* Site menu in the top bar (Phase 8, requirement 3.4). Text is --fg on
+   --surface (button, panel) or --surface-2 (hover); section titles are
+   --muted on --surface. Every theme keeps those pairs at 4.5:1
+   (lib/themes.test.ts). */
+.wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.7rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.button:hover {
+  background: var(--surface-2);
+}
+.button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+.panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 35; /* above the top bar (30), below the credits widget (40) */
+  box-sizing: border-box;
+  width: min(20rem, calc(100vw - 1rem));
+  max-height: calc(100dvh - 4.5rem);
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 4px 0 var(--ink);
+}
+.panel[hidden] {
+  display: none;
+}
+.section {
+  padding: 0.4rem 0.25rem;
+}
+.section + .section {
+  border-top: 1px solid var(--border-strong);
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.title {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.row .title {
+  margin: 0;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.item:hover {
+  background: var(--surface-2);
+}
+.item:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
+}
+/* The main links sit in the bar on wide screens and move here at 960 px and
+   below (requirement 3.6; same breakpoint as .nav in TopBar.module.css). */
+.mobileNav {
+  display: none;
+}
+@media (max-width: 960px) {
+  .mobileNav {
+    display: block;
+    padding: 0 0 0.4rem;
+  }
+  .mobileNav + .section {
+    border-top: 1px solid var(--border-strong);
+  }
+}
+@media (max-width: 640px) {
+  .button {
+    padding: 0.25rem 0.55rem;
+  }
+  /* Icon only on small screens; the name stays for screen readers. */
+  .buttonLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

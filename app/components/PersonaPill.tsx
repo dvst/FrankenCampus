@@ -195,6 +195,9 @@ export default function PersonaPill({
         aria-expanded={open}
         aria-controls={open ? popoverId : undefined}
         aria-busy={pending}
+        // Tour anchor, and the role the tour follows (lib/tour.ts).
+        data-tour="persona"
+        data-persona-kind={shown.kind}
         title={`${pillPrefix} ${shown.label}`}
         disabled={disabled}
         onClick={() => (open ? close(false) : openList())}

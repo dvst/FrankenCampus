@@ -1,75 +1,57 @@
-.wrap {
-  position: relative;
-}
-.toggle {
-  padding: 0.35rem 0.7rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--fg);
-  font: inherit;
-  cursor: pointer;
-}
-.toggle:focus-visible,
-.option:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
-}
-.panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.5rem);
-  z-index: 45;
-  min-width: 13rem;
-  padding: 0.5rem;
-  background: var(--surface);
-  color: var(--fg);
-  border: var(--outline);
-  border-radius: 8px;
-  box-shadow: 4px 4px 0 var(--shadow-color);
-}
+/* Swatch grid inside the site menu. Text is --fg on --surface (and on
+   --surface-2 when hovered), pairs every theme keeps at 4.5:1. */
 .group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
 }
 .option {
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.4rem 0.5rem;
-  border: 1px solid transparent;
-  border-radius: 6px;
+  gap: 0.25rem;
+  min-height: 4.25rem;
+  padding: 0.4rem 0.25rem;
+  border: 2px solid transparent;
+  border-radius: 8px;
   background: transparent;
   color: var(--fg);
   font: inherit;
-  text-align: left;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
 }
 .option:hover {
   background: var(--surface-2);
 }
+.option:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 1px;
+}
+/* Selected: a frame, bold name and a check mark, not colour alone. */
 .option[aria-checked="true"] {
   border-color: var(--border-strong);
   font-weight: 700;
 }
 .swatch {
   flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border: 2px solid var(--ink);
   border-radius: 50%;
 }
 .label {
-  flex: 1;
+  overflow-wrap: anywhere;
 }
 .check {
-  width: 1rem;
-  text-align: center;
+  position: absolute;
+  top: 0.15rem;
+  right: 0.3rem;
+  font-size: 0.8rem;
 }
 @media (prefers-reduced-motion: reduce) {
-  .toggle,
   .option {
     transition: none;
   }

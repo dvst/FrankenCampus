@@ -56,6 +56,16 @@ describe("isActivePath", () => {
   });
 });
 
+// Phase 8, requirement 3.2: the lean bar shows Creatures, Lab, Associations
+// (the logo is the link home; My association is added for authors only).
+describe("BAR_NAV_ITEMS", () => {
+  it("lists Creatures, Lab and Associations, left to right", async () => {
+    const { BAR_NAV_ITEMS } = await import("./nav");
+    expect(BAR_NAV_ITEMS.map((i) => i.href)).toEqual(["/creatures", "/lab", "/associations"]);
+    expect(BAR_NAV_ITEMS.some((i) => i.authorsOnly)).toBe(false);
+  });
+});
+
 // Phase 8, requirement 5: menu labels in the active language, same links.
 describe("navLabels and localizeNavItem", () => {
   it("translates every item without changing hrefs", async () => {

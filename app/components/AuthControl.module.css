@@ -47,3 +47,47 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+/* Inside the site menu (Phase 8, requirement 3.4): a full-width item like the
+   other menu items, and the confirmation opens in the flow of the panel.
+   Same --fg on --surface / --surface-2 pairs as above. */
+.wrapInline {
+  display: block;
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.menuItem:hover {
+  background: var(--surface-2);
+}
+.menuItem:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
+}
+.menuItem[aria-expanded="true"] {
+  border-color: var(--border-strong);
+}
+.panelInline {
+  margin-top: 0.4rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--fg);
+}

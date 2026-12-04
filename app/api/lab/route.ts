@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import {
@@ -23,6 +22,7 @@ import {
   validateTopic,
 } from "@/lib/lab";
 import { resolveLabDegree } from "@/lib/lab-idea";
+import { creatureHasBlockedWord, publishLabCreature } from "@/lib/lab-publish";
 import type { LabOutput } from "@/lib/lab-schema";
 import { getPersona } from "@/lib/get-role";
 import type { Persona } from "@/lib/persona";
@@ -125,17 +125,6 @@ function resolveTier(request: Request): { tier: Tier; codeInvalid: boolean } {
     return { tier: "judge", codeInvalid: false };
   }
   return { tier: "friend", codeInvalid: Boolean(supplied?.trim()) };
-}
-
-function slugify(title: string): string {
-  const base = title
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
-  return `${base || "creature"}-${randomUUID().slice(0, 8)}`;
 }
 
 function json(body: Record<string, unknown>, status: number, remaining: number) {
@@ -395,52 +384,19 @@ async function handlePost(request: Request) {
   if (output.kind === "rejected") return rejectedResponse();
 
   const { creature } = output;
-  if (
-    containsBlockedWord(creature.title) ||
-    containsBlockedWord(creature.description) ||
-    containsBlockedWord(creature.topic) ||
-    containsBlockedWord(creature.twist) ||
-    containsBlockedWord(creature.fromYourIdea) ||
-    creature.contributions.some((c) => containsBlockedWord(c.role))
-  ) {
-    return rejectedResponse();
-  }
+  if (creatureHasBlockedWord(creature)) return rejectedResponse();
 
-  // 8. Save: creature (proposed, zero votes) plus its links.
-  const creatureId = slugify(creature.title);
-  const { error: creatureError } = await admin.from("creatures").insert({
-    id: creatureId,
-    title: creature.title,
-    // `summary` stays filled (not null, read by the current pages) until
-    // task 1.3 switches the UI to `description`.
-    summary: creature.description,
-    description: creature.description,
-    format: creature.format,
-    topic: creature.topic,
-    contributions: creature.contributions,
-    twist: creature.twist,
-    from_your_idea: creature.fromYourIdea,
-    status: "proposed",
+  // 8. Save: creature (proposed, zero votes) plus its links. Shared with the
+  // Phase 8 pick (lib/lab-publish.ts), so both publish the same way.
+  const published = await publishLabCreature(admin, {
+    creature,
+    degreeId,
+    associationIds: selected,
   });
-  if (creatureError) {
-    console.error("[lab] creature insert failed", creatureError);
+  if (!published.ok) {
     return json({ status: "failed", message: MESSAGES.retry }, 500, remaining);
   }
-
-  const [degreeLink, assocLink] = await Promise.all([
-    admin
-      .from("creature_degrees")
-      .insert({ creature_id: creatureId, degree_id: degreeId }),
-    admin.from("creature_associations").insert(
-      selected.map((id) => ({ creature_id: creatureId, association_id: id })),
-    ),
-  ]);
-  if (degreeLink.error || assocLink.error) {
-    console.error("[lab] link insert failed", degreeLink.error ?? assocLink.error);
-    // Cascade deletes remove any partial links.
-    await admin.from("creatures").delete().eq("id", creatureId);
-    return json({ status: "failed", message: MESSAGES.retry }, 500, remaining);
-  }
+  const { creatureId } = published;
 
   await finish("ok");
   // The new creature must appear in the cached feed (requirement 1.5).

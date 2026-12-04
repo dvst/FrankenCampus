@@ -1,11 +1,26 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { pickAction } from "@/app/actions/lab-pick";
 import { suggestAction } from "@/app/actions/lab-suggest";
 import { ensureSession } from "@/lib/supabase/ensure-session";
 import { PAIR_SIZE } from "@/lib/lab";
-import { IDEA_MAX, suggestError, validateIdea, type SuggestResult } from "@/lib/lab-idea";
-import { DEMO_COPY, LAB_SERVER_COPY, LAB_SUGGEST_COPY, LOADING_COPY } from "@/lib/copy";
+import {
+  IDEA_MAX,
+  suggestError,
+  validateIdea,
+  type SuggestResult,
+  type SuggestSuccess,
+} from "@/lib/lab-idea";
+import type { PickErrorCode } from "@/lib/lab-pick";
+import {
+  DEMO_COPY,
+  LAB_PICK_COPY,
+  LAB_SERVER_COPY,
+  LAB_SUGGEST_COPY,
+  LOADING_COPY,
+} from "@/lib/copy";
 import { buildDemoCreature, pickDemoCreature, type DemoCreature } from "@/lib/demo-creatures";
 import { fallsBackToDemo, isLabErrorCode } from "@/lib/lab-errors";
 import type { Association } from "@/lib/types";
@@ -18,6 +33,8 @@ import CelebrationMessage from "./CelebrationMessage";
 import LabBanner, { type LabBannerState } from "./LabBanner";
 import { InlineSkeleton } from "./Skeleton";
 import StitchingAnimation from "./StitchingAnimation";
+import SuggestionCards from "./SuggestionCards";
+import SuggestStitching from "./SuggestStitching";
 import { useOncePerSession } from "./useOncePerSession";
 import styles from "./LabForm.module.css";
 
@@ -76,6 +93,16 @@ function storeCode(code: string | null) {
   }
 }
 
+// Pick failures after which this set can never be picked: the cards stay
+// visible for reading, their buttons are disabled, and Suggest is the way on.
+const SET_GONE: readonly PickErrorCode[] = [
+  "not_found",
+  "not_owner",
+  "expired",
+  "already_used",
+  "invalid_set",
+];
+
 /** Degree of the student persona, shown as a chip instead of the degree selector. */
 export type StudentDegree = {
   id: string;
@@ -106,7 +133,23 @@ export default function LabForm({
   const ideaId = useId();
   const counterId = useId();
   const suggestHelpId = useId();
-  const manualHeadingId = useId();
+  const manualRegionId = useId();
+  const discardHelpId = useId();
+  const router = useRouter();
+  // The 3 suggestions of the last successful Suggest (req 9.5).
+  const [cards, setCards] = useState<SuggestSuccess | null>(null);
+  // False once the set can no longer be picked (expired, used, not ours).
+  const [cardsUsable, setCardsUsable] = useState(true);
+  const [pickingIndex, setPickingIndex] = useState<number | null>(null);
+  const [picking, startPick] = useTransition();
+  const [pickMessage, setPickMessage] = useState<{ text: string; error: boolean } | null>(
+    null,
+  );
+  // Phase 7 manual flow behind "Choose the associations myself" (req 9.6).
+  const [manualOpen, setManualOpen] = useState(false);
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
+  const pickErrorRef = useRef<HTMLParagraphElement>(null);
+  const demoRef = useRef<HTMLElement>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [limit, setLimit] = useState<number | null>(null);
   // Last outcome of a submit; null before the first one.
@@ -198,17 +241,34 @@ export default function LabForm({
     !ideaCheck.ok && topic.length > 0 ? suggestError(ideaCheck.code).message : null;
   const selectionValid = selected.length === PAIR_SIZE;
   const outOfAttempts = remaining === 0;
-  const busyAny = pending || suggesting;
+  const busyAny = pending || suggesting || picking;
   const canSubmit =
     !busyAny && selectionValid && degreeId !== "" && topicValid && !outOfAttempts;
   const canSuggest = !busyAny && degreeId !== "" && topicValid && !outOfAttempts;
 
+  // Focus moves to the results when a new set arrives, and to the pick error
+  // or the picked demo creature when one appears.
+  useEffect(() => {
+    if (cards) resultsHeading.current?.focus();
+  }, [cards]);
+  useEffect(() => {
+    if (pickMessage?.error) pickErrorRef.current?.focus();
+  }, [pickMessage]);
+  // Only a picked demo takes focus; the Phase 7 demo fallback keeps focus
+  // where it was (the banner announces it).
+  const focusDemo = useRef(false);
+  useEffect(() => {
+    if (demo && focusDemo.current) demoRef.current?.focus();
+    focusDemo.current = false;
+  }, [demo]);
+
   // "Suggest" (req 9.2 to 9.4). One press uses one attempt and returns 3
-  // suggestions; task 3.3 shows them side by side and lets the student pick.
-  // For now the status line shows the outcome and the attempts are refreshed.
+  // suggestions, shown side by side below. Running it again replaces them
+  // (and uses a new attempt); picking never uses one (req 9.7).
   function onSuggest() {
     if (!canSuggest) return;
     setSuggestResult(null);
+    setPickMessage(null);
     startSuggest(async () => {
       try {
         const session = await ensureSession();
@@ -225,9 +285,49 @@ export default function LabForm({
         });
         if (typeof res.remaining === "number") setRemaining(res.remaining);
         if (!res.ok && res.code === "limit_reached") setLimitMessage(res.message);
+        // Suggestions unavailable: the manual flow is the way forward.
+        if (!res.ok && res.code === "not_available") setManualOpen(true);
+        if (res.ok) {
+          setDemo(null);
+          setCards(res);
+          setCardsUsable(true);
+        }
         setSuggestResult(res);
       } catch {
         setSuggestResult(suggestError("failed"));
+      }
+    });
+  }
+
+  // "Bring this one to life" (req 9.5, 9.10): the server publishes the pick
+  // as Proposed and discards the other two; a demo set is shown, not saved.
+  function onPick(index: number) {
+    if (!cards || !cardsUsable || busyAny) return;
+    const setId = cards.suggestionSetId;
+    setPickMessage(null);
+    setPickingIndex(index);
+    startPick(async () => {
+      try {
+        const res = await pickAction({ suggestionSetId: setId, index });
+        if (res.ok && res.published) {
+          setPickMessage({ text: res.message, error: false });
+          router.push(res.href);
+          return;
+        }
+        if (res.ok) {
+          setCards(null);
+          focusDemo.current = true;
+          setDemo(res.demo);
+          setPickMessage({ text: res.message, error: false });
+          return;
+        }
+        if (SET_GONE.includes(res.code)) setCardsUsable(false);
+        if (res.code === "not_available") setManualOpen(true);
+        setPickMessage({ text: res.message, error: true });
+      } catch {
+        setPickMessage({ text: LAB_PICK_COPY.failed, error: true });
+      } finally {
+        setPickingIndex(null);
       }
     });
   }
@@ -401,11 +501,73 @@ export default function LabForm({
         {suggestResult?.message ?? ""}
       </p>
 
-      {/* Phase 7 manual flow (req 9.6); task 3.3 puts it behind a link. */}
-      <section className={styles.manual} aria-labelledby={manualHeadingId}>
-        <h2 id={manualHeadingId} className={styles.manualHeading}>
-          {LAB_SUGGEST_COPY.manualHeading}
-        </h2>
+      {suggesting && (
+        <div className={styles.wide}>
+          <SuggestStitching />
+        </div>
+      )}
+
+      {cards && !suggesting && (
+        <div className={styles.wide}>
+          <SuggestionCards
+            suggestions={cards.suggestions}
+            source={cards.source}
+            associations={associations}
+            onPick={onPick}
+            pickingIndex={pickingIndex}
+            disabled={busyAny || !cardsUsable}
+            headingRef={resultsHeading}
+          />
+        </div>
+      )}
+
+      {/* Pick outcome: errors take focus (role alert); success is a status. */}
+      {pickMessage?.error ? (
+        <p ref={pickErrorRef} tabIndex={-1} role="alert" className={styles.pickError}>
+          {pickMessage.text}
+        </p>
+      ) : (
+        <p role="status" className={styles.suggestStatus}>
+          {pickMessage?.text ?? ""}
+        </p>
+      )}
+
+      {(cards || demo) && !suggesting && (
+        <div className={styles.suggestRow}>
+          <button
+            type="button"
+            className={styles.secondary}
+            onClick={onSuggest}
+            disabled={!canSuggest}
+            aria-describedby={discardHelpId}
+          >
+            {LAB_PICK_COPY.discard}
+          </button>
+          <p id={discardHelpId} className={styles.hint}>
+            {LAB_PICK_COPY.discardHelp}
+          </p>
+        </div>
+      )}
+
+      {/* Phase 7 manual flow (req 9.6): pick 2 associations, one version,
+          one attempt. A disclosure button keeps it out of the way. */}
+      <div className={styles.manualToggle}>
+        <button
+          type="button"
+          className={styles.secondary}
+          aria-expanded={manualOpen}
+          aria-controls={manualRegionId}
+          onClick={() => setManualOpen((open) => !open)}
+        >
+          {manualOpen ? LAB_PICK_COPY.manualHide : LAB_PICK_COPY.manualShow}
+        </button>
+      </div>
+      <section
+        id={manualRegionId}
+        className={styles.manual}
+        aria-label={LAB_SUGGEST_COPY.manualHeading}
+        hidden={!manualOpen}
+      >
         <p className={styles.hint}>{LAB_SUGGEST_COPY.manualHelp}</p>
         <AssociationPicker
           associations={associations}
@@ -447,7 +609,12 @@ export default function LabForm({
         <CelebrationMessage kind="saved" onDismiss={() => setCelebrate(false)} />
       )}
       {demo && (
-        <article className={styles.demo} aria-label={DEMO_COPY.label}>
+        <article
+          ref={demoRef}
+          tabIndex={-1}
+          className={styles.demo}
+          aria-label={DEMO_COPY.label}
+        >
           <p className={styles.demoLabel}>
             <span className={styles.demoTag}>{DEMO_COPY.tag}</span> {DEMO_COPY.label}
           </p>

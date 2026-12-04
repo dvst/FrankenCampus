@@ -468,3 +468,45 @@ export const LAB_SUGGEST_COPY = {
     "Amazon Bedrock is resting, so these 3 suggestions come from the demo vault. Compare them and pick one.",
   failed: "The lab couldn't read your idea this time. Try again.",
 } as const;
+
+// Phase 8 (req 9.5 to 9.7, 9.10): comparing the 3 suggestions and picking one.
+export const LAB_PICK_COPY = {
+  stitching: "Stitching 3 suggestions from your idea…",
+  resultsHeading: "Your 3 suggestions",
+  resultsHelp:
+    "Compare them side by side and bring one to life. It is published as Proposed and the other two are discarded.",
+  resultsDemoHelp:
+    "Demo mode: compare them and pick one. Demo creatures are shown here and not saved.",
+  pairLabel: "Pair",
+  topicLabel: "Topic",
+  twistLabel: "Twist",
+  formatLabel: "Format",
+  fromIdeaLabel: "From your idea",
+  contributionsLabel: "What each association brings",
+  pick: "Bring this one to life",
+  picking: "Bringing it to life…",
+  published: "Your creature is published as Proposed. Opening its page…",
+  demoPicked:
+    "Demo mode: here is the version you picked. Amazon Bedrock is resting, so it is not saved.",
+  discard: "Discard and suggest again",
+  discardHelp: "Suggesting again uses a new attempt. Picking one does not.",
+  manualShow: "Choose the associations myself",
+  manualHide: "Hide the manual lab",
+  invalidInput: "That choice isn't valid. Pick one of the 3 suggestions.",
+  noSession: "The lab doesn't know you yet. Reload the page and try again.",
+  notFound: "We couldn't find these suggestions. Press Suggest to get new ones.",
+  notOwner: "These suggestions belong to another visitor. Press Suggest to get your own.",
+  expired:
+    "These suggestions expired after 1 hour. Press Suggest for new ones (this uses a new attempt).",
+  alreadyUsed:
+    "You already picked one of these suggestions. Press Suggest for new ones (this uses a new attempt).",
+  invalidSet: "These suggestions can't be published any more. Press Suggest for new ones.",
+  notAvailable:
+    "Picking is not available right now, so nothing was published. Choose the associations yourself instead.",
+  failed: "The lab couldn't publish this creature. Nothing was saved, so you can try again.",
+} as const;
+
+/** Accessible name of a pick button: the visible text first, then the title. */
+export function pickButtonLabel(title: string, busy = false): string {
+  return `${busy ? LAB_PICK_COPY.picking : LAB_PICK_COPY.pick}: ${title}`;
+}

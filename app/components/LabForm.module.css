@@ -1,8 +1,17 @@
 .form {
   display: grid;
   gap: 1rem;
-  max-width: 32rem;
   margin: 1rem 0;
+}
+
+/* The form keeps its Phase 7 reading width; only the suggestion cards (and
+   their waiting state) use the full width to sit side by side. */
+.form > * {
+  max-width: 32rem;
+}
+
+.form > .wide {
+  max-width: 72rem;
 }
 .attempts {
   margin: 0;
@@ -109,13 +118,54 @@
 .manual {
   display: grid;
   gap: 1rem;
+}
+/* Phase 8 (req 9.5, 9.6): pick errors, "suggest again" and the manual toggle. */
+.pickError {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--danger);
+  border-radius: 6px;
+  color: var(--fg);
+  font-size: 0.9rem;
+}
+
+.pickError:focus-visible,
+.demo:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.secondary {
+  justify-self: start;
+  padding: 0.4rem 0.8rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.secondary:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.manualToggle {
   padding-top: 1rem;
   border-top: 1px solid var(--border);
 }
-.manualHeading {
-  margin: 0;
-  font-size: 1.1rem;
+
+.manual[hidden] {
+  display: none;
 }
+
 .submit:focus-visible {
   outline: 3px solid var(--fg);
   outline-offset: 2px;

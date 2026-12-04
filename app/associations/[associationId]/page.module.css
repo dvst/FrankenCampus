@@ -1,3 +1,39 @@
+/* Association profile (Phase 8, requirement 12): one column on mobile in the
+   order profile, activity, decisions; profile + main with decisions below
+   from 900 px; three columns from 1200 px. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.profile,
+.activity,
+.decisions {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .decisions {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    align-items: start;
+  }
+}
+@media (min-width: 1200px) {
+  .layout {
+    grid-template-columns: 300px minmax(0, 1fr) 340px;
+  }
+  .decisions {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .header {
   display: flex;
   align-items: center;
@@ -10,10 +46,146 @@
   margin: 0;
   color: var(--muted);
 }
-.list {
-  list-style: none;
-  padding: 0;
+.muted {
+  margin: 0;
+  color: var(--muted);
+}
+
+.panel {
+  padding: 1rem;
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.panelTitle {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+/* "Brought to life" */
+.score {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 0.9rem;
+  margin: 0 0 0.5rem;
+  padding: 2px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.segment {
+  flex-basis: 0;
+  min-width: 6px;
+  border-radius: 999px;
+}
+/* Same hues as the activity dots (--status-* in app/globals.css). */
+.seg-alive {
+  background: var(--status-alive);
+}
+.seg-stitching {
+  background: var(--status-stitching);
+}
+.seg-voted {
+  background: var(--status-voted);
+}
+.seg-proposed {
+  background: var(--status-proposed);
+}
+.seg-declined {
+  background: var(--status-declined);
+}
+
+/* Category, who joins and activities as chips */
+.facts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1rem;
+  gap: 0.35rem;
+  margin: 0;
+}
+.facts dt {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.facts dd {
+  margin: 0 0 0.5rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.9rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Next steps tab */
+.steps {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  padding: 0.75rem 0.9rem;
+  background: var(--surface);
+  border: var(--outline-thin);
+  border-left: 6px solid var(--acid);
+  border-radius: var(--radius-sm);
+}
+.stepOn {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+}
+.stepOn time {
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+.stepBody {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Health */
+.health {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+}
+.health dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.health dd {
+  margin: 0;
+}
+.healthValue {
+  font-weight: 800;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
 }

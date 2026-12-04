@@ -21,7 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("meta.pageTitle", { page: t("meta.lab") }) };
 }
 
-export default function LabPage() {
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+export default function LabPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <Localized>
@@ -36,7 +38,7 @@ export default function LabPage() {
       {/* The persona is read from the session cookie, so the form streams in
           after the static shell. */}
       <Suspense fallback={<LabFormSkeleton />}>
-        <LabContent />
+        <LabContent searchParams={searchParams} />
       </Suspense>
     </>
   );
@@ -46,13 +48,18 @@ export default function LabPage() {
 // (Phase 8, req 9.1): a student persona gets a chip instead of the degree
 // selector, and the server takes the degree from the persona again on every
 // request. LabForm loads the remaining attempts itself on the client.
-async function LabContent() {
-  const [persona, locale] = await Promise.all([getPersona(), getLocale()]);
+async function LabContent({ searchParams }: { searchParams: SearchParams }) {
+  const [persona, locale, query] = await Promise.all([getPersona(), getLocale(), searchParams]);
   // Profiles and degree names in the visitor's language (Phase 8, req 5.1).
   const associations = getAssociations({ matchableOnly: true, locale });
   const degrees = getDegrees(locale);
+  // ?with=<id> from "Open the lab with this association" (req 12.1); only a
+  // known association id is passed on.
+  const withId = typeof query.with === "string" ? query.with : null;
+  const initialAssociationId = associations.some((a) => a.id === withId) ? withId : null;
   return (
     <LabForm
+      initialAssociationId={initialAssociationId}
       associations={associations}
       degrees={degrees.map((d) => {
         const meta = getDegreeMeta(d.id);

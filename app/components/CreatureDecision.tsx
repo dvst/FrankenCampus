@@ -44,6 +44,8 @@ export type CreatureDecisionProps = {
   eligibleAssociationIds: readonly string[];
   /** Heading level, so the box fits the page it is on. */
   headingLevel?: 2 | 3;
+  /** Heading text instead of "Association answers" (e.g. the creature title in a list). */
+  heading?: string;
 };
 
 function viewFrom(status: CreatureStatus, answers: readonly PairAnswer[]): DecisionView {
@@ -57,6 +59,7 @@ export default function CreatureDecision({
   answers,
   eligibleAssociationIds,
   headingLevel = 2,
+  heading,
 }: CreatureDecisionProps) {
   const t = useT();
   const baseId = useId();
@@ -132,7 +135,7 @@ export default function CreatureDecision({
   return (
     <section className={styles.box} aria-labelledby={`${baseId}-heading`}>
       <Heading id={`${baseId}-heading`} ref={headingRef} tabIndex={-1} className={styles.heading}>
-        {t("decision.heading")}
+        {heading ?? t("decision.heading")}
       </Heading>
       <ul className={styles.list}>
         {view.answers.map((answer) => {

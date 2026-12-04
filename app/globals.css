@@ -43,6 +43,15 @@
   --badge-ink: #000000;
   --badge-paper: #ffffff;
   --danger-solid: #c62828; /* white text on it: 5.6:1 */
+  /* Status hues of the association activity dots and bars (Phase 8, req 12):
+     green Alive, orange Stitching, yellow Voted, grey Proposed, red Declined.
+     Graphics only, never text; always drawn with an --ink ring and named in
+     a legend or a text alternative. */
+  --status-alive: #2fd36b;
+  --status-stitching: #ff8a1f;
+  --status-voted: #ffd23f;
+  --status-proposed: #9a9aa8;
+  --status-declined: #ff6b6b;
   --on-danger-solid: #ffffff;
 
   /* Comic outlines and shadows: 2 to 3 px ink, solid offset, no blur */

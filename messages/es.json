@@ -70,7 +70,129 @@
     "creaturesWith": "Criaturas con {name}",
     "emptyTitle": "Todavía no hay criaturas",
     "emptyBody": "Nadie ha cosido aún esta asociación.",
-    "emptyLink": "Sé la primera persona en el laboratorio"
+    "emptyLink": "Sé la primera persona en el laboratorio",
+    "columnsLabel": "Perfil de la asociación",
+    "profileLabel": "Perfil",
+    "activityLabel": "Actividad",
+    "decisionsLabel": "Decisiones",
+    "category": "Categoría",
+    "seeCreatures": "Ver criaturas",
+    "openLab": "Abrir el laboratorio con esta asociación",
+    "categories": {
+      "aerospace": "Aeroespacial",
+      "open-source": "Código abierto",
+      "ai": "IA",
+      "computing": "Informática",
+      "debate": "Debate",
+      "culture": "Cultura",
+      "journalism": "Periodismo",
+      "finance": "Finanzas",
+      "consulting": "Consultoría",
+      "international": "Internacional",
+      "talks": "Charlas",
+      "entrepreneurship": "Emprendimiento",
+      "law": "Derecho",
+      "ai-business": "IA y empresa",
+      "intercultural": "Intercultural"
+    },
+    "score": {
+      "heading": "Traídas a la vida",
+      "pct": "{pct} %",
+      "summary": {
+        "one": "{alive} de {count} criatura llegó a Viva",
+        "other": "{alive} de {count} criaturas llegaron a Viva"
+      },
+      "empty": "Todavía no hay criaturas, así que nada ha cobrado vida.",
+      "barLabel": "Criaturas por estado: {list}",
+      "segment": "{status} {count}"
+    },
+    "activity": {
+      "heading": "Actividad de costura",
+      "periodLabel": "Mostrar la actividad por",
+      "week": "Semana",
+      "month": "Mes",
+      "total": {
+        "week": {
+          "one": "{count} evento en las últimas 8 semanas",
+          "other": "{count} eventos en las últimas 8 semanas"
+        },
+        "month": {
+          "one": "{count} evento en los últimos 8 meses",
+          "other": "{count} eventos en los últimos 8 meses"
+        }
+      },
+      "change": {
+        "week": "{change} % frente a las 8 semanas anteriores",
+        "month": "{change} % frente a los 8 meses anteriores"
+      },
+      "noPrevious": {
+        "week": "No hay nada en las 8 semanas anteriores con lo que comparar",
+        "month": "No hay nada en los 8 meses anteriores con lo que comparar"
+      },
+      "legendLabel": "Leyenda",
+      "oneDot": "1 punto = 1 evento de una criatura",
+      "more": "+{count}",
+      "caption": {
+        "week": "Eventos de criaturas por semana, últimas 8 semanas",
+        "month": "Eventos de criaturas por mes, últimos 8 meses"
+      },
+      "column": {
+        "week": "Semana del",
+        "month": "Mes"
+      },
+      "totalColumn": "Total",
+      "basicNote": "Cada criatura cuenta una vez, en su estado actual, hasta que esté disponible el historial completo."
+    },
+    "tabs": {
+      "label": "Sobre esta asociación",
+      "about": "Sobre nosotros",
+      "creatures": "Criaturas",
+      "nextSteps": "Próximos pasos"
+    },
+    "creatures": {
+      "searchLabel": "Buscar entre estas criaturas",
+      "searchPlaceholder": "Título, tema o formato…",
+      "statusLabel": "Filtrar por estado",
+      "all": "Todas",
+      "results": {
+        "one": "{count} criatura",
+        "other": "{count} criaturas"
+      },
+      "emptyTitle": "Ninguna criatura coincide",
+      "clear": "Quitar filtros"
+    },
+    "nextSteps": {
+      "empty": "Esta asociación todavía no ha publicado ningún próximo paso.",
+      "on": "En {title}"
+    },
+    "health": {
+      "heading": "Salud",
+      "average": "Tiempo medio de respuesta",
+      "noAnswers": "Todavía no hay respuestas",
+      "accepted": "Aceptadas",
+      "declined": "Rechazadas",
+      "answersLabel": "{accepted} aceptadas, {declined} rechazadas",
+      "duration": {
+        "minutes": {
+          "one": "{count} minuto",
+          "other": "{count} minutos"
+        },
+        "hours": {
+          "one": "{count} hora",
+          "other": "{count} horas"
+        },
+        "days": {
+          "one": "{count} día",
+          "other": "{count} días"
+        }
+      },
+      "unavailable": "Los tiempos de respuesta aparecerán cuando esté disponible el historial de actividad."
+    },
+    "waiting": {
+      "heading": "Esperando tu respuesta",
+      "empty": "Ahora mismo no hay nada esperando tu respuesta.",
+      "open": "Abrir {title}"
+    }
   },
   "creaturePage": {
     "degrees": "Grados",

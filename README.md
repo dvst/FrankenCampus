@@ -28,6 +28,7 @@ All associations, degrees, creatures and people in the seed data and demo creatu
    - `20250101000013_pair_threshold.sql` (Phase 7: vote threshold 2; seed creatures become pairs)
    - `20250101000010_creature_description.sql` (Phase 7: `creatures.description` and `creatures.contributions`)
    - `20250101000020_creature_i18n.sql` (Phase 8: `creatures.source_locale`, `creatures.i18n` and the translation retry counters; run `npm run seed` afterwards to store the Spanish texts of the seed creatures)
+   - `20250101000021_association_stats.sql` (Phase 8: `creatures.voted_at` with its trigger, and `association_activity()` for the association profile numbers; until it runs, the profile page shows each creature once in its current status and no answer times)
 
    **Apply migrations before deploying code that depends on them.** If the code ships first, queries fail on columns that do not exist yet. For example, the missing `creatures.description` column broke the creatures pages.
 

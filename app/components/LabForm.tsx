@@ -119,16 +119,26 @@ export default function LabForm({
   associations,
   degrees,
   studentDegree = null,
+  initialAssociationId = null,
 }: {
   associations: Association[];
   degrees: DegreeOption[];
   /** Set when acting as a student of one degree (Phase 8, req 9.1). */
   studentDegree?: StudentDegree | null;
+  /**
+   * Phase 8 (req 12.1): "Open the lab with this association" on an
+   * association page preselects it in the manual flow (/lab?with=<id>).
+   */
+  initialAssociationId?: string | null;
 }) {
   const t = useT();
   // Demo creatures in the visitor's language (Phase 8, req 5.1).
   const locale = useLocale();
-  const [selected, setSelected] = useState<string[]>([]);
+  const preselected =
+    initialAssociationId && associations.some((a) => a.id === initialAssociationId)
+      ? initialAssociationId
+      : null;
+  const [selected, setSelected] = useState<string[]>(() => (preselected ? [preselected] : []));
   const [pickedDegreeId, setDegreeId] = useState("");
   // A student persona fixes the degree; the server derives it again and
   // ignores the value sent here. Other visitors pick it as in Phase 7.
@@ -152,7 +162,7 @@ export default function LabForm({
     { message: LocalizedMessage; error: boolean } | null
   >(null);
   // Phase 7 manual flow behind "Choose the associations myself" (req 9.6).
-  const [manualOpen, setManualOpen] = useState(false);
+  const [manualOpen, setManualOpen] = useState(preselected !== null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const pickErrorRef = useRef<HTMLParagraphElement>(null);
   const demoRef = useRef<HTMLElement>(null);

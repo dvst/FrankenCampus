@@ -70,7 +70,129 @@
     "creaturesWith": "Creatures with {name}",
     "emptyTitle": "No creatures yet",
     "emptyBody": "Nobody has stitched this association yet.",
-    "emptyLink": "Be the first in the lab"
+    "emptyLink": "Be the first in the lab",
+    "columnsLabel": "Association profile",
+    "profileLabel": "Profile",
+    "activityLabel": "Activity",
+    "decisionsLabel": "Decisions",
+    "category": "Category",
+    "seeCreatures": "See creatures",
+    "openLab": "Open the lab with this association",
+    "categories": {
+      "aerospace": "Aerospace",
+      "open-source": "Open source",
+      "ai": "AI",
+      "computing": "Computing",
+      "debate": "Debate",
+      "culture": "Culture",
+      "journalism": "Journalism",
+      "finance": "Finance",
+      "consulting": "Consulting",
+      "international": "International",
+      "talks": "Talks",
+      "entrepreneurship": "Entrepreneurship",
+      "law": "Law",
+      "ai-business": "AI and business",
+      "intercultural": "Intercultural"
+    },
+    "score": {
+      "heading": "Brought to life",
+      "pct": "{pct}%",
+      "summary": {
+        "one": "{alive} of {count} creature reached Alive",
+        "other": "{alive} of {count} creatures reached Alive"
+      },
+      "empty": "No creatures yet, so nothing has come to life.",
+      "barLabel": "Creatures by status: {list}",
+      "segment": "{status} {count}"
+    },
+    "activity": {
+      "heading": "Stitching activity",
+      "periodLabel": "Show activity by",
+      "week": "Week",
+      "month": "Month",
+      "total": {
+        "week": {
+          "one": "{count} event in the last 8 weeks",
+          "other": "{count} events in the last 8 weeks"
+        },
+        "month": {
+          "one": "{count} event in the last 8 months",
+          "other": "{count} events in the last 8 months"
+        }
+      },
+      "change": {
+        "week": "{change}% vs the previous 8 weeks",
+        "month": "{change}% vs the previous 8 months"
+      },
+      "noPrevious": {
+        "week": "Nothing in the previous 8 weeks to compare with",
+        "month": "Nothing in the previous 8 months to compare with"
+      },
+      "legendLabel": "Legend",
+      "oneDot": "1 dot = 1 creature event",
+      "more": "+{count}",
+      "caption": {
+        "week": "Creature events per week, last 8 weeks",
+        "month": "Creature events per month, last 8 months"
+      },
+      "column": {
+        "week": "Week of",
+        "month": "Month"
+      },
+      "totalColumn": "Total",
+      "basicNote": "Each creature counts once, in its current status, until the full activity history is available."
+    },
+    "tabs": {
+      "label": "About this association",
+      "about": "About",
+      "creatures": "Creatures",
+      "nextSteps": "Next steps"
+    },
+    "creatures": {
+      "searchLabel": "Search these creatures",
+      "searchPlaceholder": "Title, topic or format…",
+      "statusLabel": "Filter by status",
+      "all": "All",
+      "results": {
+        "one": "{count} creature",
+        "other": "{count} creatures"
+      },
+      "emptyTitle": "No creature matches",
+      "clear": "Clear filters"
+    },
+    "nextSteps": {
+      "empty": "This association has not posted a next step yet.",
+      "on": "On {title}"
+    },
+    "health": {
+      "heading": "Health",
+      "average": "Average time to answer",
+      "noAnswers": "No answers yet",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "answersLabel": "{accepted} accepted, {declined} declined",
+      "duration": {
+        "minutes": {
+          "one": "{count} minute",
+          "other": "{count} minutes"
+        },
+        "hours": {
+          "one": "{count} hour",
+          "other": "{count} hours"
+        },
+        "days": {
+          "one": "{count} day",
+          "other": "{count} days"
+        }
+      },
+      "unavailable": "Answer times appear once the activity history is available."
+    },
+    "waiting": {
+      "heading": "Waiting for your answer",
+      "empty": "Nothing is waiting for your answer right now.",
+      "open": "Open {title}"
+    }
   },
   "creaturePage": {
     "degrees": "Degrees",

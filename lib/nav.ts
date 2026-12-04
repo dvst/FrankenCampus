@@ -2,24 +2,45 @@
 // (requirement 3.1, 3.2). Kept free of React and Next.js so it can be unit
 // tested.
 
+import type { MessageKey, Translate } from "./i18n/format";
+
 export type NavItem = {
   href: string;
+  /** English label: the static shell and untranslated consumers use it. */
   label: string;
+  /** Dictionary key of the label in the active language (Phase 8, requirement 5). */
+  labelKey: MessageKey;
   // Path prefixes that belong to this section besides `href` itself.
   also?: readonly string[];
   authorsOnly?: boolean;
 };
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Home" },
+  { href: "/", label: "Home", labelKey: "nav.home" },
   // A degree page is the creature list for that degree.
-  { href: "/creatures", label: "Creatures", also: ["/degrees"] },
-  { href: "/associations", label: "Associations" },
-  { href: "/lab", label: "Lab" },
-  { href: "/author", label: "My association", authorsOnly: true },
+  { href: "/creatures", label: "Creatures", labelKey: "nav.creatures", also: ["/degrees"] },
+  { href: "/associations", label: "Associations", labelKey: "nav.associations" },
+  { href: "/lab", label: "Lab", labelKey: "nav.lab" },
+  { href: "/author", label: "My association", labelKey: "nav.myAssociation", authorsOnly: true },
 ];
 
 export const AUTHOR_NAV_ITEM: NavItem = NAV_ITEMS.find((i) => i.authorsOnly)!;
+
+/** The item with its label in the active language. */
+export function localizeNavItem(item: NavItem, t: Translate): NavItem {
+  return { ...item, label: t(item.labelKey) };
+}
+
+/** Labels the server hands to MainNav: the menu button, the nav landmark and each link. */
+export type NavLabels = { main: string; menu: string; items: Record<string, string> };
+
+export function navLabels(t: Translate): NavLabels {
+  return {
+    main: t("nav.main"),
+    menu: t("nav.menu"),
+    items: Object.fromEntries(NAV_ITEMS.map((i) => [i.href, t(i.labelKey)])),
+  };
+}
 
 function underPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);

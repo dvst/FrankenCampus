@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "title": "FrankenCampus",
+    "description": "Creatures: mini-projects stitching a course topic with student associations."
+  },
+  "nav": {
+    "main": "Main",
+    "menu": "Menu",
+    "home": "Home",
+    "creatures": "Creatures",
+    "associations": "Associations",
+    "lab": "Lab",
+    "myAssociation": "My association"
+  },
+  "language": {
+    "label": "Language"
+  }
+}

@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { MENU_COPY } from "@/lib/copy";
-import { NAV_ITEMS } from "@/lib/nav";
+import { NAV_ITEMS, type NavLabels } from "@/lib/nav";
 import NavLink from "./NavLink";
 import styles from "./TopBar.module.css";
 
@@ -20,13 +20,18 @@ import styles from "./TopBar.module.css";
 //
 // `authorItem` is rendered by the server (it reads the session), so the
 // "My association" entry only exists in the HTML for authors.
+//
+// `labels` come from the server in the active language (Phase 8, req 5).
+// Without them (the static shell fallback) the English labels show.
 export default function MainNav({
   authorItem,
   actAsItem,
+  labels,
 }: {
   authorItem?: ReactNode;
   /** "Act as" selector, shown inside the menu on small screens only. */
   actAsItem?: ReactNode;
+  labels?: NavLabels;
 }) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -56,7 +61,7 @@ export default function MainNav({
   return (
     <nav
       ref={navRef}
-      aria-label="Main"
+      aria-label={labels?.main ?? "Main"}
       className={styles.nav}
       onKeyDown={onKeyDown}
     >
@@ -68,7 +73,7 @@ export default function MainNav({
         aria-controls={listId}
         onClick={() => setOpen((v) => !v)}
       >
-        <span aria-hidden="true">{open ? "✕" : "☰"}</span> {MENU_COPY.button}
+        <span aria-hidden="true">{open ? "✕" : "☰"}</span> {labels?.menu ?? MENU_COPY.button}
       </button>
       <ul
         id={listId}
@@ -77,7 +82,7 @@ export default function MainNav({
       >
         {NAV_ITEMS.filter((item) => !item.authorsOnly).map((item) => (
           <li key={item.href}>
-            <NavLink item={item} />
+            <NavLink item={{ ...item, label: labels?.items[item.href] ?? item.label }} />
           </li>
         ))}
         {authorItem}

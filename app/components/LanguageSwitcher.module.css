@@ -1,0 +1,45 @@
+/* EN / ES segmented control. Colours come from theme variables only; the
+   selected button swaps foreground and background (the same pair every theme
+   already keeps at 4.5:1) and turns bold, so it does not rely on colour alone. */
+.group {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.option {
+  min-width: 2.25rem;
+  padding: 0.35rem 0.55rem;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.option + .option {
+  border-left: 1px solid var(--border-strong);
+}
+
+.option:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.option[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 800;
+}
+
+.option:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
+}
+
+.option:disabled {
+  cursor: default;
+}

@@ -8,6 +8,7 @@ import {
 import { LAB_SUGGEST_COPY, labLimitDetail } from "@/lib/copy";
 import { buildDemoSuggestions } from "@/lib/demo-suggestions";
 import { getPersona } from "@/lib/get-role";
+import { getLocale } from "@/lib/i18n/server";
 import {
   finishLabAttempt,
   loadCounts,
@@ -66,7 +67,9 @@ export async function suggestAction(input: unknown): Promise<SuggestResult> {
     if (!checked.ok) return checked;
     const { idea, degreeId } = checked;
     const body = input as Record<string, unknown>;
-    const locale = parseLabLocale(body.locale);
+    // Active language from the server (cookie, then Accept-Language), never
+    // from the client input (requirement 9.8).
+    const locale = parseLabLocale(await getLocale());
     const tier: Tier = isJudgeCode(
       typeof body.judgeCode === "string" ? body.judgeCode : null,
       process.env.JUDGE_ACCESS_CODE,

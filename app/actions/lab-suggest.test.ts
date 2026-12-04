@@ -25,6 +25,10 @@ vi.mock("@aws-sdk/client-bedrock-runtime", () => ({
     constructor(public input: unknown) {}
   },
 }));
+// The active language comes from the request on the server (cookie, then
+// Accept-Language), never from the action input.
+const request = vi.hoisted(() => ({ locale: "en" as "en" | "es" }));
+vi.mock("@/lib/i18n/server", () => ({ getLocale: async () => request.locale }));
 vi.mock("@/lib/get-role", () => ({
   getPersona: async () => ({ kind: "student", degreeId: "law", label: "Student", icon: "🎓" }),
 }));
@@ -125,6 +129,7 @@ beforeEach(() => {
   db.stored.length = 0;
   db.count = 0;
   db.suggestionsTableMissing = false;
+  request.locale = "en";
   process.env.AWS_ACCESS_KEY_ID = "test-key";
   process.env.AWS_SECRET_ACCESS_KEY = "test-secret";
 });
@@ -158,12 +163,19 @@ describe("suggestAction", () => {
     send
       .mockResolvedValueOnce(modelAnswer(DUPLICATE_PAIR_TEXT))
       .mockResolvedValueOnce(modelAnswer(VALID_TEXT));
-    const res = await suggestAction({ idea: IDEA, locale: "es" });
+    request.locale = "es";
+    const res = await suggestAction({ idea: IDEA });
     expect(res.ok).toBe(true);
     expect(send).toHaveBeenCalledTimes(2);
     // One press of Suggest = one attempt, however many model calls it took.
     expect(attemptInserts()).toBe(1);
     expect(res.ok && res.locale).toBe("es");
+  });
+
+  it("ignores a locale sent by the client", async () => {
+    send.mockResolvedValueOnce(modelAnswer(VALID_TEXT));
+    const res = await suggestAction({ idea: IDEA, locale: "es" });
+    expect(res.ok && res.locale).toBe("en");
   });
 
   it("falls back to the demo vault when the model is unavailable", async () => {

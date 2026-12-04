@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "title": "FrankenCampus",
+    "description": "Criaturas: miniproyectos que cosen un tema de una asignatura con asociaciones de estudiantes."
+  },
+  "nav": {
+    "main": "Principal",
+    "menu": "Menú",
+    "home": "Inicio",
+    "creatures": "Criaturas",
+    "associations": "Asociaciones",
+    "lab": "Laboratorio",
+    "myAssociation": "Mi asociación"
+  },
+  "language": {
+    "label": "Idioma"
+  }
+}

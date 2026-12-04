@@ -55,3 +55,18 @@ describe("isActivePath", () => {
     expect(activeLabels("/graveyard")).toEqual([]);
   });
 });
+
+// Phase 8, requirement 5: menu labels in the active language, same links.
+describe("navLabels and localizeNavItem", () => {
+  it("translates every item without changing hrefs", async () => {
+    const { createT } = await import("./i18n/translate");
+    const { localizeNavItem, navLabels } = await import("./nav");
+    const es = navLabels(createT("es"));
+    expect(es.menu).toBe("Menú");
+    expect(es.items["/creatures"]).toBe("Criaturas");
+    expect(Object.keys(es.items)).toEqual(NAV_ITEMS.map((i) => i.href));
+    const author = localizeNavItem(AUTHOR_NAV_ITEM, createT("es"));
+    expect(author).toMatchObject({ href: "/author", label: "Mi asociación" });
+    expect(navLabels(createT("en")).items["/lab"]).toBe("Lab");
+  });
+});

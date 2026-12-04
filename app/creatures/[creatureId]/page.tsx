@@ -114,6 +114,7 @@ async function CreatureContent({
             associationIds={creature.associationIds}
             name={creature.title}
             size={160}
+            status={creature.status}
             t={t}
           />
         </ViewTransition>

@@ -55,6 +55,7 @@ export default function CreatureCard({
               associationIds={creature.associationIds}
               name={creature.title}
               size={64}
+              status={creature.status}
               t={t}
             />
           </ViewTransition>

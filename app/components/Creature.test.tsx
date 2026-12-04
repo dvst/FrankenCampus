@@ -64,6 +64,46 @@ describe("Creature", () => {
     }
   });
 
+  // Phase 8, requirement 4: living creatures.
+  describe("by status", () => {
+    const draw = (status?: "proposed" | "voted" | "stitching" | "alive") =>
+      renderToStaticMarkup(<Creature t={tEn} {...props} status={status} />);
+    const tileTag = (html: string) => html.match(/<span[^>]*data-creature[^>]*>/)![0];
+
+    it("puts the status class and the offset on the tile", () => {
+      for (const status of ["proposed", "voted", "stitching", "alive"] as const) {
+        expect(tileTag(draw(status))).toContain(`creature--${status}`);
+      }
+      expect(tileTag(draw())).not.toContain("creature--");
+      expect(tileTag(draw("alive"))).toMatch(/style="--offset:\d\.\d{3}s"/);
+      expect(tileTag(draw("alive"))).toBe(tileTag(draw("alive")));
+      expect(tileTag(draw("proposed"))).not.toContain("--offset");
+    });
+
+    it("marks the parts the CSS moves", () => {
+      const html = draw("alive");
+      expect(html).toContain('class="body-group"');
+      expect(html).toContain('class="eyes"');
+      expect(html).toContain('class="accessory"');
+    });
+
+    it("draws the seam, needle and spark only while Stitching", () => {
+      const stitching = draw("stitching");
+      for (const part of ['class="seam"', 'class="needle"', 'class="spark"', "stitch stitch-5"]) {
+        expect(stitching).toContain(part);
+        for (const other of ["alive", "voted", "proposed"] as const) {
+          expect(draw(other)).not.toContain(part);
+        }
+      }
+    });
+
+    it("keeps its accessible name while animated", () => {
+      for (const status of ["stitching", "alive"] as const) {
+        expect(draw(status)).toContain('aria-label="Creature drawing of AI on Trial"');
+      }
+    });
+  });
+
   it("ignores unknown association ids and still draws a creature", () => {
     const html = renderToStaticMarkup(
       <Creature t={tEn} id="x" name="Lonely" associationIds={["not-a-real-id"]} />,

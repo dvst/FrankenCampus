@@ -32,7 +32,10 @@ function fake(opts: {
       },
     },
     rpc: async (_fn, args) => {
-      calls.push(`rpc:${args.p_association}`);
+      calls.push(
+        `rpc:${args.p_association}` +
+          ("p_degree" in args ? `:${args.p_degree}` : ""),
+      );
       return { error: opts.rpcError ? { message: opts.rpcError } : null };
     },
   };
@@ -58,6 +61,21 @@ describe("persistActAs", () => {
     console.error = quiet;
     expect(r).toMatchObject({ ok: false, code: "no_session" });
     expect(calls).toEqual(["signIn"]);
+  });
+  it("sends the degree only for a student persona", async () => {
+    const { client, calls } = fake({ user: true });
+    expect(await persistActAs(client, null, "law")).toEqual({ ok: true });
+    await persistActAs(client, null, null);
+    expect(calls).toEqual(["rpc:null:law", "rpc:null"]);
+  });
+  it("maps invalid_input from the database", async () => {
+    expect(
+      await persistActAs(
+        fake({ user: true, rpcError: "invalid_input" }).client,
+        "ghoul",
+        "law",
+      ),
+    ).toMatchObject({ ok: false, code: "invalid_input" });
   });
   it("maps database errors to typed codes", async () => {
     expect(

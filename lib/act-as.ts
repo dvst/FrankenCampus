@@ -4,6 +4,8 @@
 // The visitor's role lives in the database for their anonymous session: the
 // act_as() function (migration 20250101000011) replaces the caller's
 // association_authors row, so RLS and the existing role lookups keep working.
+// Phase 8 (migration 20250101000016) adds an optional degree: act_as(null,
+// degree) stores a student persona in demo_personas.
 import { isActionId } from "./action-input";
 
 export const STUDENT_VALUE = "student";
@@ -19,7 +21,7 @@ export type ActAsResult =
 export const ACT_AS_ERRORS = {
   invalid_input: "That role is not available.",
   no_session: "We could not start your demo session. Reload the page and try again.",
-  not_found: "That association does not exist.",
+  not_found: "That association or degree does not exist.",
   act_as_failed: "We could not switch roles. Try again in a moment.",
 } as const;
 
@@ -52,7 +54,7 @@ export interface ActAsClient {
   };
   rpc(
     fn: "act_as",
-    args: { p_association: string | null },
+    args: { p_association: string | null; p_degree?: string },
   ): PromiseLike<{ error: { message: string } | null }>;
 }
 
@@ -60,10 +62,13 @@ export interface ActAsClient {
  * Makes sure there is a session (anonymous when there is none), then calls
  * act_as(). Never throws. The database function only touches the caller's own
  * rows (auth.uid()), so the client cannot act on another visitor.
+ * `degree` (student persona) is sent only when set, so the Phase 7 call shape
+ * stays unchanged for plain Student and author roles.
  */
 export async function persistActAs(
   client: ActAsClient,
   association: string | null,
+  degree?: string | null,
 ): Promise<ActAsResult> {
   try {
     const { data } = await client.auth.getUser();
@@ -74,8 +79,13 @@ export async function persistActAs(
         return fail("no_session");
       }
     }
-    const { error } = await client.rpc("act_as", { p_association: association });
+    const args: { p_association: string | null; p_degree?: string } = {
+      p_association: association,
+    };
+    if (degree) args.p_degree = degree;
+    const { error } = await client.rpc("act_as", args);
     if (error) {
+      if (error.message.includes("invalid_input")) return fail("invalid_input");
       if (error.message.includes("not_found")) return fail("not_found");
       if (error.message.includes("no_session")) return fail("no_session");
       console.error("act_as failed:", error.message);

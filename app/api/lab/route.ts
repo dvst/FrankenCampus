@@ -29,7 +29,7 @@ import {
   decideLimits,
   exceedsLimitsAfterInsert,
   isJudgeCode,
-  parseGlobalCap,
+  readLabLimits,
   remainingFor,
   resetLabel,
   type Tier,
@@ -56,8 +56,10 @@ const MESSAGES = LAB_SERVER_COPY;
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
+// DAILY_GLOBAL_CAP, LAB_DAILY_LIMIT and LAB_JUDGE_DAILY_LIMIT are read on the
+// server only, with defaults for missing or invalid values (phase 8, req 10).
 function globalCap(): number {
-  return parseGlobalCap(process.env.DAILY_GLOBAL_CAP);
+  return readLabLimits().globalCap;
 }
 
 function limitMessage(): string {

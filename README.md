@@ -85,7 +85,9 @@ Set these in `.env.local` (see `.env.example`). They are server only.
 | `AWS_SECRET_ACCESS_KEY` | Secret key of the IAM user below. |
 | `LAB_MODEL_ID` | Main model. Defaults to `us.amazon.nova-2-lite-v1:0`. The older name `BEDROCK_MODEL_ID` is still read if this is empty. |
 | `LAB_FALLBACK_MODEL_ID` | Fallback model, called only if the main model fails twice. Defaults to `amazon.nova-pro-v1:0`. The older name `BEDROCK_FALLBACK_MODEL_ID` is still read if this is empty. |
-| `DAILY_GLOBAL_CAP` | Maximum lab attempts per day across all users. Defaults to `200`. |
+| `LAB_DAILY_LIMIT` | Lab attempts per student per day. Whole number, 1 or more. Defaults to `10`. |
+| `LAB_JUDGE_DAILY_LIMIT` | Lab attempts per judge per day (requests that carry `JUDGE_ACCESS_CODE`). Whole number, 1 or more. Defaults to `30`. |
+| `DAILY_GLOBAL_CAP` | Maximum lab attempts per day across all users, judges included. Whole number; `0` closes the lab. Defaults to `200`. |
 | `JUDGE_ACCESS_CODE` | Optional. A long random string that unlocks the judge tier. Leave empty to disable judge mode. Never prefix it with `NEXT_PUBLIC_`. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Used by the lab route to count and write `lab_attempts`. Server only. |
 
@@ -135,10 +137,12 @@ Three limits apply to lab attempts, all checked on the server before the model i
 
 | Limit | Value |
 | --- | --- |
-| Friend tier (default), per user per day | 3 attempts |
-| Judge tier (request carries the `JUDGE_ACCESS_CODE`), per user per day | 30 attempts |
+| Student tier (default), per user per day | `LAB_DAILY_LIMIT` (default 10) |
+| Judge tier (request carries the `JUDGE_ACCESS_CODE`), per user per day | `LAB_JUDGE_DAILY_LIMIT` (default 30) |
 | Global cap, all users and tiers together, per day | `DAILY_GLOBAL_CAP` (default 200) |
 
+- The values are read on the server through `lib/env.ts` (`parsePositiveInt`). Missing or invalid values (empty, not a whole number, negative, decimal, or 0 for the per-user limits) fall back to the default. Surrounding spaces are ignored.
+- The lab shows the attempts left today and the daily limit for the visitor's tier.
 - The day is the Europe/Madrid calendar day, so counters reset at Madrid midnight.
 - The global cap also stops judges.
 - Every attempt that reaches the model counts, including rejected and failed ones.

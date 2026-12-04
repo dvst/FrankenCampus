@@ -1,13 +1,39 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { parseNonNegativeInt, parsePositiveInt } from "./env";
 
-// Pure limit logic for the lab (phase 6, requirement 6.7). No I/O here: the
-// route supplies counts and the environment values, so everything is
-// unit-testable. JUDGE_ACCESS_CODE and DAILY_GLOBAL_CAP are read only by the
-// server route (requirement 6.8) and passed in as arguments.
+// Limit logic for the lab (phase 6, requirement 6.7; phase 8, requirement 10).
+// No I/O here: the route supplies the counts. The three numeric limits come
+// from server-only environment variables, read through lib/env.ts with
+// defaults for missing or invalid values. JUDGE_ACCESS_CODE is read only by
+// the server route (requirement 6.8) and passed in as an argument.
 
-export const FRIEND_DAILY_LIMIT = 3;
-export const JUDGE_DAILY_LIMIT = 30;
+/** Default for LAB_DAILY_LIMIT: attempts per student (friend tier) per day. */
+export const DEFAULT_STUDENT_DAILY_LIMIT = 10;
+/** Default for LAB_JUDGE_DAILY_LIMIT: attempts per judge per day. */
+export const DEFAULT_JUDGE_DAILY_LIMIT = 30;
+/** Default for DAILY_GLOBAL_CAP: attempts per day across everyone. */
 export const DEFAULT_GLOBAL_CAP = 200;
+
+type EnvSource = Record<string, string | undefined>;
+
+export type LabLimits = {
+  studentDailyLimit: number;
+  judgeDailyLimit: number;
+  globalCap: number;
+};
+
+/**
+ * Reads the three limits. Per-user limits must be 1 or more; the global cap
+ * also accepts 0, which closes the lab for everyone (a deliberate kill switch).
+ * Anything else falls back to the default (requirement 10.2).
+ */
+export function readLabLimits(env: EnvSource = process.env): LabLimits {
+  return {
+    studentDailyLimit: parsePositiveInt(env.LAB_DAILY_LIMIT, DEFAULT_STUDENT_DAILY_LIMIT),
+    judgeDailyLimit: parsePositiveInt(env.LAB_JUDGE_DAILY_LIMIT, DEFAULT_JUDGE_DAILY_LIMIT),
+    globalCap: parseNonNegativeInt(env.DAILY_GLOBAL_CAP, DEFAULT_GLOBAL_CAP),
+  };
+}
 
 /** Temporary block: this many rejected inputs inside the window blocks the user. */
 export const REJECTION_BLOCK_COUNT = 3;
@@ -19,9 +45,10 @@ export type LimitDecision =
   | { allowed: true }
   | { allowed: false; reason: "user_limit" | "global_cap" | "temp_block" };
 
-/** Daily limit per user for the given tier. */
-export function dailyLimitFor(tier: Tier): number {
-  return tier === "judge" ? JUDGE_DAILY_LIMIT : FRIEND_DAILY_LIMIT;
+/** Daily limit per user for the given tier, from LAB_DAILY_LIMIT / LAB_JUDGE_DAILY_LIMIT. */
+export function dailyLimitFor(tier: Tier, env: EnvSource = process.env): number {
+  const limits = readLabLimits(env);
+  return tier === "judge" ? limits.judgeDailyLimit : limits.studentDailyLimit;
 }
 
 /**
@@ -40,10 +67,9 @@ export function isJudgeCode(
   return timingSafeEqual(a, b);
 }
 
-/** Parses DAILY_GLOBAL_CAP, falling back to the default on missing or bad values. */
+/** Parses DAILY_GLOBAL_CAP, falling back to the default on missing or bad values. 0 closes the lab. */
 export function parseGlobalCap(raw: string | undefined): number {
-  const n = Number.parseInt(raw ?? "", 10);
-  return Number.isFinite(n) && n >= 0 ? n : DEFAULT_GLOBAL_CAP;
+  return parseNonNegativeInt(raw, DEFAULT_GLOBAL_CAP);
 }
 
 /**

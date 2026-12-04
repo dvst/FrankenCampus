@@ -45,7 +45,9 @@ Project Settings, Environment Variables, scope Production (and Preview if used).
 | `AWS_SECRET_ACCESS_KEY` | no | From step 1. Mark as Sensitive. |
 | `LAB_MODEL_ID` | no | Main model. Optional; defaults to `us.amazon.nova-2-lite-v1:0`. |
 | `LAB_FALLBACK_MODEL_ID` | no | Fallback model. Optional; defaults to `amazon.nova-pro-v1:0`. |
-| `DAILY_GLOBAL_CAP` | no | `200` during judging. |
+| `LAB_DAILY_LIMIT` | no | Attempts per student per day. Optional; defaults to `10`. |
+| `LAB_JUDGE_DAILY_LIMIT` | no | Attempts per judge per day. Optional; defaults to `30`. |
+| `DAILY_GLOBAL_CAP` | no | `200` during judging. `0` closes the lab. |
 | `JUDGE_ACCESS_CODE` | no | Long random string. Leave empty to disable judge mode. |
 
 Never add a `NEXT_PUBLIC_` prefix to any variable except the two Supabase ones above. The repo was checked: no secret uses that prefix.
@@ -106,10 +108,10 @@ Do this on a real phone, on mobile data (not your home Wi-Fi), in a private tab.
 2. [ ] Home page: creature cards show creature drawings. Rotate the phone; layout still works.
 3. [ ] Open a degree page and a creature page. The status stepper and badges are readable.
 4. [ ] Vote on a creature. The count changes. Reload; the vote is still there.
-5. [ ] Open `/lab`. It shows "3 left" (or similar) for a fresh visitor.
+5. [ ] Open `/lab`. It shows "Attempts left today: 10 of 10" (or the configured `LAB_DAILY_LIMIT`) for a fresh visitor.
 6. [ ] Pick associations, a degree and a topic. Create a creature. It saves and shows a creature drawing and a celebration message.
-7. [ ] Create creatures until the limit message appears (3 attempts). The "lab is resting for today" banner shows, a demo creature with a **Demo** tag appears, **Show another example** works, and the counter does not change.
-8. [ ] Enter the judge code in the lab page. The counter jumps to the judge limit (30). A wrong code shows the invalid-code hint.
+7. [ ] Create creatures until the limit message appears (`LAB_DAILY_LIMIT` attempts, 10 by default; set it to 2 temporarily to test quickly). The "lab is resting for today" banner shows, a demo creature with a **Demo** tag appears, **Show another example** works, and the counter does not change.
+8. [ ] Enter the judge code in the lab page. The counter jumps to the judge limit (`LAB_JUDGE_DAILY_LIMIT`, 30 by default). A wrong code shows the invalid-code hint.
 9. [ ] Offensive topic: send one. A friendly refusal appears and no attempt is used.
 10. [ ] Report a creature (the ReportButton works, once per creature).
 11. [ ] Turn on reduced motion in the phone's accessibility settings and reload. Animations stop.

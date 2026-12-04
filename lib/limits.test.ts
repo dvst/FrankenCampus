@@ -1,31 +1,54 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   DEFAULT_GLOBAL_CAP,
-  FRIEND_DAILY_LIMIT,
-  JUDGE_DAILY_LIMIT,
+  DEFAULT_JUDGE_DAILY_LIMIT,
+  DEFAULT_STUDENT_DAILY_LIMIT,
   decideLimits,
   dailyLimitFor,
   exceedsLimitsAfterInsert,
   isJudgeCode,
   nextMadridMidnight,
   parseGlobalCap,
+  readLabLimits,
   remainingFor,
   resetLabel,
 } from "./limits";
 
+// The limits read process.env. Every test starts with the limit variables
+// unset (so the defaults apply) and the original values are restored after.
+// The codes are fake test values.
+const KEYS = [
+  "JUDGE_ACCESS_CODE",
+  "DAILY_GLOBAL_CAP",
+  "LAB_DAILY_LIMIT",
+  "LAB_JUDGE_DAILY_LIMIT",
+] as const;
+let saved: Record<string, string | undefined>;
+
+beforeEach(() => {
+  saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
+  for (const k of KEYS) delete process.env[k];
+});
+afterEach(() => {
+  for (const k of KEYS) {
+    if (saved[k] === undefined) delete process.env[k];
+    else process.env[k] = saved[k];
+  }
+});
+
 const base = { globalAttemptsToday: 0, globalCap: 100, recentRejections: 0 };
 
 describe("decideLimits", () => {
-  it("friends stop at 3", () => {
-    expect(decideLimits({ ...base, tier: "friend", userAttemptsToday: 2 }).allowed).toBe(true);
-    expect(decideLimits({ ...base, tier: "friend", userAttemptsToday: 3 })).toEqual({
+  it("students stop at 10 by default", () => {
+    expect(decideLimits({ ...base, tier: "friend", userAttemptsToday: 9 }).allowed).toBe(true);
+    expect(decideLimits({ ...base, tier: "friend", userAttemptsToday: 10 })).toEqual({
       allowed: false,
       reason: "user_limit",
     });
   });
 
-  it("judges continue past 3 and stop at 30", () => {
-    expect(decideLimits({ ...base, tier: "judge", userAttemptsToday: 3 }).allowed).toBe(true);
+  it("judges continue past 10 and stop at 30", () => {
+    expect(decideLimits({ ...base, tier: "judge", userAttemptsToday: 10 }).allowed).toBe(true);
     expect(decideLimits({ ...base, tier: "judge", userAttemptsToday: 29 }).allowed).toBe(true);
     expect(decideLimits({ ...base, tier: "judge", userAttemptsToday: 30 })).toEqual({
       allowed: false,
@@ -51,11 +74,17 @@ describe("decideLimits", () => {
       decideLimits({ ...base, tier: "friend", userAttemptsToday: 0, recentRejections: 2 }).allowed,
     ).toBe(true);
   });
+
+  it("the global cap is reported before the user limit", () => {
+    expect(
+      decideLimits({ tier: "friend", userAttemptsToday: 10, globalAttemptsToday: 200, globalCap: 200, recentRejections: 0 }),
+    ).toEqual({ allowed: false, reason: "global_cap" });
+  });
 });
 
 describe("remainingFor", () => {
   it("reports the tier limit minus attempts, bounded by the global cap", () => {
-    expect(remainingFor({ ...base, tier: "friend", userAttemptsToday: 1 })).toBe(2);
+    expect(remainingFor({ ...base, tier: "friend", userAttemptsToday: 1 })).toBe(9);
     expect(remainingFor({ ...base, tier: "judge", userAttemptsToday: 1 })).toBe(29);
     expect(
       remainingFor({ tier: "judge", userAttemptsToday: 0, globalAttemptsToday: 98, globalCap: 100 }),
@@ -63,6 +92,12 @@ describe("remainingFor", () => {
     expect(
       remainingFor({ tier: "friend", userAttemptsToday: 0, globalAttemptsToday: 100, globalCap: 100 }),
     ).toBe(0);
+  });
+
+  it("follows LAB_DAILY_LIMIT", () => {
+    process.env.LAB_DAILY_LIMIT = "2";
+    expect(remainingFor({ ...base, tier: "friend", userAttemptsToday: 0 })).toBe(2);
+    expect(remainingFor({ ...base, tier: "friend", userAttemptsToday: 2 })).toBe(0);
   });
 });
 
@@ -85,17 +120,87 @@ describe("parseGlobalCap", () => {
     expect(parseGlobalCap("")).toBe(200);
     expect(parseGlobalCap("abc")).toBe(200);
     expect(parseGlobalCap("-5")).toBe(200);
+    expect(parseGlobalCap("1.5")).toBe(200);
+  });
+});
+
+// Phase 8, requirement 10: the three limits come from the environment, and
+// missing or invalid values fall back to the defaults.
+describe("readLabLimits", () => {
+  it("defaults are 10 per student, 30 per judge, 200 for the campus", () => {
+    expect(DEFAULT_STUDENT_DAILY_LIMIT).toBe(10);
+    expect(DEFAULT_JUDGE_DAILY_LIMIT).toBe(30);
+    expect(DEFAULT_GLOBAL_CAP).toBe(200);
+    expect(readLabLimits()).toEqual({ studentDailyLimit: 10, judgeDailyLimit: 30, globalCap: 200 });
+    expect(dailyLimitFor("friend")).toBe(10);
+    expect(dailyLimitFor("judge")).toBe(30);
+  });
+
+  it("uses valid configured values", () => {
+    process.env.LAB_DAILY_LIMIT = "2";
+    process.env.LAB_JUDGE_DAILY_LIMIT = "50";
+    process.env.DAILY_GLOBAL_CAP = "500";
+    expect(readLabLimits()).toEqual({ studentDailyLimit: 2, judgeDailyLimit: 50, globalCap: 500 });
+    expect(dailyLimitFor("friend")).toBe(2);
+    expect(dailyLimitFor("judge")).toBe(50);
+  });
+
+  it("reads from an explicit source when given one", () => {
+    expect(readLabLimits({ LAB_DAILY_LIMIT: "4" }).studentDailyLimit).toBe(4);
+    expect(dailyLimitFor("judge", { LAB_JUDGE_DAILY_LIMIT: "7" })).toBe(7);
+  });
+
+  it.each([
+    ["unset", undefined],
+    ["empty", ""],
+    ["blank", "   "],
+    ["not a number", "abc"],
+    ["trailing text", "10abc"],
+    ["zero", "0"],
+    ["negative", "-3"],
+    ["a decimal", "2.5"],
+    ["an exponent", "1e3"],
+    ["a sign", "+5"],
+    ["hex", "0x10"],
+    ["too large", "99999999999999999999"],
+  ])("per-user limits %s fall back to the defaults", (_label, raw) => {
+    for (const key of ["LAB_DAILY_LIMIT", "LAB_JUDGE_DAILY_LIMIT"] as const) {
+      if (raw === undefined) delete process.env[key];
+      else process.env[key] = raw;
+    }
+    expect(dailyLimitFor("friend")).toBe(10);
+    expect(dailyLimitFor("judge")).toBe(30);
+  });
+
+  it("trims surrounding whitespace", () => {
+    process.env.LAB_DAILY_LIMIT = " 4\n";
+    process.env.LAB_JUDGE_DAILY_LIMIT = "\t40 ";
+    expect(dailyLimitFor("friend")).toBe(4);
+    expect(dailyLimitFor("judge")).toBe(40);
+  });
+
+  it("LAB_DAILY_LIMIT=2: the third attempt is refused", () => {
+    process.env.LAB_DAILY_LIMIT = "2";
+    const input = { tier: "friend" as const, globalAttemptsToday: 0, globalCap: 200, recentRejections: 0 };
+    expect(decideLimits({ ...input, userAttemptsToday: 1 })).toEqual({ allowed: true });
+    expect(decideLimits({ ...input, userAttemptsToday: 2 })).toEqual({ allowed: false, reason: "user_limit" });
+    expect(exceedsLimitsAfterInsert({ ...input, userAttemptsToday: 3 })).toBe(true);
+  });
+
+  it("the student limit does not change the judge limit", () => {
+    process.env.LAB_DAILY_LIMIT = "1";
+    expect(dailyLimitFor("judge")).toBe(30);
   });
 });
 
 describe("exceedsLimitsAfterInsert", () => {
   const after = { globalAttemptsToday: 1, globalCap: 200 };
   it("allows the row that reaches the limit exactly", () => {
-    expect(exceedsLimitsAfterInsert({ ...after, tier: "friend", userAttemptsToday: 3 })).toBe(false);
+    expect(exceedsLimitsAfterInsert({ ...after, tier: "friend", userAttemptsToday: 10 })).toBe(false);
     expect(exceedsLimitsAfterInsert({ ...after, tier: "judge", userAttemptsToday: 30 })).toBe(false);
   });
   it("flags a row that a parallel request pushed past a limit", () => {
-    expect(exceedsLimitsAfterInsert({ ...after, tier: "friend", userAttemptsToday: 4 })).toBe(true);
+    expect(exceedsLimitsAfterInsert({ ...after, tier: "friend", userAttemptsToday: 11 })).toBe(true);
     expect(exceedsLimitsAfterInsert({ ...after, tier: "judge", userAttemptsToday: 31 })).toBe(true);
     expect(
       exceedsLimitsAfterInsert({ tier: "judge", userAttemptsToday: 1, globalAttemptsToday: 201, globalCap: 200 }),
@@ -121,28 +226,13 @@ describe("nextMadridMidnight", () => {
 });
 
 // Phase 6 additions (requirement 6.7). The route reads JUDGE_ACCESS_CODE and
-// DAILY_GLOBAL_CAP from process.env and passes them to these pure functions;
-// the helpers below do the same, with the env saved and restored per test.
-// The codes are fake test values.
+// the limits from process.env and passes them to these functions; the helpers
+// below do the same.
 describe("limits with the server environment", () => {
-  const KEYS = ["JUDGE_ACCESS_CODE", "DAILY_GLOBAL_CAP"] as const;
-  let saved: Record<string, string | undefined>;
-
-  beforeEach(() => {
-    saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
-    for (const k of KEYS) delete process.env[k];
-  });
-  afterEach(() => {
-    for (const k of KEYS) {
-      if (saved[k] === undefined) delete process.env[k];
-      else process.env[k] = saved[k];
-    }
-  });
-
   // Same steps as resolveTier and globalCap in app/api/lab/route.ts.
   const tierFor = (supplied: string | null) =>
     isJudgeCode(supplied, process.env.JUDGE_ACCESS_CODE) ? "judge" : "friend";
-  const cap = () => parseGlobalCap(process.env.DAILY_GLOBAL_CAP);
+  const cap = () => readLabLimits().globalCap;
   const decide = (supplied: string | null, used: number, globalUsed = 0) =>
     decideLimits({
       tier: tierFor(supplied),
@@ -152,16 +242,9 @@ describe("limits with the server environment", () => {
       recentRejections: 0,
     });
 
-  it("tier limits are 3 for friends and 30 for judges", () => {
-    expect(FRIEND_DAILY_LIMIT).toBe(3);
-    expect(JUDGE_DAILY_LIMIT).toBe(30);
-    expect(dailyLimitFor("friend")).toBe(3);
-    expect(dailyLimitFor("judge")).toBe(30);
-  });
-
-  it("a friend is allowed with 2 used and blocked with 3 used", () => {
-    expect(decide(null, 2)).toEqual({ allowed: true });
-    expect(decide(null, 3)).toEqual({ allowed: false, reason: "user_limit" });
+  it("a student is allowed with 9 used and blocked with 10 used", () => {
+    expect(decide(null, 9)).toEqual({ allowed: true });
+    expect(decide(null, 10)).toEqual({ allowed: false, reason: "user_limit" });
   });
 
   it("the right judge code gives 30: allowed with 29 used, blocked with 30", () => {
@@ -171,12 +254,19 @@ describe("limits with the server environment", () => {
     expect(decide("fake-judge-code", 30)).toEqual({ allowed: false, reason: "user_limit" });
   });
 
-  it("a wrong judge code falls back to the friend tier", () => {
+  it("LAB_JUDGE_DAILY_LIMIT changes the judge tier", () => {
+    process.env.JUDGE_ACCESS_CODE = "fake-judge-code";
+    process.env.LAB_JUDGE_DAILY_LIMIT = "40";
+    expect(decide("fake-judge-code", 39)).toEqual({ allowed: true });
+    expect(decide("fake-judge-code", 40)).toEqual({ allowed: false, reason: "user_limit" });
+  });
+
+  it("a wrong judge code falls back to the student tier", () => {
     process.env.JUDGE_ACCESS_CODE = "fake-judge-code";
     for (const wrong of ["fake-judge-cod", "FAKE-JUDGE-CODE", "fake-judge-code!", "x"]) {
       expect(tierFor(wrong)).toBe("friend");
     }
-    expect(decide("wrong", 3)).toEqual({ allowed: false, reason: "user_limit" });
+    expect(decide("wrong", 10)).toEqual({ allowed: false, reason: "user_limit" });
   });
 
   it("ignores surrounding whitespace on both sides", () => {
@@ -202,10 +292,9 @@ describe("limits with the server environment", () => {
     expect(isJudgeCode("ñandú-código", "ñandú-código")).toBe(true);
   });
 
-  it("the global cap defaults to 200 and stops friends and judges at the boundary", () => {
+  it("the global cap defaults to 200 and stops students and judges at the boundary", () => {
     process.env.JUDGE_ACCESS_CODE = "fake-judge-code";
-    expect(cap()).toBe(DEFAULT_GLOBAL_CAP);
-    expect(DEFAULT_GLOBAL_CAP).toBe(200);
+    expect(cap()).toBe(200);
     for (const code of [null, "fake-judge-code"]) {
       expect(decide(code, 0, 199)).toEqual({ allowed: true });
       expect(decide(code, 0, 200)).toEqual({ allowed: false, reason: "global_cap" });
@@ -224,6 +313,8 @@ describe("limits with the server environment", () => {
     ["empty", "", 200],
     ["not a number", "abc", 200],
     ["negative", "-1", 200],
+    ["a decimal", "150.5", 200],
+    ["trailing text", "120abc", 200],
     ["zero, which closes the lab", "0", 0],
     ["a valid value", "250", 250],
     ["a value with spaces", " 120 ", 120],
@@ -241,20 +332,12 @@ describe("limits with the server environment", () => {
   });
 });
 
-describe("decideLimits order", () => {
-  it("the global cap is reported before the user limit", () => {
-    expect(
-      decideLimits({ tier: "friend", userAttemptsToday: 3, globalAttemptsToday: 200, globalCap: 200, recentRejections: 0 }),
-    ).toEqual({ allowed: false, reason: "global_cap" });
-  });
-});
-
 describe("post-insert re-check", () => {
   // Counts read after the attempt row is inserted, so they include it.
-  it("friend: the 3rd row passes, a racing 4th is rolled back", () => {
+  it("student: the 10th row passes, a racing 11th is rolled back", () => {
     const after = { tier: "friend" as const, globalAttemptsToday: 10, globalCap: 200 };
-    expect(exceedsLimitsAfterInsert({ ...after, userAttemptsToday: 3 })).toBe(false);
-    expect(exceedsLimitsAfterInsert({ ...after, userAttemptsToday: 4 })).toBe(true);
+    expect(exceedsLimitsAfterInsert({ ...after, userAttemptsToday: 10 })).toBe(false);
+    expect(exceedsLimitsAfterInsert({ ...after, userAttemptsToday: 11 })).toBe(true);
   });
 
   it("the global cap: the 200th row passes, the 201st is rolled back, judges included", () => {
@@ -265,19 +348,19 @@ describe("post-insert re-check", () => {
     }
   });
 
-  it("two parallel friends with 2 used both pass decideLimits; the re-check catches the second", () => {
-    const before = { tier: "friend" as const, userAttemptsToday: 2, globalAttemptsToday: 0, globalCap: 200, recentRejections: 0 };
+  it("two parallel students with 9 used both pass decideLimits; the re-check catches the second", () => {
+    const before = { tier: "friend" as const, userAttemptsToday: 9, globalAttemptsToday: 0, globalCap: 200, recentRejections: 0 };
     expect(decideLimits(before).allowed).toBe(true);
     expect(decideLimits(before).allowed).toBe(true);
     // Both rows are in when each request re-reads.
     expect(
-      exceedsLimitsAfterInsert({ tier: "friend", userAttemptsToday: 4, globalAttemptsToday: 2, globalCap: 200 }),
+      exceedsLimitsAfterInsert({ tier: "friend", userAttemptsToday: 11, globalAttemptsToday: 2, globalCap: 200 }),
     ).toBe(true);
   });
 
   it("remaining after a rollback reflects the counts without the removed row", () => {
     // The route subtracts its own row before computing what is left.
-    expect(remainingFor({ tier: "friend", userAttemptsToday: 4 - 1, globalAttemptsToday: 5, globalCap: 200 })).toBe(0);
+    expect(remainingFor({ tier: "friend", userAttemptsToday: 11 - 1, globalAttemptsToday: 5, globalCap: 200 })).toBe(0);
     expect(remainingFor({ tier: "judge", userAttemptsToday: 0, globalAttemptsToday: 201 - 1, globalCap: 200 })).toBe(0);
   });
 });

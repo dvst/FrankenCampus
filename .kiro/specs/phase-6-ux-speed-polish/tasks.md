@@ -39,9 +39,9 @@ Work in order. After each top-level task: run `npm run build`, commit, and mark 
 - [x] 11. Keep-alive
   - [x] 11.1 `/api/health` route reading two tables; `.github/workflows/keepalive.yml`; the workflow must fail the run if the ping or a read fails. _Req 10.2, 10.4_
   - [x] 11.2 README section on timing logs and the Supabase advisor. _Req 10.3_
-- [~] 12. QA pass
-  - [-] 12.1 Run every item of `docs/qa-checklist.md` on the deployed URL; tick or log failures in `docs/known-issues.md`. _Req 11.1, 11.2_
-  - [~] 12.2 Final `npm run build`, forbidden-terms check, private-window test. _Req 11.3, 11.4_
+- [x] 12. QA pass
+  - [x] 12.1 Run every item of `docs/qa-checklist.md` on the deployed URL; tick or log failures in `docs/known-issues.md`. _Req 11.1, 11.2_
+  - [x] 12.2 Final `npm run build`, forbidden-terms check, private-window test. _Req 11.3, 11.4_
 
 ## Cut order if short on time
 Drop first: 10 (tour), then the stitching animation in 9.2, then microcopy polish in 8.2.

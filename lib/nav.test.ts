@@ -9,10 +9,11 @@ function activeLabels(pathname: string): string[] {
 }
 
 describe("NAV_ITEMS", () => {
-  it("lists Home, Creatures, Lab and an authors-only My association", () => {
+  it("lists Home, Creatures, Associations, Lab and an authors-only My association", () => {
     expect(NAV_ITEMS.map((i) => i.label)).toEqual([
       "Home",
       "Creatures",
+      "Associations",
       "Lab",
       "My association",
     ]);
@@ -22,6 +23,9 @@ describe("NAV_ITEMS", () => {
 });
 
 describe("isActivePath", () => {
+  it("marks Associations active on profile pages", () => {
+    expect(activeLabels("/associations/ghoul")).toEqual(["Associations"]);
+  });
   it("marks Home only on the root path", () => {
     expect(isActivePath("/", byLabel("Home"))).toBe(true);
     expect(isActivePath("/lab", byLabel("Home"))).toBe(false);

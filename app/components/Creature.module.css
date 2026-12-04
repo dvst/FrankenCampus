@@ -30,7 +30,7 @@
 }
 
 .white {
-  fill: #ffffff;
+  fill: var(--paper);
 }
 
 .flame {
@@ -38,7 +38,7 @@
 }
 
 .strokeWhite {
-  stroke: #ffffff;
+  stroke: var(--paper);
 }
 
 .moon {

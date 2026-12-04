@@ -1,0 +1,257 @@
+[
+  {
+    "id": "ad-monstra",
+    "name": "Ad Monstra",
+    "initials": "AM",
+    "category": "aerospace",
+    "color": "#7C5CFF",
+    "tagline": "To the monsters and beyond",
+    "description": "Aerospace team projects: aerodynamics, structures, avionics, propulsion and control.",
+    "about": "Students who design, build and fly real aerospace prototypes, from small rockets to drones, and test them in national competitions.",
+    "activities": [
+      "Rocket and drone builds",
+      "Wind tunnel and structures testing",
+      "Competition teams"
+    ],
+    "members": "Engineering students who like building things that leave the ground.",
+    "brings": "Hands-on engineering, test rigs and the discipline of a launch checklist."
+  },
+  {
+    "id": "ghoul",
+    "name": "GHOUL",
+    "initials": "GH",
+    "category": "open-source",
+    "color": "#39FF14",
+    "tagline": "Free software never dies",
+    "description": "Shares computing knowledge, with a soft spot for Linux.",
+    "about": "A friendly community that shares computing knowledge, runs install parties and keeps old laptops alive with free software.",
+    "activities": [
+      "Linux install parties",
+      "Open-source workshops",
+      "Repair-and-reuse days"
+    ],
+    "members": "Anyone curious about computers, from first-years to sysadmins.",
+    "brings": "Open tools, shared code and a habit of documenting everything."
+  },
+  {
+    "id": "ai-scream",
+    "name": "AI Scream Collective",
+    "initials": "AISCR",
+    "category": "ai",
+    "color": "#FF3EA5",
+    "tagline": "Models that make you scream",
+    "description": "Practical AI skills, industry contact and a collaborative community.",
+    "about": "Students exploring artificial intelligence through reading groups, small projects and honest talks about what AI can and cannot do.",
+    "activities": [
+      "Paper reading clubs",
+      "Mini ML projects",
+      "AI ethics chats"
+    ],
+    "members": "Students from any degree who want to understand AI, not just use it.",
+    "brings": "A small working model, data thinking and clear limits."
+  },
+  {
+    "id": "i2crypt",
+    "name": "I2Crypt",
+    "initials": "I2CR",
+    "category": "computing",
+    "color": "#00E5FF",
+    "tagline": "Code from the crypt",
+    "description": "Talks, workshops and competitions in robotics, AI and computing.",
+    "about": "Computing and cybersecurity enthusiasts who organise capture-the-flag games, coding challenges and security talks.",
+    "activities": [
+      "Capture-the-flag games",
+      "Coding challenges",
+      "Security talks"
+    ],
+    "members": "Programmers, puzzle lovers and future security engineers.",
+    "brings": "Challenges with clear rules, scoring and a bit of healthy competition."
+  },
+  {
+    "id": "dead-bate",
+    "name": "Dead-Bate Club",
+    "initials": "DB",
+    "category": "debate",
+    "color": "#FF8A00",
+    "tagline": "Arguments that rise from the dead",
+    "description": "Communication, critical thinking and the calm clash of ideas.",
+    "about": "A debate club that trains students to argue, listen and change their minds, with tournaments in English and Spanish.",
+    "activities": [
+      "Debate tournaments",
+      "Public speaking training",
+      "Mock parliaments"
+    ],
+    "members": "Students who enjoy a good argument and want to speak with confidence.",
+    "brings": "Structured debate, sharp questions and moderation."
+  },
+  {
+    "id": "red-calavera",
+    "name": "Red Calavera",
+    "initials": "RC",
+    "category": "culture",
+    "color": "#FFD60A",
+    "tagline": "Community that never fades",
+    "description": "Integration, mentoring and Latin American culture on campus.",
+    "about": "A cultural collective that organises concerts, exhibitions and campus traditions so the university feels like a community.",
+    "activities": [
+      "Concerts and open mics",
+      "Art exhibitions",
+      "Campus traditions"
+    ],
+    "members": "Musicians, artists and anyone who loves a good event.",
+    "brings": "Atmosphere, visual identity and a crowd that shows up."
+  },
+  {
+    "id": "ghost-press",
+    "name": "The Ghost Press",
+    "initials": "GP",
+    "category": "journalism",
+    "color": "#B8C0CC",
+    "tagline": "News from the other side",
+    "description": "Independent student journalism and a campus newspaper.",
+    "about": "The student newsroom: it reports on campus life, runs a podcast and teaches fact-checking.",
+    "activities": [
+      "Campus news and features",
+      "Student podcast",
+      "Fact-checking workshops"
+    ],
+    "members": "Writers, photographers, editors and curious people.",
+    "brings": "Storytelling, documentation and publishing the results."
+  },
+  {
+    "id": "fang-finance",
+    "name": "Fang Finance",
+    "initials": "FF",
+    "category": "finance",
+    "color": "#E63946",
+    "tagline": "Markets with a bite",
+    "description": "Talks with finance professionals: consulting, banking and markets.",
+    "about": "Students who learn about markets and personal finance through simulations, investment games and talks with practitioners.",
+    "activities": [
+      "Investment simulations",
+      "Personal finance clinics",
+      "Talks with professionals"
+    ],
+    "members": "Economics and business students, and anyone who wants to understand money.",
+    "brings": "Budgets, numbers and a way to measure impact."
+  },
+  {
+    "id": "witch-consulting",
+    "name": "Witch Consulting",
+    "initials": "WC",
+    "category": "consulting",
+    "color": "#9D4EDD",
+    "tagline": "We predict your next project",
+    "description": "Connects students with opportunities in consulting.",
+    "about": "A student consultancy that solves real problems for local organisations with structured, data-driven projects.",
+    "activities": [
+      "Pro-bono consulting projects",
+      "Case competitions",
+      "Problem-solving workshops"
+    ],
+    "members": "Students who like frameworks, slides and real clients.",
+    "brings": "Scoping, structure and clear recommendations."
+  },
+  {
+    "id": "spirits-abroad",
+    "name": "Spirits Abroad Network",
+    "initials": "SA",
+    "category": "international",
+    "color": "#4CC9F0",
+    "tagline": "Souls that travel",
+    "description": "Connects exchange students and locals through trips, clubs and events.",
+    "about": "The network that welcomes exchange students, with buddy programmes, trips and language exchanges.",
+    "activities": [
+      "Buddy programme",
+      "Trips and city tours",
+      "Language exchanges"
+    ],
+    "members": "Exchange students and locals who want an international campus.",
+    "brings": "Multilingual teams and a global audience."
+  },
+  {
+    "id": "graveyard-talks",
+    "name": "Graveyard Talks",
+    "initials": "GT",
+    "category": "talks",
+    "color": "#F72585",
+    "tagline": "Ideas worth resurrecting",
+    "description": "Talks and events on technology, entertainment and design.",
+    "about": "Organises short, inspiring talks by students, alumni and researchers, in the style of independent idea conferences.",
+    "activities": [
+      "Talk nights",
+      "Speaker coaching",
+      "Annual conference"
+    ],
+    "members": "Speakers, organisers and audiences hungry for ideas.",
+    "brings": "A stage, speaker coaching and a memorable closing."
+  },
+  {
+    "id": "frankenstart",
+    "name": "FrankenSTART",
+    "initials": "FS",
+    "category": "entrepreneurship",
+    "color": "#2EC4B6",
+    "tagline": "Startups stitched together",
+    "description": "Entrepreneurship events, workshops and hackathons mixing business and engineering.",
+    "about": "The entrepreneurship club: it helps students turn ideas into startups with mentoring, pitch nights and a small incubator.",
+    "activities": [
+      "Pitch nights",
+      "Mentoring with founders",
+      "Startup weekends"
+    ],
+    "members": "Future founders and anyone with an idea that will not let them sleep.",
+    "brings": "Pitches, business models and connections with mentors."
+  },
+  {
+    "id": "iuris-mortis",
+    "name": "Iuris Mortis",
+    "initials": "IM",
+    "category": "law",
+    "color": "#C9A227",
+    "tagline": "Law with rigor (mortis)",
+    "description": "Promotes law and legal careers through activities and training.",
+    "about": "Law students who run moot courts, legal clinics and talks on how the law meets technology and everyday life.",
+    "activities": [
+      "Moot courts",
+      "Free legal clinics",
+      "Law and tech talks"
+    ],
+    "members": "Law students and anyone curious about rights and rules.",
+    "brings": "Legal framing, rights checks and a serious tone when needed."
+  },
+  {
+    "id": "innovamp-ai",
+    "name": "InnoVAMP AI",
+    "initials": "IV",
+    "category": "ai-business",
+    "color": "#FF006E",
+    "tagline": "Innovation with fangs",
+    "description": "AI across disciplines, collaborative projects and AI startups.",
+    "about": "Students who connect AI with business: they prototype AI products and study how companies adopt them.",
+    "activities": [
+      "AI product prototypes",
+      "Business case studies",
+      "Industry visits"
+    ],
+    "members": "Business and engineering students who like building products.",
+    "brings": "Product thinking, prototypes and a path to real users."
+  },
+  {
+    "id": "isa",
+    "name": "ISA: Inter-Spirit Association",
+    "initials": "ISA",
+    "category": "intercultural",
+    "color": "#06D6A0",
+    "tagline": "Where cultures haunt together",
+    "description": "Dialogue on culture, languages and society, in English and Spanish.",
+    "about": "An intercultural association that celebrates the diversity of campus through food, festivals and exchange projects.",
+    "activities": [
+      "Intercultural festivals",
+      "Food and culture nights",
+      "Volunteering projects"
+    ],
+    "members": "Students from every background who want to meet each other.",
+    "brings": "Inclusion, mixed teams and a welcoming atmosphere."
+  }
+]

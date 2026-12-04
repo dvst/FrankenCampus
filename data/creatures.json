@@ -6,7 +6,7 @@
     "format": "hackathon",
     "topic": "Sorting",
     "degreeIds": ["computer-engineering"],
-    "associationIds": ["i2crypt", "innovamp-ai", "red-calavera"],
+    "associationIds": ["i2crypt", "innovamp-ai"],
     "votes": 42,
     "status": "stitching"
   },
@@ -28,7 +28,7 @@
     "format": "workshop",
     "topic": "Lidar mapping",
     "degreeIds": ["robotics-engineering"],
-    "associationIds": ["spirits-abroad", "isa", "ad-monstra"],
+    "associationIds": ["spirits-abroad", "isa"],
     "votes": 35,
     "status": "alive"
   },
@@ -50,7 +50,7 @@
     "format": "mock-trial",
     "topic": "Liability",
     "degreeIds": ["law", "robotics-engineering"],
-    "associationIds": ["dead-bate", "ad-monstra", "graveyard-talks"],
+    "associationIds": ["dead-bate", "ad-monstra"],
     "votes": 58,
     "status": "alive"
   },
@@ -61,7 +61,7 @@
     "format": "mock-trial",
     "topic": "Data protection",
     "degreeIds": ["law", "computer-engineering"],
-    "associationIds": ["iuris-mortis", "dead-bate", "ghoul"],
+    "associationIds": ["iuris-mortis", "dead-bate"],
     "votes": 31,
     "status": "voted"
   },
@@ -72,7 +72,7 @@
     "format": "talk",
     "topic": "Sustainability reporting",
     "degreeIds": ["business-administration"],
-    "associationIds": ["fang-finance", "witch-consulting", "red-calavera"],
+    "associationIds": ["fang-finance", "witch-consulting"],
     "votes": 19,
     "status": "proposed"
   },

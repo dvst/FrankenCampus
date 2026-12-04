@@ -1,0 +1,75 @@
+.card,
+.detail {
+  color: var(--fg);
+}
+.topic {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+.legacy {
+  margin: 0 0 0.5rem;
+}
+.label {
+  color: var(--muted);
+}
+.description {
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}
+.clamp {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.heading {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+.headingSm {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.columns {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.column {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.name {
+  display: block;
+  font-size: 0.9rem;
+}
+.role {
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+}
+.note {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Narrow screens: stack so each contribution keeps a readable width. */
+@media (max-width: 30rem) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fromIdea {
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}

@@ -4,15 +4,16 @@ import styles from "./AssociationBadge.module.css";
 export type BadgeSize = "sm" | "md" | "lg";
 
 // Pick black or white text depending on the background's perceived brightness.
+// Returns theme-independent CSS variables (--badge-ink, --badge-paper in globals.css).
 function textColor(hex: string): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return "#fff";
+  if (!m) return "var(--badge-paper)";
   const n = parseInt(m[1], 16);
   const lum = luminance((n >> 16) & 255, (n >> 8) & 255, n & 255);
   // WCAG contrast of black text vs white text; take the better one (always >= 4.58).
   const withBlack = (lum + 0.05) / 0.05;
   const withWhite = 1.05 / (lum + 0.05);
-  return withBlack >= withWhite ? "#000" : "#fff";
+  return withBlack >= withWhite ? "var(--badge-ink)" : "var(--badge-paper)";
 }
 
 function luminance(r: number, g: number, b: number): number {
@@ -33,7 +34,7 @@ export default function AssociationBadge({
   return (
     <span
       role="img"
-      title={association.name}
+      title={`${association.name}: ${association.tagline}`}
       aria-label={association.name}
       className={`${styles.badge} ${styles[size]}`}
       style={{

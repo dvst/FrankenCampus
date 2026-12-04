@@ -33,8 +33,13 @@ export default function StatusStepper({
             className={`${styles.step} ${styles[step.state]}`}
             aria-current={step.state === "current" ? "step" : undefined}
           >
-            <Tooltip content={step.tooltip} align={align}>
-              <span tabIndex={0} className={styles.trigger}>
+            <Tooltip
+              content={step.tooltip}
+              align={align}
+              wrapTrigger
+              triggerClassName={styles.trigger}
+            >
+              <>
                 <span className={styles.marker} aria-hidden="true">
                   {step.icon}
                   {step.state === "done" && (
@@ -46,7 +51,7 @@ export default function StatusStepper({
                   {" "}
                   {STATUS_STEPPER_COPY[step.state]}
                 </span>
-              </span>
+              </>
             </Tooltip>
           </li>
         );

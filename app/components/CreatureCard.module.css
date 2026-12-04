@@ -34,6 +34,11 @@
   justify-content: space-between;
   align-items: center;
 }
+.comments {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: underline;
+}
 .progress {
   margin: 0.5rem 0 0;
   color: var(--muted);

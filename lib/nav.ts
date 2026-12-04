@@ -14,6 +14,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Home" },
   // A degree page is the creature list for that degree.
   { href: "/creatures", label: "Creatures", also: ["/degrees"] },
+  { href: "/associations", label: "Associations" },
   { href: "/lab", label: "Lab" },
   { href: "/author", label: "My association", authorsOnly: true },
 ];
@@ -36,3 +37,7 @@ export const HOME_CRUMB: Crumb = { label: "Home", href: "/" };
 export const CREATURES_CRUMB: Crumb = { label: "Creatures", href: "/creatures" };
 export const LAB_CRUMB: Crumb = { label: "Lab", href: "/lab" };
 export const AUTHOR_CRUMB: Crumb = { label: "My association", href: "/author" };
+export const ASSOCIATIONS_CRUMB: Crumb = {
+  label: "Associations",
+  href: "/associations",
+};

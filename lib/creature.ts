@@ -44,10 +44,10 @@ export type CreatureModel = {
   accessories: PlacedAccessory[];
 };
 
-// Used when a creature has no known association (acid green and purple from
-// the comic palette in app/globals.css).
-export const DEFAULT_BODY_COLOR = "#b6ff3b";
-export const DEFAULT_HEAD_COLOR = "#c18bff";
+// Used when a creature has no known association (theme primary and purple, CSS
+// variables from styles/themes.css and app/globals.css).
+export const DEFAULT_BODY_COLOR = "var(--acid)";
+export const DEFAULT_HEAD_COLOR = "var(--purple)";
 
 const HAND_SIDES = ["right", "left"] as const;
 

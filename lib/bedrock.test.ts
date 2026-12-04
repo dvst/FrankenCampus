@@ -12,6 +12,7 @@ import {
   SYSTEM_PROMPT,
   buildConverseInput,
   buildUserPrompt,
+  describeAssociation,
   jsonObjectCheck,
   labOutputCheck,
   parseModelJson,
@@ -183,14 +184,14 @@ describe("readModelIds", () => {
 });
 
 describe("buildConverseInput", () => {
-  it("keeps maxTokens ≤ 800 and temperature ≤ 0.4, and delimits the student text (6.1)", () => {
+  it("keeps maxTokens ≤ 800 and temperature ≤ 0.7, and delimits the student text (6.1)", () => {
     const request = buildConverseInput(MAIN, {
       associations: ["X (ai): y"],
       topic: "A workshop on robots",
     });
     expect(request.modelId).toBe(MAIN);
     expect(MAX_TOKENS).toBeLessThanOrEqual(800);
-    expect(TEMPERATURE).toBeLessThanOrEqual(0.4);
+    expect(TEMPERATURE).toBeLessThanOrEqual(0.7);
     expect(request.inferenceConfig).toEqual({
       maxTokens: MAX_TOKENS,
       temperature: TEMPERATURE,
@@ -272,7 +273,12 @@ describe("labOutputCheck (6.3)", () => {
     summary: "Scripts for market data.",
     format: "hackathon",
     topic: "bash",
-    associationIds: ["fang-finance", "ghoul"],
+    twist: "Every trade becomes a replayable shell script.",
+    fromYourIdea: "Scripting market data.",
+    contributions: [
+      { associationId: "ghoul", role: "Shares Linux knowledge." },
+      { associationId: "fang-finance", role: "Brings market talks." },
+    ],
   };
   const check = labOutputCheck(selected);
 
@@ -295,17 +301,74 @@ describe("labOutputCheck (6.3)", () => {
     expect(check("not json")).toEqual({ ok: false, reason: "not-an-object" });
     expect(check("[1,2]")).toEqual({ ok: false, reason: "not-an-object" });
     expect(check(JSON.stringify({ ...creature, title: "" })).ok).toBe(false);
-    expect(check(JSON.stringify({ ...creature, associationIds: ["ghoul"] }))).toEqual({
+  });
+
+  it("fails on contributions that differ from the selection", () => {
+    const bad = {
+      ...creature,
+      contributions: [
+        { associationId: "ghoul", role: "x" },
+        { associationId: "isa", role: "y" },
+      ],
+    };
+    expect(check(JSON.stringify(bad))).toEqual({
       ok: false,
-      reason: "association-mismatch",
+      reason: "contributions-mismatch",
     });
   });
 
   it("makes a mismatched main answer trigger the retry", async () => {
-    const bad = JSON.stringify({ ...creature, associationIds: ["ghoul", "dead-bate"] });
+    const bad = JSON.stringify({
+      ...creature,
+      contributions: [
+        { associationId: "ghoul", role: "x" },
+        { associationId: "dead-bate", role: "y" },
+      ],
+    });
     const { send, calls } = scripted([bad, JSON.stringify(creature)]);
     const result = await run(send, check);
     expect(calls).toEqual([MAIN, MAIN]);
     expect(result.attempts.map((a) => a.outcome)).toEqual(["invalid_json", "ok"]);
+  });
+  it("rejects a too literal answer and triggers retry, then fallback (3.4)", async () => {
+    const idea = "Terminal trading scripts for market data";
+    const literal = JSON.stringify({ ...creature, title: "Terminal trading", summary: "Scripts for market data" });
+    const checkIdea = labOutputCheck(selected, idea);
+    expect(checkIdea(literal)).toEqual({ ok: false, reason: "too-literal" });
+    const reworked = JSON.stringify({ ...creature, title: "Replay desk", summary: "Shell sessions that replay market days." });
+    const s2 = scripted([literal, literal, reworked]);
+    const result = await run(s2.send, checkIdea);
+    expect(s2.calls).toEqual([MAIN, MAIN, FALLBACK]);
+    expect(result.role).toBe("fallback");
+  });
+});
+
+describe("prompt (3.1, 3.2)", () => {
+  it("lists about, brings and activities per association, and the degree", () => {
+    const line = describeAssociation({
+      id: "ghoul",
+      name: "GHOUL",
+      category: "open-source",
+      description: "Short.",
+      about: "A friendly community.",
+      brings: "Open tools.",
+      activities: ["Install parties", "Workshops"],
+    });
+    expect(line).toContain("[ghoul] GHOUL");
+    expect(line).toContain("A friendly community.");
+    expect(line).toContain("Brings: Open tools.");
+    expect(line).toContain("Install parties; Workshops");
+    const text = buildUserPrompt({
+      associations: [line],
+      topic: "idea",
+      degree: { name: "Law", topics: ["Contracts", "Torts"] },
+    });
+    expect(text).toContain("Degree: Law");
+    expect(text).toContain("Contracts; Torts");
+  });
+  it("asks for the twist and fromYourIdea keys", () => {
+    expect(SYSTEM_PROMPT).toContain("twist");
+    expect(SYSTEM_PROMPT).toContain("fromYourIdea");
+    expect(SYSTEM_PROMPT).toContain("Do not just repeat the idea");
   });
 });

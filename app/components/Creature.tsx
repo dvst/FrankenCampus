@@ -20,6 +20,7 @@ import {
   type CreatureAssociation,
   type PlacedAccessory,
 } from "../../lib/creature";
+import { displayAssociations } from "../../lib/creatures";
 import styles from "./Creature.module.css";
 
 // Composed comic creature (phase 6, requirement 8.1 to 8.3, 8.5). Inline SVG
@@ -111,7 +112,8 @@ export default function Creature({
   size?: number;
 }) {
   const clipId = `creature-body-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const associations = associationIds
+  // Legacy creatures with 3 associations show only the first two (req 2.5).
+  const associations = displayAssociations(associationIds)
     .map((a) => ASSOCIATION_BY_ID.get(a))
     .filter((a): a is CreatureAssociation => a !== undefined);
   const model = buildCreature(id, associations);

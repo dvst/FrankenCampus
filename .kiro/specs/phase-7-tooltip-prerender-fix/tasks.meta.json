@@ -1,0 +1,153 @@
+{
+  "pbtResults": {
+    "3.4 Verify bug condition exploration test now passes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796344485007
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test": [
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344148054
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344151549
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344185930
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344148109
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344186606
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344262731
+      }
+    ],
+    "3.1 Fix Tooltip and its callers": [
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344148129
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344263402
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344331113
+      }
+    ],
+    "3.2 Wait for request time in the lookups": [
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344148146
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344335695
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344426047
+      }
+    ],
+    "3.3 Add the migration-order note to the docs": [
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344148195
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344430240
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344469320
+      }
+    ],
+    "3.4 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344148213
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344470122
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344492834
+      }
+    ],
+    "3.5 Verify preservation tests still pass": [
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344148234
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344493686
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344517430
+      }
+    ],
+    "4. Checkpoint - Final checks": [
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344148251
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344518212
+      },
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344578034
+      }
+    ],
+    "3. Fix Tooltip crash and Date.now() prerender warning": [
+      {
+        "executionId": "fd33f9f8-ac5c-4593-9f25-91c47c00cf16",
+        "chatSessionId": "sess_1f2f3f39-b003-42d2-b1b2-ac8b37609afc",
+        "timestamp": 1796344517481
+      }
+    ]
+  }
+}

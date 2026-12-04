@@ -2,6 +2,7 @@
 .bar {
   position: sticky;
   top: 0;
+  view-transition-name: topbar; /* stays fixed during page transitions */
   z-index: 30; /* below the credits widget (40) and modals (50+) */
   background: var(--bg);
   border-bottom: var(--outline);
@@ -48,7 +49,7 @@
 }
 /* Current section: colour plus a thick underline, so it does not rely on colour alone. */
 .active {
-  color: var(--accent);
+  color: var(--primary);
   font-weight: 700;
   text-decoration: underline;
   text-decoration-thickness: 3px;
@@ -59,6 +60,10 @@
   align-items: center;
   gap: 0.5rem;
 }
+.actAsMobile {
+  display: none;
+}
+
 .menuButton {
   display: none;
   margin-left: auto;
@@ -82,6 +87,13 @@
   }
   .menuButton {
     display: inline-block;
+  }
+  .actAsDesktop {
+    display: none;
+  }
+  .actAsMobile {
+    display: block;
+    padding: 0.6rem 0.5rem;
   }
   .list {
     display: none;

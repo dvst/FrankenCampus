@@ -1,0 +1,336 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Migration `act_as` function; tell me to run it in the Supabase SQL editor. _Req 1.2, 1.3_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602378
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347606717
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347641153
+      }
+    ],
+    "1.2 `actAs` server action, `ActAsSelect` in TopBar and mobile menu, first-visit banner. _Req 1.1, 1.2, 1.7_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602446
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347643484
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347803565
+      }
+    ],
+    "1.3 Make every author action re-check the role on the server; unit tests. _Req 1.3_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602487
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347808301
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347875688
+      }
+    ],
+    "1.4 \"Reset my demo identity\"; hide sign-in and invite flows behind `ENABLE_ACCOUNTS`. _Req 1.5, 1.6_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602521
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347879018
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347980906
+      }
+    ],
+    "2.1.1 Render legacy 3-association creatures with only the first two colours and badges in the drawing, stitching animation and badges (`displayAssociations`); unit test. _Req 2.2, 2.5_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602562
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347985752
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796348136661
+      }
+    ],
+    "2.2 New prompt with association profiles; output schema with `twist`, `fromYourIdea`, `contributions`; `tooLiteral` check; tests. _Req 3.1–3.4, 3.7_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602623
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796348139665
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796348309025
+      }
+    ],
+    "2.3 Migration for the new creature fields; `TwistBox` and contributions on the detail page. _Req 3.5_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602659
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796348311866
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796348396062
+      }
+    ],
+    "2.4.1 Demo vault differentiation: vary title, summary, topic and contributions, check against the idea and other demo creatures of the same category pair; unit tests. _Req 3.8_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602696
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796348399100
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796349896954
+      }
+    ],
+    "3. Checkpoint: build, deploy preview, run QA sections \"Act as\" and \"Lab\".": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602723
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796350834392
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796378198100
+      }
+    ],
+    "4.1 Migration `comments`, RLS, `post_next_step`, `hide_comment`. _Req 4.8_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602760
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796378200837
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796378260533
+      }
+    ],
+    "4.2 Alias generator; server actions with validation, word filter and rate limit. _Req 4.2–4.4_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602795
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796378263516
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796378355483
+      }
+    ],
+    "4.3 `Comments`, `CommentForm`, `CommentItem`; next steps pinned and highlighted; hide for authors. _Req 4.1, 4.5, 4.6_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602833
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796378358765
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796378610314
+      }
+    ],
+    "4.4 Comment count on cards (grouped query) and summary on detail. _Req 4.7_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602865
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796378613715
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796378716270
+      }
+    ],
+    "5. Association profiles: replace `data/associations.json`, types, `/associations` and `/associations/[id]`, picker popover. _Req 5_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602903
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796378719862
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796379015684
+      }
+    ],
+    "6. Pickers and author grid. _Req 6_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602940
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796379018702
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796379131197
+      }
+    ],
+    "7. Page transitions with `TLink` and `ViewTransitions`; shared creature art; measure timings. _Req 7_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347602978
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796379134619
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796379189454
+      }
+    ],
+    "8. Themes and contrast script. _Req 8_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347603026
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796379192686
+      },
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796379918062
+      }
+    ],
+    "9. QA: run `docs/qa-phase7.md` on the deployed URL; log failures. _Req 9_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347603069
+      }
+    ],
+    "1. Act as": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796347980940
+      }
+    ],
+    "2.1 Exactly 2 associations in schema, server and data; vote threshold 2; convert seed and demo creatures. _Req 2_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796348136702
+      }
+    ],
+    "2.4 Demo vault twist table per category pair. _Req 3.6_": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796349896992
+      }
+    ],
+    "2. Pairs and twist": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796349897033
+      }
+    ],
+    "4. Comments": [
+      {
+        "executionId": "6bd93a2d-d3cd-44ff-8b35-42dbdcf32693",
+        "chatSessionId": "sess_c317b97f-98bc-4d09-b3ee-7085c0cfa4d2",
+        "timestamp": 1796378716326
+      }
+    ]
+  }
+}

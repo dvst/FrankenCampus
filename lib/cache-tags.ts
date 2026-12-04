@@ -26,3 +26,8 @@ export const CREATURES_CACHE_LIFE: {
   revalidate: 30,
   expire: 300,
 };
+
+/** Cache tag of one creature's comments (Phase 7, requirement 4). */
+export function commentsTag(creatureId: string): string {
+  return `comments:${creatureId}`;
+}

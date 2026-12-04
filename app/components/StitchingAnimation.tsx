@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 // Relative imports: Vitest has no path aliases configured.
 import { stitchingLabel } from "../../lib/copy";
+import { displayAssociations } from "../../lib/creatures";
 import { getAssociations } from "../../lib/static-data";
 import AssociationBadge from "./AssociationBadge";
 import styles from "./StitchingAnimation.module.css";
@@ -21,12 +22,16 @@ const ASSOCIATION_BY_ID = new Map(getAssociations().map((a) => [a.id, a]));
 /** Distance each badge starts from its final place, in rem per step from the centre. */
 const SLIDE_STEP_REM = 1.75;
 
+// A creature is a pair (phase 7, requirement 1.5): the 2 badges meet across a
+// longer seam (see `[data-pair]` in the CSS). Other counts (a legacy selection
+// or a single pick) keep the generic layout.
+
 export default function StitchingAnimation({
   associationIds,
 }: {
   associationIds: readonly string[];
 }) {
-  const picked = associationIds.flatMap((id) => {
+  const picked = displayAssociations(associationIds).flatMap((id) => {
     const a = ASSOCIATION_BY_ID.get(id);
     return a ? [a] : [];
   });
@@ -39,6 +44,7 @@ export default function StitchingAnimation({
       role="img"
       aria-label={stitchingLabel(picked.map((a) => a.name))}
       data-stitching-count={picked.length}
+      data-pair={picked.length === 2 ? "" : undefined}
     >
       <div className={styles.row} aria-hidden="true">
         {picked.map((a, i) => (

@@ -22,6 +22,13 @@ Repo side is ready: `vercel.json` pins the function region to `iad1`, `app/api/l
    - `20250101000003_author_panel_states.sql`
    - `20250101000004_student_lab.sql`
    - `20250101000005_lab_rejections.sql` (needed for the rejected-input temporary block, requirement 3.4)
+   - `20250101000006_association_private.sql` (service-role-only table for the private association names, loaded by `npm run seed`)
+   - `20250101000007_indexes.sql` (indexes for filtered and joined columns)
+   - `20250101000008_association_ids.sql` (moves associations to the ids in `data/associations.json`)
+   - `20250101000009_pair_rule.sql` (every new creature combines exactly 2 associations; older creatures are flagged legacy)
+   - `20250101000010_creature_description.sql` (adds `creatures.description` and `creatures.contributions`)
+
+   **Apply migrations before deploying code that depends on them.** Deploying first makes queries fail against columns that do not exist yet. For example, the missing `creatures.description` column broke the creatures pages. Run the new migrations, then deploy.
 3. Seed data if the database is empty: `npm run seed` locally (uses the service role key from your `.env.local`).
 
 ## 3. Vercel environment variables

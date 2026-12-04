@@ -1,0 +1,54 @@
+.root {
+  position: relative;
+  justify-self: center;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.button:hover,
+.button[aria-expanded="true"] {
+  border-color: var(--primary);
+}
+.button:focus-visible,
+.popover:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.popover {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  width: max-content;
+  max-width: min(18rem, 80vw);
+  padding: 0.6rem 0.75rem;
+  background: var(--surface-2);
+  color: var(--fg);
+  border: var(--outline-thin);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+}
+.popover[hidden] {
+  display: none;
+}
+.text {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.text:last-child {
+  margin-bottom: 0;
+}

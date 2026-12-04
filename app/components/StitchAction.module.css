@@ -6,7 +6,7 @@
   padding: 0.4rem 0.8rem;
   border: var(--outline-thin);
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--primary);
   color: var(--on-accent);
   box-shadow: var(--shadow-sm);
   font-size: 0.95rem;

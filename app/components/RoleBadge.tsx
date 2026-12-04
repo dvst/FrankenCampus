@@ -10,11 +10,16 @@ import styles from "./RoleBadge.module.css";
 export default function RoleBadge({ role }: { role: Role }) {
   const copy = ROLE_COPY[role];
   return (
-    <Tooltip content={copy.can} align="end">
-      <span tabIndex={0} className={`${styles.badge} ${styles[role]}`}>
+    <Tooltip
+      content={copy.can}
+      align="end"
+      wrapTrigger
+      triggerClassName={`${styles.badge} ${styles[role]}`}
+    >
+      <>
         <span className={styles.srOnly}>{ROLE_COPY.prefix} </span>
         <span aria-hidden="true">{copy.icon}</span> {copy.label}
-      </span>
+      </>
     </Tooltip>
   );
 }

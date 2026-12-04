@@ -43,6 +43,15 @@
   background-size: 10px 4px;
 }
 
+/* Pair: the two badges are the whole creature, so the seam between them is
+   longer and the stitches thicker. Static, so it also applies with reduced
+   motion. */
+.stitching[data-pair] .stitch {
+  width: 3rem;
+  height: 5px;
+  background-size: 10px 5px;
+}
+
 @keyframes stitch-slide {
   from {
     transform: translateX(var(--stitch-from, 0));

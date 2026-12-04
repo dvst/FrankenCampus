@@ -90,14 +90,24 @@ describe("resolveViewer / resolveRole", () => {
     expect(queries).toEqual([]);
   });
 
-  it("is student for anonymous users and skips the query", async () => {
+  it("is student for an anonymous user without a membership", async () => {
     const { client, queries } = fakeClient({
       claims: { sub: "anon", is_anonymous: true },
+      rows: [],
     });
     expect(await resolveRole(client)).toBe("student");
-    expect(queries).toEqual([]);
+    expect(queries).toHaveLength(1);
   });
-
+  it("is author for an anonymous user that acts as an association", async () => {
+    const { client } = fakeClient({
+      claims: { sub: "anon", is_anonymous: true },
+      rows: [{ association_id: "ghoul" }],
+    });
+    expect(await resolveViewer(client)).toEqual({
+      role: "author",
+      associationIds: ["ghoul"],
+    });
+  });
   it("falls back to student when the query or auth fails", async () => {
     await silenced(async () => {
       const failedQuery = fakeClient({ claims: { sub: "u1" }, queryError: "boom" });
@@ -190,14 +200,30 @@ describe("checkAuthorOf", () => {
     expect(await checkAuthorOf(client, "isa")).toEqual({ ok: false, code: "not_author" });
   });
 
-  it("refuses anonymous or missing users without querying", async () => {
-    for (const user of [null, { id: "anon", is_anonymous: true }]) {
-      const { client, queries } = fakeCheckClient({ user, memberOf: ["ghoul"] });
+  it("refuses a missing session without querying", async () => {
+    const { client, queries } = fakeCheckClient({ user: null, memberOf: ["ghoul"] });
+    expect(await checkAuthorOf(client, "ghoul")).toEqual({
+      ok: false,
+      code: "no_session",
+    });
+    expect(queries).toEqual([]);
+  });
+
+  it("accepts an anonymous session acting as that association", async () => {
+    const { client } = fakeCheckClient({
+      user: { id: "anon", is_anonymous: true },
+      memberOf: ["ghoul"],
+    });
+    expect(await checkAuthorOf(client, "ghoul")).toEqual({ ok: true, userId: "anon" });
+  });
+
+  it("refuses a student (anonymous or not) calling an author action directly", async () => {
+    for (const user of [{ id: "anon", is_anonymous: true }, { id: "u2" }]) {
+      const { client } = fakeCheckClient({ user, memberOf: [] });
       expect(await checkAuthorOf(client, "ghoul")).toEqual({
         ok: false,
-        code: "no_session",
+        code: "not_author",
       });
-      expect(queries).toEqual([]);
     }
   });
 

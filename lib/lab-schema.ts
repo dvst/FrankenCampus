@@ -1,5 +1,14 @@
 import { z } from "zod";
-import { SUMMARY_MAX, TITLE_MAX, TOPIC_MAX } from "./lab";
+import {
+  DESCRIPTION_MAX,
+  FROM_IDEA_MAX,
+  NAME_MAX,
+  PAIR_SIZE,
+  PROPOSED_TOPIC_MAX,
+  ROLE_MAX,
+  TOO_LITERAL_MAX,
+  TWIST_MAX,
+} from "./lab";
 import type { CreatureFormat } from "./types";
 
 // Strict schema for the lab model output (requirement 6.3). Pure: no server or
@@ -32,7 +41,15 @@ export const rejectedOutputSchema = z.strictObject({
   summary: z.unknown().optional(),
   format: z.unknown().optional(),
   topic: z.unknown().optional(),
-  associationIds: z.unknown().optional(),
+  twist: z.unknown().optional(),
+  fromYourIdea: z.unknown().optional(),
+  contributions: z.unknown().optional(),
+});
+
+// One entry per selected association (req 2.2).
+export const contributionSchema = z.strictObject({
+  associationId: z.string(),
+  role: text(ROLE_MAX),
 });
 
 export const creatureOutputSchema = z.strictObject({
@@ -40,11 +57,16 @@ export const creatureOutputSchema = z.strictObject({
   status: z.literal("ok").optional(),
   // Empty when not rejected; never shown to the user.
   reason: z.string().max(REASON_MAX).optional(),
-  title: text(TITLE_MAX),
-  summary: text(SUMMARY_MAX),
+  title: text(NAME_MAX),
+  summary: text(DESCRIPTION_MAX),
   format: z.enum(FORMATS),
-  topic: text(TOPIC_MAX),
-  associationIds: z.array(z.string()),
+  topic: text(PROPOSED_TOPIC_MAX),
+  // Phase 7 (req 3.2, 3.3): the unexpected angle and what was kept.
+  twist: text(TWIST_MAX),
+  fromYourIdea: text(FROM_IDEA_MAX),
+  // Phase 7 (req 2.2, 2.3): one contribution per association; the ids are
+  // compared with the selection in validateModelOutput.
+  contributions: z.array(contributionSchema).length(PAIR_SIZE),
 });
 
 export const labOutputSchema = z.discriminatedUnion("rejected", [
@@ -52,12 +74,22 @@ export const labOutputSchema = z.discriminatedUnion("rejected", [
   creatureOutputSchema,
 ]);
 
+export type Contribution = { associationId: string; role: string };
+
 export type ModelCreature = {
   title: string;
-  summary: string;
+  /** The model's `summary`; saved as the creature description. */
+  description: string;
   format: CreatureFormat;
+  /** The topic the model proposes, related to the student's request. */
   topic: string;
+  /** The unexpected angle only this pair could deliver (req 3.2). */
+  twist: string;
+  /** What was kept from the student's idea (req 3.2). */
+  fromYourIdea: string;
+  /** The selection, in the order given by the caller. */
   associationIds: string[];
+  contributions: Contribution[];
 };
 
 export type ModelOutputResult =
@@ -82,6 +114,32 @@ export function matchesSelection(
   );
 }
 
+function wordSet(text: string): Set<string> {
+  const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return new Set(words.filter((w) => w.length > 3));
+}
+
+/**
+ * Jaccard overlap (0..1) of the lowercased word sets (words longer than 3
+ * letters) of `a` and `b`. Two texts with no such words overlap 0.
+ */
+export function wordOverlap(a: string, b: string): number {
+  const x = wordSet(a);
+  const y = wordSet(b);
+  if (x.size === 0 || y.size === 0) return 0;
+  let shared = 0;
+  for (const w of x) if (y.has(w)) shared += 1;
+  return shared / (x.size + y.size - shared);
+}
+
+/**
+ * True when `output` (title + summary) repeats the student's idea: word-set
+ * Jaccard overlap above TOO_LITERAL_MAX (req 3.4).
+ */
+export function tooLiteral(idea: string, output: string): boolean {
+  return wordOverlap(idea, output) > TOO_LITERAL_MAX;
+}
+
 function issueReason(error: z.ZodError): string {
   const issue = error.issues[0];
   if (!issue) return "schema";
@@ -97,6 +155,7 @@ function issueReason(error: z.ZodError): string {
 export function validateModelOutput(
   json: unknown,
   selectedIds: readonly string[],
+  idea?: string,
 ): ModelOutputResult {
   if (typeof json !== "object" || json === null || Array.isArray(json)) {
     return { ok: false, rejected: false, reason: "not-an-object" };
@@ -113,17 +172,30 @@ export function validateModelOutput(
         : "rejected";
     return { ok: false, rejected: true, reason };
   }
-  if (!matchesSelection(out.associationIds, selectedIds)) {
-    return { ok: false, rejected: false, reason: "association-mismatch" };
+  // Req 2.3: the contributions cover exactly the selected associations.
+  if (
+    !matchesSelection(
+      out.contributions.map((c) => c.associationId),
+      selectedIds,
+    )
+  ) {
+    return { ok: false, rejected: false, reason: "contributions-mismatch" };
+  }
+  // Req 3.4: the creature must not just repeat the student's idea.
+  if (idea !== undefined && tooLiteral(idea, `${out.title} ${out.summary}`)) {
+    return { ok: false, rejected: false, reason: "too-literal" };
   }
   return {
     ok: true,
     creature: {
       title: out.title,
-      summary: out.summary,
+      description: out.summary,
       format: out.format,
       topic: out.topic,
-      associationIds: [...out.associationIds],
+      twist: out.twist,
+      fromYourIdea: out.fromYourIdea,
+      associationIds: [...selectedIds],
+      contributions: out.contributions.map((c) => ({ ...c })),
     },
   };
 }
@@ -141,8 +213,9 @@ export type LabOutput =
 export function toLabOutput(
   json: unknown,
   selectedIds: readonly string[],
+  idea?: string,
 ): { ok: true; value: LabOutput } | { ok: false; reason: string } {
-  const result = validateModelOutput(json, selectedIds);
+  const result = validateModelOutput(json, selectedIds, idea);
   if (result.ok) {
     return { ok: true, value: { kind: "creature", creature: result.creature } };
   }

@@ -1,0 +1,63 @@
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.label {
+  font-size: 0.9rem;
+  color: var(--fg);
+  white-space: nowrap;
+}
+/* --fg on --surface, same pairing as the other top bar controls. */
+.select {
+  max-width: 14rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.select:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.select:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.select:disabled {
+  cursor: progress;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--fg);
+}
+.spinner {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+}
+.error {
+  font-size: 0.85rem;
+  color: var(--fg);
+  border-left: 3px solid var(--primary);
+  padding-left: 0.4rem;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Spins only without a reduced-motion preference; the "Switching…" text still shows the state. */
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: spin 0.8s linear infinite;
+  }
+}

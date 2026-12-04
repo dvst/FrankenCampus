@@ -16,6 +16,7 @@ export type PanelAssociation = {
 export type PanelCreature = {
   id: string;
   title: string;
+  topic: string;
   status: CreatureStatus;
   votes: number;
   associations: PanelAssociation[];
@@ -36,7 +37,8 @@ export async function getAuthorPanel(): Promise<AuthorPanelData> {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
   const user = userData.user;
-  if (!user || user.is_anonymous) return { kind: "signed-out" };
+  // Anonymous "Act as" sessions can be authors; the membership rows decide.
+  if (!user) return { kind: "signed-out" };
 
   // Independent queries run in parallel (requirement 1.3).
   // RLS: the first returns only the caller's own memberships.
@@ -71,7 +73,7 @@ export async function getAuthorPanel(): Promise<AuthorPanelData> {
     const [creatureRes, totalsRes] = await Promise.all([
       supabase
         .from("creatures")
-        .select("id, title, status, created_at")
+        .select("id, title, topic, status, created_at")
         .in("id", creatureIds)
         .order("created_at"),
       supabase
@@ -106,6 +108,7 @@ export async function getAuthorPanel(): Promise<AuthorPanelData> {
       return {
         id: c.id,
         title: c.title,
+        topic: (c.topic as string | null) ?? "",
         status: c.status as CreatureStatus,
         votes: totals.get(c.id) ?? 0,
         associations,

@@ -53,7 +53,7 @@
 /* Attention nudge from the credits-widget spec (its requirement 4). The
    component also skips it with reduced motion; the CSS gate is the backstop. */
 .pulse {
-  border-color: var(--accent);
+  border-color: var(--primary);
 }
 @media (prefers-reduced-motion: no-preference) {
   .pulse {

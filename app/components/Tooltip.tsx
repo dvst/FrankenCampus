@@ -2,6 +2,7 @@
 
 import {
   cloneElement,
+  isValidElement,
   useEffect,
   useId,
   useState,
@@ -13,8 +14,16 @@ import styles from "./Tooltip.module.css";
 // Small accessible tooltip, shared by the role badge, disabled actions and
 // the status stepper.
 //
-// - `children` must be ONE focusable element (a button, a link or an element
-//   with tabIndex={0}); it gets aria-describedby pointing at the tooltip.
+// - With `wrapTrigger`, `children` is plain content and the tooltip renders
+//   the single focusable <span tabIndex={0}> trigger itself (optionally styled
+//   with `triggerClassName`). Server components should use this form, because
+//   server-sent children may reach a client component as an unresolved
+//   reference with no `props`.
+// - Otherwise a resolved element child (a button, a link or an element with
+//   tabIndex={0}) gets aria-describedby merged in via cloneElement.
+// - Any other child (string, lazy reference, ...) is placed in a single
+//   focusable wrapper span, so there is still exactly one tab stop and the
+//   component never throws.
 // - Shown on hover and on keyboard focus; hidden on leave and blur.
 // - Escape dismisses it while it is open (WCAG 1.4.13); it shows again on the
 //   next hover or focus.
@@ -32,10 +41,14 @@ export default function Tooltip({
   content,
   children,
   align = "center",
+  wrapTrigger = false,
+  triggerClassName,
 }: {
   content: ReactNode;
-  children: ReactElement<TriggerProps>;
+  children: ReactNode;
   align?: TooltipAlign;
+  wrapTrigger?: boolean;
+  triggerClassName?: string;
 }) {
   const id = useId();
   const [hover, setHover] = useState(false);
@@ -52,9 +65,21 @@ export default function Tooltip({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  const describedBy = [children.props["aria-describedby"], id]
-    .filter(Boolean)
-    .join(" ");
+  let trigger: ReactNode;
+  if (!wrapTrigger && isValidElement<TriggerProps>(children) && children.props) {
+    const describedBy = [children.props["aria-describedby"], id]
+      .filter(Boolean)
+      .join(" ");
+    trigger = cloneElement(children as ReactElement<TriggerProps>, {
+      "aria-describedby": describedBy,
+    });
+  } else {
+    trigger = (
+      <span tabIndex={0} aria-describedby={id} className={triggerClassName}>
+        {children}
+      </span>
+    );
+  }
 
   return (
     <span
@@ -70,7 +95,7 @@ export default function Tooltip({
       }}
       onBlur={() => setFocus(false)}
     >
-      {cloneElement(children, { "aria-describedby": describedBy })}
+      {trigger}
       <span
         id={id}
         role="tooltip"

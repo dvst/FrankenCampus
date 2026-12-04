@@ -63,7 +63,7 @@ export async function voteAction(
 
 /**
  * Records an association author's accept/decline (stitching). Author-only:
- * persistResponse re-checks on the server that the caller is a non-anonymous
+ * persistResponse re-checks on the server that the caller is an
  * author of `associationId`, and respond_to_creature checks it again together
  * with the creature's associations and stage before recomputing its status.
  */

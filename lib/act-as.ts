@@ -1,0 +1,89 @@
+// "Act as" logic (Phase 7, requirement 1), kept free of Next.js so it can be
+// unit tested. app/actions/act-as.ts binds it to the request's Supabase client.
+//
+// The visitor's role lives in the database for their anonymous session: the
+// act_as() function (migration 20250101000011) replaces the caller's
+// association_authors row, so RLS and the existing role lookups keep working.
+import { isActionId } from "./action-input";
+
+export const STUDENT_VALUE = "student";
+
+export type ActAsResult =
+  | { ok: true }
+  | {
+      ok: false;
+      code: "invalid_input" | "no_session" | "not_found" | "act_as_failed";
+      message: string;
+    };
+
+export const ACT_AS_ERRORS = {
+  invalid_input: "That role is not available.",
+  no_session: "We could not start your demo session. Reload the page and try again.",
+  not_found: "That association does not exist.",
+  act_as_failed: "We could not switch roles. Try again in a moment.",
+} as const;
+
+function fail(code: keyof typeof ACT_AS_ERRORS): ActAsResult {
+  return { ok: false, code, message: ACT_AS_ERRORS[code] };
+}
+
+/**
+ * Maps the select value to the rpc argument: null for Student, the association
+ * id for an author. Returns undefined for anything that is not "student" or a
+ * known association id (the value comes from the client, so it is untrusted).
+ */
+export function toAssociationArg(
+  value: unknown,
+  knownIds: readonly string[],
+): string | null | undefined {
+  if (!isActionId(value)) return undefined;
+  if (value === STUDENT_VALUE) return null;
+  return knownIds.includes(value) ? value : undefined;
+}
+
+// Minimal slice of the Supabase client used here.
+export interface ActAsClient {
+  auth: {
+    getUser(): Promise<{ data: { user: { id: string } | null } }>;
+    signInAnonymously(): Promise<{
+      data: { session: unknown | null };
+      error: { message: string } | null;
+    }>;
+  };
+  rpc(
+    fn: "act_as",
+    args: { p_association: string | null },
+  ): PromiseLike<{ error: { message: string } | null }>;
+}
+
+/**
+ * Makes sure there is a session (anonymous when there is none), then calls
+ * act_as(). Never throws. The database function only touches the caller's own
+ * rows (auth.uid()), so the client cannot act on another visitor.
+ */
+export async function persistActAs(
+  client: ActAsClient,
+  association: string | null,
+): Promise<ActAsResult> {
+  try {
+    const { data } = await client.auth.getUser();
+    if (!data.user) {
+      const { data: created, error } = await client.auth.signInAnonymously();
+      if (error || !created.session) {
+        console.error("Act as sign-in failed:", error?.message ?? "no session");
+        return fail("no_session");
+      }
+    }
+    const { error } = await client.rpc("act_as", { p_association: association });
+    if (error) {
+      if (error.message.includes("not_found")) return fail("not_found");
+      if (error.message.includes("no_session")) return fail("no_session");
+      console.error("act_as failed:", error.message);
+      return fail("act_as_failed");
+    }
+    return { ok: true };
+  } catch (err) {
+    console.error("act_as failed:", err);
+    return fail("act_as_failed");
+  }
+}

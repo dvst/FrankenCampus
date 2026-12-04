@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { CREATURES_CACHE_LIFE, CREATURES_TAG } from "@/lib/cache-tags";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
+import { parseContributions } from "@/lib/contributions";
 import type { Creature, CreatureFormat, CreatureStatus } from "@/lib/types";
 
 // Read-only queries for Server Components. Content tables are public under RLS;
@@ -20,6 +21,10 @@ type CreatureRow = {
   id: string;
   title: string;
   summary: string;
+  description: string | null;
+  contributions: unknown;
+  twist: string | null;
+  from_your_idea: string | null;
   format: CreatureFormat;
   topic: string;
   status: CreatureStatus;
@@ -28,7 +33,7 @@ type CreatureRow = {
 };
 
 const CREATURE_SELECT =
-  "id, title, summary, format, topic, status, creature_degrees(degree_id), creature_associations(association_id)";
+  "id, title, summary, description, contributions, twist, from_your_idea, format, topic, status, creature_degrees(degree_id), creature_associations(association_id)";
 
 type PublicClient = ReturnType<typeof createPublicClient>;
 
@@ -52,6 +57,10 @@ function toCreature(r: CreatureRow, totals: Map<string, number>): Creature {
     id: r.id,
     title: r.title,
     summary: r.summary,
+    description: r.description?.trim() ? r.description : r.summary,
+    contributions: parseContributions(r.contributions),
+    twist: r.twist?.trim() || undefined,
+    fromYourIdea: r.from_your_idea?.trim() || undefined,
     format: r.format,
     topic: r.topic,
     status: r.status,
@@ -84,6 +93,30 @@ export async function getCreaturesForDegree(
   return rows.map((r) => toCreature(r, totals));
 }
 
+export async function getCreaturesForAssociation(
+  associationId: string,
+): Promise<Creature[]> {
+  "use cache: remote";
+  cacheTag(CREATURES_TAG);
+  cacheLife(CREATURES_CACHE_LIFE);
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("creatures")
+    .select(
+      `${CREATURE_SELECT}, association_filter:creature_associations!inner(association_id)`,
+    )
+    .eq("association_filter.association_id", associationId)
+    .eq("hidden", false)
+    .order("created_at");
+  if (error) throw new Error(`Failed to load creatures: ${error.message}`);
+  const rows = (data ?? []) as unknown as CreatureRow[];
+  const totals = await getVoteTotals(
+    supabase,
+    rows.map((r) => r.id),
+  );
+  return rows.map((r) => toCreature(r, totals));
+}
+
 export async function getCreature(id: string): Promise<Creature | null> {
   "use cache: remote";
   cacheTag(CREATURES_TAG);
@@ -105,7 +138,8 @@ export async function getCreature(id: string): Promise<Creature | null> {
   return toCreature(data as unknown as CreatureRow, totals);
 }
 
-export const DEFAULT_VOTE_THRESHOLD = 5;
+// Phase 7 (req 2.3): 2 votes wake a creature up (migration 13 sets the same).
+export const DEFAULT_VOTE_THRESHOLD = 2;
 
 export async function getVoteThreshold(): Promise<number> {
   "use cache: remote";

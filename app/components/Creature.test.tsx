@@ -12,8 +12,19 @@ describe("Creature", () => {
   const props = {
     id: "demo-ai-on-trial",
     name: "AI on Trial",
-    associationIds: ["iuris-mortis", "dead-bate", "innovamp-ai"],
+    associationIds: ["iuris-mortis", "dead-bate"],
   };
+
+  it("draws a legacy 3-association creature exactly like its first two (req 2.5)", () => {
+    const legacy = renderToStaticMarkup(
+      <Creature {...props} associationIds={[...props.associationIds, "innovamp-ai"]} />,
+    );
+    const pair = renderToStaticMarkup(<Creature {...props} />);
+    expect(legacy.replace(/id="[^"]*"|url\(#[^)]*\)/g, "")).toBe(
+      pair.replace(/id="[^"]*"|url\(#[^)]*\)/g, ""),
+    );
+    expect(legacy).not.toContain(byId.get("innovamp-ai")!.color);
+  });
 
   it("renders an SVG image labelled with the creature name", () => {
     const html = renderToStaticMarkup(<Creature {...props} size={96} />);
@@ -35,6 +46,16 @@ describe("Creature", () => {
     const html = renderToStaticMarkup(<Creature {...props} />);
     for (const id of props.associationIds) {
       expect(html).toContain(`fill="${byId.get(id)!.color}"`);
+    }
+  });
+
+  it("draws a pair with both association colours and still renders legacy counts", () => {
+    const pair = ["ad-monstra", "ghoul"];
+    const html = renderToStaticMarkup(<Creature id="pair-1" name="Pair" associationIds={pair} />);
+    for (const id of pair) expect(html).toContain(`fill="${byId.get(id)!.color}"`);
+    for (const ids of [["ghoul"], ["ad-monstra", "ghoul", "i2crypt", "isa"]]) {
+      const legacy = renderToStaticMarkup(<Creature id="legacy-1" name="Old" associationIds={ids} />);
+      expect(legacy).toContain('aria-label="Creature drawing of Old"');
     }
   });
 

@@ -3,10 +3,13 @@ import { Bangers, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import CreditsWidget from "./components/CreditsWidget";
+import FirstVisitBanner from "./components/FirstVisitBanner";
 import Footer from "./components/Footer";
 import SessionBootstrap from "./components/SessionBootstrap";
 import TopBar from "./components/TopBar";
+import { themeInitScript } from "../lib/theme-resolve";
 import "./globals.css";
+import "../styles/themes.css";
 import styles from "./layout.module.css";
 // Self-hosted by next/font (no request to Google at runtime). The CSS
 // variables feed --font-display and --font-body in globals.css (Req 7.2).
@@ -28,11 +31,16 @@ export const metadata: Metadata = {
 };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Sets data-theme before first paint (Phase 7, req 6.5). */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
+      </head>
       <body>
         <SessionBootstrap />
         <div className={styles.shell}>
           <TopBar />
+          <FirstVisitBanner />
           <main className={styles.main}>{children}</main>
           <Footer />
         </div>

@@ -8,7 +8,7 @@ import {
 } from "@/lib/bedrock";
 import { CREATURES_TAG } from "@/lib/cache-tags";
 import { LAB_SERVER_COPY, labLimitDetail } from "@/lib/copy";
-import { pickDemoCreature } from "@/lib/demo-creatures";
+import { buildDemoCreature, pickDemoCreature, type DemoInput } from "@/lib/demo-creatures";
 import {
   fallsBackToDemo,
   isLabError,
@@ -17,6 +17,8 @@ import {
 } from "@/lib/lab-errors";
 import {
   containsBlockedWord,
+  hasTopic,
+  PAIR_SIZE,
   validateSelection,
   validateTopic,
 } from "@/lib/lab";
@@ -69,6 +71,24 @@ const BEDROCK_MESSAGE: Partial<Record<LabErrorCode, string>> = {
 };
 
 /**
+ * Demo creature for the fallback (req 3.6, 3.8). With a validated request it is
+ * built for that pair, degree and idea (twist, fromYourIdea, contributions),
+ * checked against the demo creatures of the same category pair. Without one
+ * (failure before validation) or if building fails, a pre-generated one.
+ * Never calls the model and never writes to the database.
+ */
+function demoFor(input?: DemoInput) {
+  if (input) {
+    try {
+      return buildDemoCreature(input);
+    } catch (e) {
+      console.error("[lab] demo build failed", e);
+    }
+  }
+  return pickDemoCreature();
+}
+
+/**
  * Typed lab error response: `{ ok: false, code, message }`. When the model
  * can't answer or the limit is reached it also carries a pre-generated demo
  * creature (requirement 6.6), so the UI falls back to demo mode at once.
@@ -79,8 +99,9 @@ function labFailure(
   status: number,
   remaining: number,
   extra: Record<string, unknown> = {},
+  demoInput?: DemoInput,
 ) {
-  const demo = fallsBackToDemo(code) ? { demo: pickDemoCreature() } : {};
+  const demo = fallsBackToDemo(code) ? { demo: demoFor(demoInput) } : {};
   return json({ ...extra, ...labErrorBody(code, message), ...demo }, status, remaining);
 }
 
@@ -278,17 +299,31 @@ async function handlePost(request: Request) {
   const associationIds = b.associationIds;
   const degreeId = b.degreeId;
   const topicRaw = b.topic;
+  // Requirement 2.8: an empty or missing topic is input_rejected, before any
+  // limit check, attempt or model call (so it costs no attempt).
+  if (!hasTopic(topicRaw)) {
+    return labFailure("input_rejected", MESSAGES.emptyTopic, 400, remaining, {
+      status: "rejected",
+    });
+  }
   if (
     !Array.isArray(associationIds) ||
     !associationIds.every((i) => typeof i === "string") ||
     typeof degreeId !== "string" ||
-    !degreeId ||
-    typeof topicRaw !== "string"
+    !degreeId
   ) {
     return json({ error: "bad-request", message: MESSAGES.badRequest }, 400, remaining);
   }
   const topic = topicRaw.trim();
   const selected = associationIds as string[];
+
+  // Phase 7 (req 1.2): exactly 2 distinct associations, whatever the UI did.
+  // Rejected before any limit check, attempt or model call.
+  if (selected.length !== PAIR_SIZE || new Set(selected).size !== selected.length) {
+    return labFailure("input_rejected", MESSAGES.pairRequired, 400, remaining, {
+      status: "rejected",
+    });
+  }
 
   const topicCheck = validateTopic(topic);
   if (!topicCheck.ok) {
@@ -307,9 +342,11 @@ async function handlePost(request: Request) {
   if (!selectionCheck.ok) {
     return json({ error: selectionCheck.reason, message: MESSAGES.badSelection }, 400, remaining);
   }
-  if (!getDegree(degreeId)) {
+  const degree = getDegree(degreeId);
+  if (!degree) {
     return json({ error: "bad-degree", message: MESSAGES.badDegree }, 400, remaining);
   }
+  const demoInput: DemoInput = { idea: topic, degreeId, associationIds: selected };
 
   // 3. Offensive-word filter before any model call. Does not use an attempt.
   if (containsBlockedWord(topic)) {
@@ -327,11 +364,11 @@ async function handlePost(request: Request) {
     if (decision.reason === "temp_block") {
       return labFailure("rate_limited", MESSAGES.blockedTemp, 429, remaining, {
         status: "blocked",
-      });
+      }, demoInput);
     }
     return labFailure("limit_reached", limitMessage(), 429, remaining, {
       status: "limit",
-    });
+    }, demoInput);
   }
 
   // 5. Record the attempt as "failed" first, so a crash still counts.
@@ -361,7 +398,7 @@ async function handlePost(request: Request) {
       });
       return labFailure("limit_reached", limitMessage(), 429, left, {
         status: "limit",
-      });
+      }, demoInput);
     }
   } catch (e) {
     console.error("[lab] limit re-check failed", e);
@@ -384,8 +421,12 @@ async function handlePost(request: Request) {
   let output: LabOutput;
   try {
     ({ value: output } = await callBedrock(
-      { associations: matchable.map(describeAssociation), topic },
-      { check: labOutputCheck(selected) },
+      {
+        associations: matchable.map(describeAssociation),
+        topic,
+        degree: { name: degree.name, topics: degree.courses.flatMap((c) => c.topics).slice(0, 12) },
+      },
+      { check: labOutputCheck(selected, topic) },
     ));
   } catch (e) {
     console.error("[lab] bedrock failed", e);
@@ -396,6 +437,7 @@ async function handlePost(request: Request) {
       code === "rate_limited" ? 503 : 502,
       remaining,
       { status: "failed" },
+      demoInput,
     );
   }
 
@@ -413,8 +455,11 @@ async function handlePost(request: Request) {
   const { creature } = output;
   if (
     containsBlockedWord(creature.title) ||
-    containsBlockedWord(creature.summary) ||
-    containsBlockedWord(creature.topic)
+    containsBlockedWord(creature.description) ||
+    containsBlockedWord(creature.topic) ||
+    containsBlockedWord(creature.twist) ||
+    containsBlockedWord(creature.fromYourIdea) ||
+    creature.contributions.some((c) => containsBlockedWord(c.role))
   ) {
     return rejectedResponse();
   }
@@ -424,9 +469,15 @@ async function handlePost(request: Request) {
   const { error: creatureError } = await admin.from("creatures").insert({
     id: creatureId,
     title: creature.title,
-    summary: creature.summary,
+    // `summary` stays filled (not null, read by the current pages) until
+    // task 1.3 switches the UI to `description`.
+    summary: creature.description,
+    description: creature.description,
     format: creature.format,
     topic: creature.topic,
+    contributions: creature.contributions,
+    twist: creature.twist,
+    from_your_idea: creature.fromYourIdea,
     status: "proposed",
   });
   if (creatureError) {

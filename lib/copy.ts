@@ -30,6 +30,16 @@ export const MENU_COPY = {
   button: "Menu",
 } as const;
 
+// "Act as" role switcher and its first-visit banner (Phase 7, requirement 1).
+export const ACT_AS_COPY = {
+  label: "Act as",
+  student: "Student",
+  authorPrefix: "Author · ",
+  switching: "Switching…",
+  banner: "Demo: switch roles with Act as at the top.",
+  dismiss: "Dismiss",
+} as const;
+
 // Role badge next to the menu (requirement 4.1, 4.2). `can` is the one line
 // shown in the badge tooltip.
 export const ROLE_COPY = {
@@ -314,7 +324,9 @@ export const LAB_SERVER_COPY = {
     "The lab couldn't start your session. Reload the page and try again.",
   badRequest: "The lab couldn't read that request. Reload the page and try again.",
   badTopic: "Please check the topic text.",
+  emptyTopic: "Write the topic you want the creature to explore, then try again.",
   badSelection: "Please check the selected associations.",
+  pairRequired: "Choose exactly 2 different associations, then try again.",
   badDegree: "Please choose a degree.",
   blockedTemp:
     "Too many ideas were turned away in a short time. Please wait a few minutes and try again.",
@@ -348,3 +360,68 @@ export function stitchingLabel(names: readonly string[]): string {
       : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
   return `${WINKS.stitching} ${joined} ${list.length === 1 ? "is joining the creature" : "are being stitched together"}`;
 }
+
+// Log out / Sign in entry in the top bar (Phase 7, requirement 4).
+export const AUTH_COPY = {
+  logOut: "Log out",
+  signIn: "Sign in",
+  cancel: "Cancel",
+  anonymousTitle: "Log out of this anonymous session?",
+  anonymousBody:
+    "Your anonymous votes stay with this browser. After you log out, a fresh anonymous session starts the next time you vote or create something.",
+  anonymousConfirm: "Log out anyway",
+  byeIcon: "👋",
+  byeTitle: "You are logged out",
+  byeBody: "See you in the lab. Votes you cast anonymously stay with this browser.",
+} as const;
+
+// "Reset my demo identity" in the top bar (Phase 7, requirement 1.5). Shown
+// instead of Sign in / Log out while ENABLE_ACCOUNTS is not true.
+export const RESET_IDENTITY_COPY = {
+  button: "Reset my demo identity",
+  title: "Start with a fresh demo identity?",
+  body: "This signs out your anonymous session and starts a new one. Your votes and comments stay with the old identity, so they will no longer count as yours.",
+  confirm: "Reset identity",
+  doneIcon: "🧪",
+  doneTitle: "Demo identity reset",
+  doneBody:
+    "You are a new anonymous visitor. Votes and comments you made before stay with the old identity.",
+  notAuthorBody:
+    "You are not acting as an author. Use Act as at the top to pick an association.",
+} as const;
+
+// Comments section on the creature detail page (Phase 7, requirement 4).
+// Every tag has an icon and a text label, so none relies on colour alone.
+export const COMMENTS_COPY = {
+  heading: "Comments",
+  empty: "No comments yet. Be the first to say what you think.",
+  loadFailed: "The comments got lost in the fog. Reload the page to try again.",
+  loading: "Digging up comments…",
+  formLabel: "Add a comment",
+  bodyLabel: "Your comment",
+  bodyPlaceholder: "What do you like, what would you change?",
+  tagLegend: "Tag (optional)",
+  noTag: "No tag",
+  submit: "Post comment",
+  submitNextStep: "Post next step",
+  posting: "Posting…",
+  posted: "Comment posted.",
+  postedNextStep: "Next step posted.",
+  nextStepToggle: "Post as next step",
+  nextStepHelp: "Pinned above other comments and shown with your association.",
+  nextStepAs: "Posting for",
+  nextStepBadge: "Next step",
+  hide: "Hide",
+  hideLabel: "Hide this comment for everyone",
+  hiding: "Hiding…",
+  hideFailed: "We could not hide that comment. Try again.",
+  summaryPrefix: "Reactions:",
+  counterSuffix: "characters",
+  tooShort: "Write at least 3 characters.",
+} as const;
+
+export const COMMENT_TAG_COPY = {
+  like: { icon: "👍", label: "I like" },
+  dislike: { icon: "👎", label: "I don't like" },
+  idea: { icon: "💡", label: "Idea" },
+} as const;

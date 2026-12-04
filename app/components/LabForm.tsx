@@ -3,14 +3,17 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ensureSession } from "@/lib/supabase/ensure-session";
 import {
-  MAX_ASSOCIATIONS,
-  MIN_ASSOCIATIONS,
+  PAIR_SIZE,
   TOPIC_MAX,
   TOPIC_MIN,
 } from "@/lib/lab";
 import { DEMO_COPY, LAB_SERVER_COPY, LOADING_COPY } from "@/lib/copy";
-import { pickDemoCreature, type DemoCreature } from "@/lib/demo-creatures";
+import { buildDemoCreature, pickDemoCreature, type DemoCreature } from "@/lib/demo-creatures";
 import { fallsBackToDemo, isLabErrorCode } from "@/lib/lab-errors";
+import type { Association } from "@/lib/types";
+import AssociationPicker from "./AssociationPicker";
+import DegreePicker, { type DegreeOption } from "./DegreePicker";
+import PairSummary from "./PairSummary";
 import Creature from "./Creature";
 import CelebrationMessage from "./CelebrationMessage";
 import LabBanner, { type LabBannerState } from "./LabBanner";
@@ -18,9 +21,6 @@ import { InlineSkeleton } from "./Skeleton";
 import StitchingAnimation from "./StitchingAnimation";
 import { useOncePerSession } from "./useOncePerSession";
 import styles from "./LabForm.module.css";
-
-type AssociationOption = { id: string; name: string };
-type DegreeOption = { id: string; name: string };
 
 /** A demo creature sent by the server, checked before it is shown. */
 function asDemo(value: unknown): DemoCreature | null {
@@ -34,6 +34,19 @@ function asDemo(value: unknown): DemoCreature | null {
     Array.isArray(d.associationIds)
     ? (d as DemoCreature)
     : null;
+}
+
+/** Builds a demo creature for the current form, or a pre-generated one if it can't. */
+function demoForForm(
+  input: { idea: string; degreeId: string; associationIds: string[] },
+  variant = 0,
+  previousId?: string,
+): DemoCreature {
+  try {
+    return buildDemoCreature({ ...input, variant });
+  } catch {
+    return pickDemoCreature(previousId);
+  }
 }
 
 function judgeHeaders(code: string): Record<string, string> {
@@ -68,7 +81,7 @@ export default function LabForm({
   associations,
   degrees,
 }: {
-  associations: AssociationOption[];
+  associations: Association[];
   degrees: DegreeOption[];
 }) {
   const [selected, setSelected] = useState<string[]>([]);
@@ -87,6 +100,7 @@ export default function LabForm({
   const [celebrate, setCelebrate] = useState(false);
   const claimCelebration = useOncePerSession("celebration");
   const busy = useRef(false);
+  const demoVariant = useRef(0);
   const controller = useRef<AbortController | null>(null);
 
   // Remaining attempts are shown before any submit, and refreshed when the code
@@ -157,21 +171,10 @@ export default function LabForm({
 
   const trimmedLength = topic.trim().length;
   const topicValid = trimmedLength >= TOPIC_MIN && trimmedLength <= TOPIC_MAX;
-  const selectionValid =
-    selected.length >= MIN_ASSOCIATIONS && selected.length <= MAX_ASSOCIATIONS;
+  const selectionValid = selected.length === PAIR_SIZE;
   const outOfAttempts = remaining === 0;
   const canSubmit =
     !pending && selectionValid && degreeId !== "" && topicValid && !outOfAttempts;
-
-  function toggle(id: string) {
-    setSelected((prev) =>
-      prev.includes(id)
-        ? prev.filter((x) => x !== id)
-        : prev.length >= MAX_ASSOCIATIONS
-          ? prev
-          : [...prev, id],
-    );
-  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -212,7 +215,11 @@ export default function LabForm({
         setResult({ kind: "error", code, message });
         // Demo fallback (requirement 6.6): the server sends a pre-generated
         // creature; the bundled list covers an older or partial response.
-        if (fallsBackToDemo(code)) setDemo(asDemo(data.demo) ?? pickDemoCreature());
+        if (fallsBackToDemo(code)) setDemo(
+            asDemo(data.demo) ??
+              demoForForm({ idea: topic.trim(), degreeId, associationIds: selected }),
+          );
+          demoVariant.current = 0;
       } else {
         setResult({ kind: "failed", message });
       }
@@ -271,52 +278,20 @@ export default function LabForm({
         )}
       </label>
 
-      <fieldset className={styles.fieldset} disabled={pending}>
-        <legend>
-          Associations ({MIN_ASSOCIATIONS} to {MAX_ASSOCIATIONS})
-        </legend>
-        {associations.map((a) => {
-          const checked = selected.includes(a.id);
-          const locked = !checked && selected.length >= MAX_ASSOCIATIONS;
-          return (
-            <label key={a.id} className={styles.option}>
-              <input
-                type="checkbox"
-                name="associations"
-                value={a.id}
-                checked={checked}
-                disabled={locked}
-                onChange={() => toggle(a.id)}
-              />
-              {a.name}
-            </label>
-          );
-        })}
-        <p className={styles.hint}>
-          {selected.length} selected
-          {!selectionValid && selected.length > 0
-            ? `. Choose at least ${MIN_ASSOCIATIONS}.`
-            : ""}
-        </p>
-      </fieldset>
+      <AssociationPicker
+        associations={associations}
+        selected={selected}
+        onChange={setSelected}
+        max={PAIR_SIZE}
+        disabled={pending}
+      />
 
-      <label className={styles.field}>
-        Degree
-        <select
-          name="degree"
-          value={degreeId}
-          onChange={(e) => setDegreeId(e.target.value)}
-          disabled={pending}
-          required
-        >
-          <option value="">Select a degree…</option>
-          {degrees.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <DegreePicker
+        degrees={degrees}
+        selected={degreeId}
+        onChange={setDegreeId}
+        disabled={pending}
+      />
 
       <label className={styles.field}>
         Topic
@@ -333,10 +308,16 @@ export default function LabForm({
         <span
           className={topic.length > 0 && !topicValid ? styles.countBad : styles.hint}
         >
-          {trimmedLength}/{TOPIC_MAX} characters (min {TOPIC_MIN})
+          {trimmedLength}/{TOPIC_MAX} characters (required)
         </span>
       </label>
 
+      <PairSummary
+        selected={selected
+          .map((id) => associations.find((a) => a.id === id))
+          .filter((a): a is Association => a !== undefined)}
+        size={PAIR_SIZE}
+      />
       <button type="submit" className={styles.submit} disabled={!canSubmit}>
         {pending ? LOADING_COPY.stitchButton : "Create creature"}
       </button>
@@ -347,7 +328,16 @@ export default function LabForm({
         state={banner}
         canRetry={canSubmit}
         demoShown={demo !== null}
-        onDemo={() => setDemo((d) => pickDemoCreature(d?.id))}
+        onDemo={() => {
+          demoVariant.current += 1;
+          setDemo((d) =>
+            demoForForm(
+              { idea: topic.trim(), degreeId, associationIds: selected },
+              demoVariant.current,
+              d?.id,
+            ),
+          );
+        }}
         onCancel={() => controller.current?.abort()}
       />
       {celebrate && result?.kind === "success" && (
@@ -366,6 +356,15 @@ export default function LabForm({
           />
           <h3 className={styles.demoTitle}>{demo.title}</h3>
           <p>{demo.summary}</p>
+          {demo.twist && <p><strong>Twist:</strong> {demo.twist}</p>}
+          {demo.fromYourIdea && <p>{demo.fromYourIdea}</p>}
+          {demo.contributions?.length > 0 && (
+            <ul>
+              {demo.contributions.map((c) => (
+                <li key={c.associationId}>{c.role}</li>
+              ))}
+            </ul>
+          )}
           <p className={styles.hint}>
             Format: {demo.format} · Topic: {demo.topic}
           </p>

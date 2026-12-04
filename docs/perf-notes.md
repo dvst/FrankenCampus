@@ -102,3 +102,47 @@ These rows need the preview URL, which was not deployed for this task. After dep
 | creatures list (`/degrees/computer-engineering`) | _to fill_ | | | | |
 | creature detail (`/creatures/otter-sql-clinic`) | _to fill_ | | | | |
 | lab (`/lab`) | _to fill_ | | | | |
+
+## Phase 7 (page transitions and shared creature drawing, task 7.3, req 7.6)
+
+### What could and could not be measured
+
+In-browser navigation timing (click to content visible, with the View Transition running) was **not measured**: this environment has no browser automation package in the project and no way to click and observe a real browser. What was measured is the server side, with the same method, machine and pages as the Phase 6 tables (`npm run build`, `npx next start`, `node scripts/perf-measure.mjs http://localhost:3000 /tmp/fc-server.log`, no session cookie, two runs on one server). It shows whether Phase 7 changes slowed the server response. It does not show the browser-side cost of the transition.
+
+| Page | Phase 6 warm total (ms) | Phase 7 run 1 (ms) | Phase 7 run 2 (ms) | Phase 7 warm TTFB (ms) |
+|---|---|---|---|---|
+| home (`/`) | 7 | 30 | 20 | 10 / 9 |
+| creatures list (`/degrees/computer-engineering`) | 306 | 388 | 273 | 9 / 9 |
+| creature detail (`/creatures/otter-sql-clinic`) | 275 | 326 | 267 | 6 / 8 |
+| lab (`/lab`) | 5 | 21 | 20 | 8 / 8 |
+
+Cold totals (run 1 / run 2): home 131 / 29, list 1464 / 363, detail 826 / 303, lab 37 / 16 ms. All are under the 1.5 s target.
+
+Reading the numbers:
+
+- Creatures list and detail are within run-to-run noise of Phase 6 (run 2 is faster than Phase 6; run 1 is slower, but its Supabase time was also higher, 623 and 808 ms summed, from the laptop-to-East-US network).
+- Home and lab went from a few ms to about 20 ms and the build now marks them `◐` (Partial Prerender) instead of `○` (static). That is a rendering change, not the transitions: the transitions are CSS and a client wrapper and do not touch how a page is prerendered. It is a difference of about 15 ms on the server and is not a user-visible slowdown. It was not investigated further here.
+- Warm Supabase requests are 2 (list) and 3 (detail), against 1 in Phase 6. Phase 7 added reads (pairs), and the 30 s cache can expire during a run. Their time is included in the totals above.
+
+### Reasoning from the implementation
+
+- The transition is `<ViewTransition>` in `app/template.tsx` plus CSS in `app/globals.css`. Enter and exit animations last 200 ms and the creature drawing morph 250 ms, so none exceeds the 250 ms cap.
+- It does not wait for data. The animation is on a snapshot of the page. Streamed Suspense content arrives and renders as usual, and the click handler is not blocked (`::view-transition { pointer-events: none }` lets clicks reach the live page).
+- The animations are browser-side CSS on the compositor, so they add no server time and no JavaScript beyond the React wrapper.
+- Browsers without the View Transitions API and visitors with `prefers-reduced-motion: reduce` get no animation (`animation: none`), so for them the behaviour is the same as before Phase 7.
+- Because no measurement showed a slowdown that the transitions could cause, nothing was reverted: `app/template.tsx`, the CSS in `app/globals.css` and the `ViewTransition` wrappers are unchanged.
+
+### Manual procedure (to run in a real browser)
+
+1. Deploy a preview or run `npm run build && npx next start`. Open the site in Chrome with DevTools, Performance tab, CPU throttling off, cache enabled.
+2. Warm the pages once. Then, for each of these navigations, start a recording, click, and stop when the new main content is visible: home to degree page, degree page to creature detail (card to detail morph), creature detail back to the degree page, home to lab.
+3. Note the time from the click to the first frame where the main content is visible (the "Largest Contentful Paint" marker or the first frame of the new page). Repeat 5 times and keep the median.
+4. Repeat steps 2 and 3 with the transitions off: in DevTools, Rendering tab, set "Emulate CSS media feature prefers-reduced-motion" to `reduce`. This disables the animations through the existing CSS, so no code change is needed.
+5. Compare the two medians per navigation, and compare them with Phase 6 behaviour if available (git checkout of the Phase 6 commit `c401ff2`). If the transition median is more than about 250 ms above the reduced-motion median, or above the Phase 6 median, revert by removing `app/template.tsx`, the "Page transitions" block in `app/globals.css`, and any `<ViewTransition>` wrappers in the creature card and detail components.
+
+| Navigation | Transitions on (ms) | Reduced motion (ms) | Difference (ms) |
+|---|---|---|---|
+| home to degree page | _to fill_ | _to fill_ | |
+| degree page to creature detail | _to fill_ | _to fill_ | |
+| creature detail to degree page | _to fill_ | _to fill_ | |
+| home to lab | _to fill_ | _to fill_ | |

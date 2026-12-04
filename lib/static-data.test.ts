@@ -20,12 +20,17 @@ describe("static data", () => {
     const list = getAssociations();
     expect(list.map((a) => a.id)).toEqual(associationsJson.map((a) => a.id));
     for (const a of list) {
+      // Phase 7 profile fields (about, activities, members, brings) are public too.
       expect(Object.keys(a).sort()).toEqual([
+        "about",
+        "activities",
+        "brings",
         "category",
         "color",
         "description",
         "id",
         "initials",
+        "members",
         "name",
         "tagline",
       ]);

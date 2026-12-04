@@ -20,7 +20,14 @@ import styles from "./TopBar.module.css";
 //
 // `authorItem` is rendered by the server (it reads the session), so the
 // "My association" entry only exists in the HTML for authors.
-export default function MainNav({ authorItem }: { authorItem?: ReactNode }) {
+export default function MainNav({
+  authorItem,
+  actAsItem,
+}: {
+  authorItem?: ReactNode;
+  /** "Act as" selector, shown inside the menu on small screens only. */
+  actAsItem?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -74,6 +81,7 @@ export default function MainNav({ authorItem }: { authorItem?: ReactNode }) {
           </li>
         ))}
         {authorItem}
+        <li className={styles.actAsMobile}>{actAsItem}</li>
       </ul>
     </nav>
   );

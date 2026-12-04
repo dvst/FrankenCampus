@@ -1,0 +1,49 @@
+.wrap {
+  position: relative;
+}
+/* --fg on --surface, same pairing as the menu button. */
+.button {
+  display: inline-block;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.button:hover {
+  background: var(--surface-2);
+}
+.button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 35;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 0.75rem;
+  border: var(--outline);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--fg);
+}
+.title {
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+}
+.body {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

@@ -183,18 +183,28 @@ export function AuthorPanelSkeleton() {
       <div className={styles.h2}>
         <SkeletonBlock width="20rem" height="1.2em" />
       </div>
-      <ul className={styles.panelList}>
-        {Array.from({ length: 2 }, (_, i) => (
-          <li key={i} className={`${styles.card} ${styles.stack}`}>
-            <SkeletonBlock width="50%" height="1.1rem" />
+      <ul className={styles.authorGrid}>
+        {Array.from({ length: 3 }, (_, i) => (
+          <li key={i} className={`${styles.card} ${styles.authorCard}`}>
+            <SkeletonBlock width="64px" height="64px" radius="6px" />
+            <SkeletonBlock width="60%" height="1.1rem" />
+            <SkeletonBlock width="80%" height="0.9rem" />
             <SkeletonBlock width="8rem" height="1.4rem" round />
-            <div className={styles.row}>
-              <SkeletonBlock width="1.6rem" height="1.6rem" round />
-              <SkeletonBlock width="10rem" height="1rem" />
+            <div className={styles.cardStepper}>
+              {Array.from({ length: 4 }, (_, j) => (
+                <div key={j} className={styles.row}>
+                  <SkeletonBlock width="1.35rem" height="1.35rem" round />
+                  <SkeletonBlock width="3.5rem" height="0.8rem" />
+                </div>
+              ))}
             </div>
             <div className={styles.row}>
               <SkeletonBlock width="1.6rem" height="1.6rem" round />
-              <SkeletonBlock width="10rem" height="1rem" />
+              <SkeletonBlock width="9rem" height="1rem" />
+            </div>
+            <div className={styles.row}>
+              <SkeletonBlock width="1.6rem" height="1.6rem" round />
+              <SkeletonBlock width="9rem" height="1rem" />
             </div>
           </li>
         ))}

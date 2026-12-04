@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import LogoutMessage from "./components/LogoutMessage";
 import StateMessage from "./components/StateMessage";
 import DegreeCard from "./components/DegreeCard";
 import { EMPTY_COPY } from "@/lib/copy";
@@ -7,6 +9,9 @@ import styles from "./page.module.css";
 export default function Home() {
   return (
     <>
+      <Suspense fallback={null}>
+        <LogoutMessage />
+      </Suspense>
       <h1>FrankenCampus</h1>
       <p>Pick your degree to see creatures.</p>
       <DegreeList />

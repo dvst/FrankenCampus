@@ -21,6 +21,14 @@ All associations, degrees, creatures and people in the seed data and demo creatu
    - `20250101000003_author_panel_states.sql` (Phase 3: `author_panel_states` function for the association panel)
    - `20250101000004_student_lab.sql` (Phase 4: `lab_attempts`, `creature_reports`, `creatures.hidden`, the hide trigger and `check_lab_limits`)
    - `20250101000005_lab_rejections.sql` (Phase 5: `lab_rejections`, used for the temporary block after repeated rejected topics)
+   - `20250101000006_association_private.sql` (service-role-only table for the private association names, loaded by `npm run seed`)
+   - `20250101000007_indexes.sql` (indexes for filtered and joined columns)
+   - `20250101000008_association_ids.sql` (moves associations to the ids in `data/associations.json`)
+   - `20250101000009_pair_rule.sql` (Phase 7: every new creature combines exactly 2 associations; older creatures are flagged legacy)
+   - `20250101000013_pair_threshold.sql` (Phase 7: vote threshold 2; seed creatures become pairs)
+   - `20250101000010_creature_description.sql` (Phase 7: `creatures.description` and `creatures.contributions`)
+
+   **Apply migrations before deploying code that depends on them.** If the code ships first, queries fail on columns that do not exist yet. For example, the missing `creatures.description` column broke the creatures pages.
 
    With the Supabase CLI: `supabase link --project-ref <your-ref>` then `supabase db push`. Without it, paste each file into the SQL editor and run them in the order above.
 5. (Phase 3) Create the invite codes file. It is gitignored, so real codes are never committed:

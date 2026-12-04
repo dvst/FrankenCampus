@@ -46,7 +46,9 @@ export async function resolveViewer(client: RoleClient): Promise<Viewer> {
     // through Supabase Auth) and makes no request when there is no session.
     const { data, error } = await client.auth.getClaims();
     const claims = data?.claims;
-    if (error || !claims?.sub || claims.is_anonymous) return STUDENT;
+    // Anonymous sessions can hold a role too: the "Act as" switcher (Phase 7)
+    // stores it in association_authors for the visitor's anonymous user.
+    if (error || !claims?.sub) return STUDENT;
     // RLS already limits rows to the caller; the filter keeps it explicit.
     const { data: rows, error: queryError } = await client
       .from("association_authors")
@@ -135,10 +137,10 @@ export type AuthorCheck =
   | { ok: false; code: "no_session" | "not_author" | "check_failed" };
 
 /**
- * Server-side re-check before a stitch write: the caller must be a signed-in,
- * non-anonymous author of `associationId`. Uses getUser(), which verifies the
- * token with Supabase Auth instead of trusting the cookie contents. Never
- * throws.
+ * Server-side re-check before every author write: the caller must have an
+ * association_authors row for `associationId` (anonymous "Act as" sessions
+ * included; students have no row). Uses getUser(), which verifies the token
+ * with Supabase Auth instead of trusting the cookie contents. Never throws.
  */
 export async function checkAuthorOf(
   client: AuthorCheckClient,
@@ -147,7 +149,9 @@ export async function checkAuthorOf(
   try {
     const { data, error } = await client.auth.getUser();
     const user = data.user;
-    if (error || !user || user.is_anonymous) {
+    // Anonymous sessions are allowed: the "Act as" switcher gives a visitor an
+    // association_authors row. The row below is the only proof of the role.
+    if (error || !user) {
       return { ok: false, code: "no_session" };
     }
     const { data: rows, error: queryError } = await client

@@ -3,7 +3,7 @@
 // it can be unit tested.
 //
 // Two server-side checks, so the client is never trusted (requirement 4.4):
-// 1. checkAuthorOf: the caller is a non-anonymous author of the association.
+// 1. checkAuthorOf: the caller has an association_authors row for it.
 // 2. respond_to_creature (security definer) repeats that check and also
 //    verifies the association is part of the creature and the stage is open.
 import type { StitchDecision } from "./action-input";

@@ -29,6 +29,10 @@ function toAssociation(a: AssociationEntry): Association {
     color: a.color,
     tagline: a.tagline,
     description: a.description,
+    about: a.about,
+    activities: a.activities,
+    members: a.members,
+    brings: a.brings,
   };
 }
 

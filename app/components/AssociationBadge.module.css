@@ -10,8 +10,10 @@
   line-height: 1;
   white-space: nowrap;
   user-select: none;
+  /* Ink outline, plus a thin ring in the theme text colour: association colours
+     stay readable on every theme, including dark ones where ink melts into the surface. */
   border: var(--outline-thin);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 0 0 1px var(--fg), var(--shadow-sm);
 }
 
 .sm {

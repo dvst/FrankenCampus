@@ -2,33 +2,53 @@
   {
     "id": "demo-open-data-seance",
     "title": "Open Data Séance",
-    "summary": "A hands-on workshop where students clean, join and chart public campus data to spot how shared spaces are used, then present one finding each.",
+    "summary": "A hands-on workshop where students clean, join and chart public campus data to spot how shared spaces are used, then turn one finding each into a short news story.",
+    "description": "A hands-on workshop where students clean, join and chart public campus data to spot how shared spaces are used, then turn one finding each into a short news story.",
     "format": "workshop",
-    "topic": "Open data analysis",
-    "associationIds": ["ghoul", "ai-scream", "ghost-press"]
+    "topic": "Open data analysis for campus reporting",
+    "associationIds": ["ghoul", "ghost-press"],
+    "contributions": [
+      { "associationId": "ghoul", "role": "Shares computing knowledge, showing members how to clean and join open datasets with free software, Linux tools included." },
+      { "associationId": "ghost-press", "role": "Brings independent student journalism: members help turn each finding into a clear story for the campus newspaper." }
+    ]
   },
   {
     "id": "demo-ai-on-trial",
     "title": "AI on Trial",
     "summary": "Two teams argue for and against AI tools in coursework before a student jury, with a short briefing on academic integrity rules.",
+    "description": "Two teams argue for and against AI tools in coursework before a student jury, with a short briefing on academic integrity rules.",
     "format": "mock-trial",
     "topic": "Ethics of artificial intelligence",
-    "associationIds": ["iuris-mortis", "dead-bate", "innovamp-ai"]
+    "associationIds": ["iuris-mortis", "dead-bate"],
+    "contributions": [
+      { "associationId": "iuris-mortis", "role": "Promotes law and legal careers: members give the briefing on rules and help frame the case for the jury." },
+      { "associationId": "dead-bate", "role": "Trains communication and critical thinking: members coach both teams and run the calm clash of ideas." }
+    ]
   },
   {
     "id": "demo-green-campus-hackathon",
     "title": "Green Campus Hackathon",
-    "summary": "A weekend to prototype ideas that cut energy and paper use on campus, with mentors from several degrees and a pitch to a mixed panel.",
+    "summary": "A weekend to prototype ideas that cut energy and paper use on campus, with mentors from computing and a pitch to a mixed panel.",
+    "description": "A weekend to prototype ideas that cut energy and paper use on campus, with mentors from computing and a pitch to a mixed panel.",
     "format": "hackathon",
     "topic": "Sustainability and technology",
-    "associationIds": ["frankenstart", "i2crypt", "fang-finance"]
+    "associationIds": ["frankenstart", "i2crypt"],
+    "contributions": [
+      { "associationId": "frankenstart", "role": "Runs entrepreneurship workshops: members help teams shape each idea into a startup pitch for the panel." },
+      { "associationId": "i2crypt", "role": "Brings workshops and competitions in robotics, AI and computing: members mentor the teams building the prototypes." }
+    ]
   },
   {
     "id": "demo-rockets-from-the-crypt",
     "title": "Rockets from the Crypt",
     "summary": "A talk on how student teams design, test and launch small rockets, followed by a Q&A on joining a project without prior experience.",
+    "description": "A talk on how student teams design, test and launch small rockets, followed by a Q&A on joining a project without prior experience.",
     "format": "talk",
     "topic": "Student aerospace projects",
-    "associationIds": ["ad-monstra", "graveyard-talks"]
+    "associationIds": ["ad-monstra", "graveyard-talks"],
+    "contributions": [
+      { "associationId": "ad-monstra", "role": "Runs aerospace team projects: members present the aerodynamics, structures, avionics and propulsion work behind each rocket." },
+      { "associationId": "graveyard-talks", "role": "Organises talks and events on technology and design: members host the session and moderate the Q&A." }
+    ]
   }
 ]

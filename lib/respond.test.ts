@@ -46,12 +46,21 @@ describe("persistResponse", () => {
     expect(rpcCalls).toEqual(["respond_to_creature c1/ghoul/accepted"]);
   });
 
+  it("writes for an anonymous session acting as the association", async () => {
+    const { client, rpcCalls } = fakeClient({
+      user: { id: "a", is_anonymous: true },
+      memberOf: ["ghoul"],
+    });
+    expect(await persistResponse(client, "c1", "ghoul", "declined")).toEqual({ ok: true });
+    expect(rpcCalls).toEqual(["respond_to_creature c1/ghoul/declined"]);
+  });
+
   it("refuses students and other associations' authors without writing", async () => {
     const anon = fakeClient({ user: { id: "a", is_anonymous: true } });
     expect(await persistResponse(anon.client, "c1", "ghoul", "accepted")).toEqual({
       ok: false,
-      code: "no_session",
-      message: STITCH_ERROR_COPY.no_session,
+      code: "not_author",
+      message: STITCH_ERROR_COPY.not_author,
     });
     expect(anon.rpcCalls).toEqual([]);
 

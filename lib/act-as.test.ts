@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { persistActAs, toAssociationArg, type ActAsClient } from "./act-as";
+
+const IDS = ["ghoul", "ad-monstra"];
+
+describe("toAssociationArg", () => {
+  it("maps student to null and known ids to themselves", () => {
+    expect(toAssociationArg("student", IDS)).toBeNull();
+    expect(toAssociationArg("ghoul", IDS)).toBe("ghoul");
+  });
+  it("rejects unknown, empty and non-string values", () => {
+    for (const v of ["nope", "", undefined, null, 5, {}, "a\nb"]) {
+      expect(toAssociationArg(v, IDS)).toBeUndefined();
+    }
+  });
+});
+
+function fake(opts: {
+  user?: boolean;
+  signInError?: boolean;
+  rpcError?: string;
+}) {
+  const calls: string[] = [];
+  const client: ActAsClient = {
+    auth: {
+      getUser: async () => ({ data: { user: opts.user ? { id: "u" } : null } }),
+      signInAnonymously: async () => {
+        calls.push("signIn");
+        return opts.signInError
+          ? { data: { session: null }, error: { message: "x" } }
+          : { data: { session: {} }, error: null };
+      },
+    },
+    rpc: async (_fn, args) => {
+      calls.push(`rpc:${args.p_association}`);
+      return { error: opts.rpcError ? { message: opts.rpcError } : null };
+    },
+  };
+  return { client, calls };
+}
+
+describe("persistActAs", () => {
+  it("calls act_as with the existing session", async () => {
+    const { client, calls } = fake({ user: true });
+    expect(await persistActAs(client, "ghoul")).toEqual({ ok: true });
+    expect(calls).toEqual(["rpc:ghoul"]);
+  });
+  it("starts an anonymous session first when there is none", async () => {
+    const { client, calls } = fake({});
+    expect((await persistActAs(client, null)).ok).toBe(true);
+    expect(calls).toEqual(["signIn", "rpc:null"]);
+  });
+  it("reports no_session when sign-in fails, without calling the rpc", async () => {
+    const { client, calls } = fake({ signInError: true });
+    const quiet = console.error;
+    console.error = () => {};
+    const r = await persistActAs(client, "ghoul");
+    console.error = quiet;
+    expect(r).toMatchObject({ ok: false, code: "no_session" });
+    expect(calls).toEqual(["signIn"]);
+  });
+  it("maps database errors to typed codes", async () => {
+    expect(
+      await persistActAs(fake({ user: true, rpcError: "not_found" }).client, "x"),
+    ).toMatchObject({ code: "not_found" });
+  });
+});

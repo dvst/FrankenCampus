@@ -1,0 +1,103 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.9rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.legend {
+  padding: 0;
+  margin-bottom: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.chip {
+  padding: 0.35rem 0.85rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+/* Selected chips get a check mark, a thick border and a fill, not colour only. */
+.chip[aria-pressed="true"] {
+  border-width: 3px;
+  border-color: var(--primary);
+  background: var(--surface-2);
+  font-weight: 700;
+}
+.chip:focus-visible,
+.textarea:focus-visible,
+.submit:focus-visible,
+.toggle input:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.label {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 0.5rem 0.6rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+.counter {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.toggle {
+  font-size: 0.9rem;
+}
+.help {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.actions {
+  display: flex;
+}
+.submit {
+  padding: 0.45rem 1.2rem;
+  border: var(--outline-thin);
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.messages {
+  min-height: 1.2rem;
+}
+.done {
+  margin: 0;
+  color: var(--success);
+  font-size: 0.9rem;
+}
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+}

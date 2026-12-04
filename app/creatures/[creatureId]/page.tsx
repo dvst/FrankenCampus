@@ -1,11 +1,17 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
+import {
+  CREATURE_MORPH_CLASS,
+  creatureTransitionName,
+} from "@/lib/view-transition";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { CreatureDetailSkeleton } from "@/app/components/Skeleton";
 import AliveFlash from "@/app/components/AliveFlash";
 import AssociationBadge from "@/app/components/AssociationBadge";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
+import Comments, { CommentsFallback } from "@/app/components/Comments";
 import Creature from "@/app/components/Creature";
+import CreatureDetails from "@/app/components/CreatureDetails";
 import StatusPill from "@/app/components/StatusPill";
 import StatusStepper from "@/app/components/StatusStepper";
 import NextStep, { NextStepFallback } from "@/app/components/NextStep";
@@ -21,6 +27,7 @@ import {
 import { CREATURES_CRUMB, HOME_CRUMB } from "@/lib/nav";
 import { getAssociations, getDegree } from "@/lib/static-data";
 import { progressText } from "@/lib/progress";
+import { displayAssociations } from "@/lib/creatures";
 import styles from "./page.module.css";
 
 export default function CreaturePage({
@@ -53,9 +60,11 @@ async function CreatureContent({
 
   const associations = getAssociations();
   const progress = progressText(creature.status, creature.votes, threshold);
-  const linked = associations.filter((a) =>
-    creature.associationIds.includes(a.id),
-  );
+  // Legacy creatures with 3 associations show only the first two (req 2.5).
+  const shownIds = displayAssociations(creature);
+  const linked = shownIds
+    .map((id) => associations.find((a) => a.id === id))
+    .filter((a): a is (typeof associations)[number] => a !== undefined);
 
   // Creatures are listed per degree, so the trail goes through the first one.
   const degree = creature.degreeIds
@@ -74,16 +83,22 @@ async function CreatureContent({
       {/* Key moment (requirement 7.4): an alive creature flashes once when
           its page is shown, and when it turns alive while the page is open. */}
       <AliveFlash status={creature.status} flashOnMount>
-        <Creature
-          id={creature.id}
-          associationIds={creature.associationIds}
-          name={creature.title}
-          size={160}
-        />
+        <ViewTransition
+          name={creatureTransitionName(creature.id)}
+          share={CREATURE_MORPH_CLASS}
+          default="none"
+        >
+          <Creature
+            id={creature.id}
+            associationIds={creature.associationIds}
+            name={creature.title}
+            size={160}
+          />
+        </ViewTransition>
       </AliveFlash>
       <h1>{creature.title}</h1>
       <p className={styles.meta}>
-        {creature.format} · {creature.topic} <StatusPill status={creature.status} />
+        {creature.format} <StatusPill status={creature.status} />
       </p>
       <StatusStepper status={creature.status} />
       {/* Role-aware wording streams in; students see the same text at once. */}
@@ -93,7 +108,7 @@ async function CreatureContent({
           associationIds={creature.associationIds}
         />
       </Suspense>
-      <p>{creature.summary}</p>
+      <CreatureDetails creature={creature} associations={associations} />
       <VoteButton
         creatureId={creature.id}
         initialCount={creature.votes}
@@ -123,6 +138,13 @@ async function CreatureContent({
           </li>
         ))}
       </ul>
+      {/* Comments (Phase 7, requirement 4.1); the viewer's role streams in. */}
+      <Suspense fallback={<CommentsFallback />}>
+        <Comments
+          creatureId={creature.id}
+          associationIds={creature.associationIds}
+        />
+      </Suspense>
     </>
   );
 }

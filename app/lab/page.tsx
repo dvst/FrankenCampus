@@ -9,7 +9,7 @@ export default function LabPage() {
       <Breadcrumbs items={[HOME_CRUMB, { label: LAB_CRUMB.label }]} />
       <h1>Student lab</h1>
       <p>
-        Combine 2 or 3 associations, pick your degree and describe what you want
+        Combine exactly 2 associations, pick your degree and describe what you want
         to practise. The lab will stitch one creature for others to vote on.
       </p>
       <LabContent />
@@ -24,10 +24,7 @@ function LabContent() {
   const degrees = getDegrees();
   return (
     <LabForm
-      associations={associations.map((a) => ({
-        id: a.id,
-        name: a.name,
-      }))}
+      associations={associations}
       degrees={degrees.map((d) => ({ id: d.id, name: d.name }))}
     />
   );

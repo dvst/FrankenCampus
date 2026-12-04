@@ -1,0 +1,78 @@
+.item {
+  list-style: none;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+}
+/* Highlighted next step: thicker accent border, raised background and a text
+   label, so it never relies on colour alone. */
+.nextStep {
+  border: 3px solid var(--primary);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-sm);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+.pin {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.alias {
+  font-size: 0.95rem;
+}
+.tag {
+  padding: 0.05rem 0.5rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+.time {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.body {
+  margin: 0.45rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hideWrap {
+  margin-left: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+}
+.hide {
+  padding: 0.2rem 0.7rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.hide:hover:not(:disabled) {
+  border-color: var(--fg);
+}
+.hide:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.hide:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.error {
+  color: var(--danger);
+  font-size: 0.8rem;
+}

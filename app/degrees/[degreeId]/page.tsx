@@ -11,6 +11,7 @@ import {
   getMyVotedCreatureIds,
   getVoteThreshold,
 } from "@/lib/queries";
+import { getCommentCounts } from "@/lib/comments-queries";
 import { EMPTY_COPY } from "@/lib/copy";
 import { CREATURES_CRUMB, HOME_CRUMB } from "@/lib/nav";
 import { getAssociations, getDegree } from "@/lib/static-data";
@@ -46,6 +47,13 @@ async function DegreeContent({
     getVoteThreshold(),
     getMyVotedCreatureIds(),
   ]);
+  // One grouped query for the whole list. A failure only hides the counts.
+  let counts: Record<string, number> | null = null;
+  try {
+    counts = await getCommentCounts(feed.map((c) => c.id));
+  } catch (err) {
+    console.error("Comment counts failed to load:", err);
+  }
 
   return (
     <>
@@ -69,6 +77,7 @@ async function DegreeContent({
                 creature={c}
                 voted={votedIds.has(c.id)}
                 threshold={threshold}
+                commentCount={counts?.[c.id]}
                 associations={associations.filter((a) =>
                   c.associationIds.includes(a.id),
                 )}

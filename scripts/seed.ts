@@ -10,7 +10,12 @@ import { createClient } from "@supabase/supabase-js";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { validateCreatures } from "../lib/validate-data";
+import {
+  validateAssociationProfiles,
+  validateCreatures,
+  validatePairCreatures,
+  type PairCreatureData,
+} from "../lib/validate-data";
 import type { Association, Creature, Degree } from "../lib/types";
 
 function readJson<T>(file: string): T {
@@ -33,7 +38,13 @@ async function main() {
   const degrees = readJson<Degree[]>("degrees.json");
   const creatures = readJson<Creature[]>("creatures.json");
 
-  const errors = validateCreatures(creatures, associations, degrees);
+  const demoCreatures = readJson<PairCreatureData[]>("demo-creatures.json");
+
+  const errors = [
+    ...validateAssociationProfiles(associations),
+    ...validateCreatures(creatures, associations, degrees),
+    ...validatePairCreatures(demoCreatures, associations),
+  ];
   if (errors.length > 0) {
     fail(`data validation failed:\n  - ${errors.join("\n  - ")}`);
   }
@@ -129,6 +140,8 @@ async function main() {
     summary: c.summary,
     format: c.format,
     topic: c.topic,
+    // Phase 7: creatures that are not a pair are legacy (migration 9 trigger).
+    legacy: c.associationIds.length !== 2,
   });
   await upsert(
     "creatures",

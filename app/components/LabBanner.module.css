@@ -54,7 +54,7 @@
   display: inline-block;
   padding: 0 0.4rem;
   border-radius: 4px;
-  background: var(--accent);
+  background: var(--primary);
   color: var(--on-accent);
   font-size: 0.75rem;
   font-weight: 700;
@@ -76,7 +76,7 @@
 .primary {
   border: var(--outline-thin);
   box-shadow: var(--shadow-sm);
-  background: var(--accent);
+  background: var(--primary);
   color: var(--on-accent);
 }
 .primary:disabled {

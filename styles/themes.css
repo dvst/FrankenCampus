@@ -1,0 +1,117 @@
+/* Each theme sets the same variables. Keep values in sync with scripts/check-contrast.mjs and lib/themes.ts.
+   Specificity: html[data-theme] beats :root in app/globals.css whatever the stylesheet order.
+   --accent is the secondary highlight (same as --orange); --primary is the main action colour (legacy --acid).
+   --shadow-color is the offset-shadow colour; --shadow itself is the composite defined in globals.css. */
+:root, html[data-theme="lab-night"] {
+  --bg: #0E0B16; --surface: #1A1530; --surface-2: #241D42;
+  --text: #F3F0FF; --muted: #B9B2D6; --primary: #A3E635;
+  --on-primary: #0E0B16; --accent: #FB923C; --on-accent: #0E0B16;
+  --orange: #FB923C; --purple: #BA7FF5; --pink: #F368AD;
+  --ink: #000000; --shadow-color: #000000; --danger: #FB7185;
+  --ok: #A3E635; --success: #1FB250; --info: #4D9CF6;
+  --info-bg: #1A294D; --success-bg: #153723; --warn-bg: #3D250F;
+  --moon: #F3E6BD; --moon-shade: #E2D09A; --border: #4D4768;
+  --border-strong: #817C97; --glow: rgba(163,230,53,.18);
+  color-scheme: dark;
+}
+html[data-theme="ghost-mist"] {
+  --bg: #F6F7FB; --surface: #FFFFFF; --surface-2: #ECEEF7;
+  --text: #1B1B2F; --muted: #4B4D66; --primary: #6D28D9;
+  --on-primary: #FFFFFF; --accent: #C2410C; --on-accent: #FFFFFF;
+  --orange: #C2410C; --purple: #8F30EE; --pink: #CB106E;
+  --ink: #1B1B2F; --shadow-color: #1B1B2F; --danger: #BE123C;
+  --ok: #15803D; --success: #157937; --info: #0B67D0;
+  --info-bg: #E3EEFC; --success-bg: #E0F5E7; --warn-bg: #FDF3E2;
+  --moon: #F3E6BD; --moon-shade: #E2D09A; --border: #C2C4CF;
+  --border-strong: #8E8F9D; --glow: rgba(109,40,217,.12);
+  color-scheme: light;
+}
+html[data-theme="pumpkin"] {
+  --bg: #1C0F05; --surface: #2D1808; --surface-2: #3D220D;
+  --text: #FFF3E6; --muted: #E3C9AE; --primary: #FF7A00;
+  --on-primary: #1C0F05; --accent: #FFC857; --on-accent: #1C0F05;
+  --orange: #FFC857; --purple: #BA7FF5; --pink: #F368AD;
+  --ink: #000000; --shadow-color: #000000; --danger: #FF8FA3;
+  --ok: #B5E48C; --success: #1FB250; --info: #4D9CF6;
+  --info-bg: #1A294D; --success-bg: #153723; --warn-bg: #3D250F;
+  --moon: #F3E6BD; --moon-shade: #E2D09A; --border: #644C38;
+  --border-strong: #94806F; --glow: rgba(255,122,0,.2);
+  color-scheme: dark;
+}
+html[data-theme="dracula"] {
+  --bg: #282A36; --surface: #343746; --surface-2: #414558;
+  --text: #F8F8F2; --muted: #C8CAD8; --primary: #BD93F9;
+  --on-primary: #1E1F29; --accent: #50FA7B; --on-accent: #1E1F29;
+  --orange: #50FA7B; --purple: #CEA3F8; --pink: #F798C7;
+  --ink: #111218; --shadow-color: #111218; --danger: #FF8080;
+  --ok: #50FA7B; --success: #25D15E; --info: #81B9F8;
+  --info-bg: #1A294D; --success-bg: #153723; --warn-bg: #3D250F;
+  --moon: #F3E6BD; --moon-shade: #E2D09A; --border: #666977;
+  --border-strong: #93969D; --glow: rgba(189,147,249,.2);
+  color-scheme: dark;
+}
+html[data-theme="slime"] {
+  --bg: #060D06; --surface: #0F1B10; --surface-2: #17281A;
+  --text: #E8FFE8; --muted: #A9CFAB; --primary: #39FF14;
+  --on-primary: #060D06; --accent: #C6FF00; --on-accent: #060D06;
+  --orange: #C6FF00; --purple: #BA7FF5; --pink: #F368AD;
+  --ink: #000000; --shadow-color: #000000; --danger: #FF6B9A;
+  --ok: #39FF14; --success: #1FB250; --info: #4D9CF6;
+  --info-bg: #1A294D; --success-bg: #153723; --warn-bg: #3D250F;
+  --moon: #F3E6BD; --moon-shade: #E2D09A; --border: #415343;
+  --border-strong: #758977; --glow: rgba(57,255,20,.16);
+  color-scheme: dark;
+}
+html[data-theme="blood-moon"] {
+  --bg: #12060A; --surface: #240B12; --surface-2: #33111B;
+  --text: #FFE9EC; --muted: #E3B5BD; --primary: #FB7185;
+  --on-primary: #12060A; --accent: #FDBA74; --on-accent: #12060A;
+  --orange: #FDBA74; --purple: #BA7FF5; --pink: #F368AD;
+  --ink: #000000; --shadow-color: #000000; --danger: #FDA4AF;
+  --ok: #86EFAC; --success: #1FB250; --info: #4D9CF6;
+  --info-bg: #1A294D; --success-bg: #153723; --warn-bg: #3D250F;
+  --moon: #F3E6BD; --moon-shade: #E2D09A; --border: #5C3C45;
+  --border-strong: #8F7279; --glow: rgba(225,29,72,.22);
+  color-scheme: dark;
+}
+html[data-theme="candy-corn"] {
+  --bg: #FFF8E1; --surface: #FFFFFF; --surface-2: #FFEFC2;
+  --text: #3B2300; --muted: #6B4A12; --primary: #B45309;
+  --on-primary: #FFFFFF; --accent: #C2410C; --on-accent: #FFFFFF;
+  --orange: #C2410C; --purple: #8F30EE; --pink: #CB106E;
+  --ink: #3B2300; --shadow-color: #3B2300; --danger: #B91C1C;
+  --ok: #3F6212; --success: #157937; --info: #0B67D0;
+  --info-bg: #E3EEFC; --success-bg: #E0F5E7; --warn-bg: #FDF3E2;
+  --moon: #F3E6BD; --moon-shade: #E2D09A; --border: #D8C69B;
+  --border-strong: #A7936B; --glow: rgba(245,158,11,.2);
+  color-scheme: light;
+}
+html[data-theme="midnight-bat"] {
+  --bg: #0A1024; --surface: #141C3A; --surface-2: #1D2850;
+  --text: #E6EBFF; --muted: #AEB8DE; --primary: #818CF8;
+  --on-primary: #0A1024; --accent: #38BDF8; --on-accent: #0A1024;
+  --orange: #38BDF8; --purple: #BA7FF5; --pink: #F368AD;
+  --ink: #000000; --shadow-color: #000000; --danger: #FB7185;
+  --ok: #4ADE80; --success: #1FB250; --info: #4D9CF6;
+  --info-bg: #1A294D; --success-bg: #153723; --warn-bg: #3D250F;
+  --moon: #F3E6BD; --moon-shade: #E2D09A; --border: #454F73;
+  --border-strong: #77809F; --glow: rgba(129,140,248,.2);
+  color-scheme: dark;
+}
+html[data-theme="mummy"] {
+  --bg: #F1E7D0; --surface: #FBF5E6; --surface-2: #E8DABA;
+  --text: #2B2416; --muted: #5A4A2E; --primary: #8B5E34;
+  --on-primary: #FFFFFF; --accent: #9A3F08; --on-accent: #FFFFFF;
+  --orange: #9A3F08; --purple: #8217EC; --pink: #B70F63;
+  --ink: #2B2416; --shadow-color: #2B2416; --danger: #9F1239;
+  --ok: #3F6212; --success: #136C31; --info: #0A5CB9;
+  --info-bg: #E3EEFC; --success-bg: #E0F5E7; --warn-bg: #FDF3E2;
+  --moon: #F3E6BD; --moon-shade: #E2D09A; --border: #C2B699;
+  --border-strong: #938870; --glow: rgba(139,94,52,.16);
+  color-scheme: light;
+}
+/* Legacy names used by existing components, mapped to the theme. */
+html[data-theme] {
+  --fg: var(--text);
+  --acid: var(--primary);
+}

@@ -2,7 +2,8 @@
 import associationsJson from "../data/associations.json";
 import degreesJson from "../data/degrees.json";
 import degreesMetaJson from "../data/degrees-meta.json";
-import type { Association, Degree, DegreeMeta } from "./types";
+import { localizeAssociation, localizeDegree } from "./i18n-data";
+import type { Association, ContentLocale, Degree, DegreeMeta } from "./types";
 
 // Degrees and associations are imported from /data at build time instead of
 // being read from Supabase (requirement 1.1). The seed script writes the same
@@ -42,12 +43,20 @@ function toAssociation(a: AssociationEntry): Association {
   };
 }
 
-export function getDegrees(): Degree[] {
-  return [...DEGREES];
+/**
+ * Every degree, sorted by name in `locale` (Phase 8, req 5.1: Spanish names,
+ * campus, courses and topics come from lib/i18n-data.ts). English by default.
+ */
+export function getDegrees(locale: ContentLocale = "en"): Degree[] {
+  if (locale === "en") return [...DEGREES];
+  return DEGREES.map((d) => localizeDegree(d, locale)).sort((a, b) =>
+    a.name.localeCompare(b.name, locale),
+  );
 }
 
-export function getDegree(id: string): Degree | null {
-  return DEGREE_BY_ID.get(id) ?? null;
+export function getDegree(id: string, locale: ContentLocale = "en"): Degree | null {
+  const degree = DEGREE_BY_ID.get(id);
+  return degree ? localizeDegree(degree, locale) : null;
 }
 
 /** Identity of one degree (icon, colour, code…), or null for unknown ids. */
@@ -62,10 +71,15 @@ export function getDegreesMeta(): Record<string, DegreeMeta> {
   );
 }
 
+/**
+ * Associations in file order. `locale` gives the profile texts in that
+ * language (names never change); English by default.
+ */
 export function getAssociations(
-  options: { matchableOnly?: boolean } = {},
+  options: { matchableOnly?: boolean; locale?: ContentLocale } = {},
 ): Association[] {
+  const locale = options.locale ?? "en";
   return ASSOCIATIONS.filter(
     (a) => !options.matchableOnly || a.matchable !== false,
-  ).map(toAssociation);
+  ).map((a) => localizeAssociation(toAssociation(a), locale));
 }

@@ -75,7 +75,8 @@ export async function suggestAction(input: unknown): Promise<SuggestResult> {
     )
       ? "judge"
       : "friend";
-    const degree = getDegree(degreeId)!;
+    // Degree and associations in the active language for the prompt (req 9.8).
+    const degree = getDegree(degreeId, locale)!;
     const globalCap = readLabLimits().globalCap;
 
     const admin = createAdminClient();
@@ -105,7 +106,7 @@ export async function suggestAction(input: unknown): Promise<SuggestResult> {
     }
     const { attemptId, remaining } = reservation;
 
-    const associations = getAssociations({ matchableOnly: true });
+    const associations = getAssociations({ matchableOnly: true, locale });
     let suggestions: Suggestion[];
     let source: SuggestionSource = "model";
     try {
@@ -140,7 +141,7 @@ export async function suggestAction(input: unknown): Promise<SuggestResult> {
         return suggestError("invalid_output", { remaining });
       }
       // Requirement 9.9: the demo vault answers with 3 pairs for this idea.
-      suggestions = buildDemoSuggestions({ idea, degreeId });
+      suggestions = buildDemoSuggestions({ idea, degreeId, locale });
       source = "demo";
     }
 

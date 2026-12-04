@@ -12,7 +12,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   validateAssociationProfiles,
+  validateAssociationTranslations,
+  validateCreatureTranslations,
   validateCreatures,
+  validateDegreeTranslations,
   validatePairCreatures,
   type PairCreatureData,
 } from "../lib/validate-data";
@@ -39,11 +42,24 @@ async function main() {
   const creatures = readJson<Creature[]>("creatures.json");
 
   const demoCreatures = readJson<PairCreatureData[]>("demo-creatures.json");
+  // Phase 8 (req 5.1): Spanish texts. Associations, degrees and demo
+  // creatures are read by the app from /data; seed creatures get theirs in
+  // creatures.i18n below (migration 20250101000020 must run first).
+  const associationsEs = readJson<Record<string, Record<string, unknown>>>("i18n/associations.es.json");
+  const degreesEs = readJson<Parameters<typeof validateDegreeTranslations>[1]>("i18n/degrees.es.json");
+  const creaturesEs = readJson<Record<string, { title: string; summary: string; topic: string }>>(
+    "i18n/creatures.es.json",
+  );
+  const demoCreaturesEs = readJson<Record<string, Record<string, unknown>>>("i18n/demo-creatures.es.json");
 
   const errors = [
     ...validateAssociationProfiles(associations),
     ...validateCreatures(creatures, associations, degrees),
     ...validatePairCreatures(demoCreatures, associations),
+    ...validateAssociationTranslations(associations, associationsEs),
+    ...validateDegreeTranslations(degrees, degreesEs),
+    ...validateCreatureTranslations(creatures, creaturesEs),
+    ...validateCreatureTranslations(demoCreatures, demoCreaturesEs),
   ];
   if (errors.length > 0) {
     fail(`data validation failed:\n  - ${errors.join("\n  - ")}`);
@@ -134,15 +150,21 @@ async function main() {
   if (existingError) fail(`creatures: ${existingError.message}`);
   const existingIds = new Set((existing ?? []).map((r: { id: string }) => r.id));
 
-  const base = (c: Creature) => ({
-    id: c.id,
-    title: c.title,
-    summary: c.summary,
-    format: c.format,
-    topic: c.topic,
-    // Phase 7: creatures that are not a pair are legacy (migration 9 trigger).
-    legacy: c.associationIds.length !== 2,
-  });
+  const base = (c: Creature) => {
+    const es = creaturesEs[c.id];
+    return {
+      id: c.id,
+      title: c.title,
+      summary: c.summary,
+      format: c.format,
+      topic: c.topic,
+      // Phase 7: creatures that are not a pair are legacy (migration 9 trigger).
+      legacy: c.associationIds.length !== 2,
+      // Phase 8: English base columns, Spanish in i18n (validated above).
+      source_locale: "en",
+      i18n: { es: { title: es.title, summary: es.summary, topic: es.topic } },
+    };
+  };
   await upsert(
     "creatures",
     creatures.filter((c) => existingIds.has(c.id)).map(base),

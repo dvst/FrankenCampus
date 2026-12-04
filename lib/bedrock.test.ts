@@ -11,7 +11,10 @@ import {
   TEMPERATURE,
   SYSTEM_PROMPT,
   buildConverseInput,
+  buildTranslateConverseInput,
   buildUserPrompt,
+  labSystemPrompt,
+  translationCheck,
   describeAssociation,
   jsonObjectCheck,
   labOutputCheck,
@@ -372,3 +375,38 @@ describe("prompt (3.1, 3.2)", () => {
     expect(SYSTEM_PROMPT).toContain("Do not just repeat the idea");
   });
 });
+
+// Phase 8 (req 5.3, 9.8): the manual lab writes in the visitor's language, and
+// the translation call uses max_tokens 800 and checks ids and words.
+describe("languages and translation", () => {
+  it("writes the manual lab output in the active language (Spanish by default, as in Phase 7)", () => {
+    expect(labSystemPrompt("en")).toContain("reason in English.");
+    expect(labSystemPrompt("es")).toBe(SYSTEM_PROMPT);
+    expect(SYSTEM_PROMPT).toContain("reason in Spanish.");
+    const en = buildConverseInput(MAIN, { associations: [], topic: "x", locale: "en" });
+    expect(en.system?.[0]).toEqual({ text: labSystemPrompt("en") });
+    const legacy = buildConverseInput(MAIN, { associations: [], topic: "x" });
+    expect(legacy.system?.[0]).toEqual({ text: SYSTEM_PROMPT });
+  });
+
+  it("builds the translation request with max_tokens 800 and a low temperature", () => {
+    const req = buildTranslateConverseInput(MAIN, { system: "S", user: "U" });
+    expect(req.inferenceConfig).toEqual({ maxTokens: 800, temperature: 0.2 });
+    expect(req.system).toEqual([{ text: "S" }]);
+  });
+
+  it("accepts a fenced translation and rejects one that changes the ids", () => {
+    const source = {
+      title: "T",
+      summary: "S",
+      topic: "X",
+      contributions: [{ associationId: "ghoul", role: "R" }],
+    };
+    const check = translationCheck(source);
+    const ok = '```json\n{"title":"A","summary":"B","topic":"C","contributions":[{"associationId":"ghoul","role":"D"}]}\n```';
+    expect(check(ok)).toMatchObject({ ok: true, value: { title: "A" } });
+    const moved = '{"title":"A","summary":"B","topic":"C","contributions":[{"associationId":"isa","role":"D"}]}';
+    expect(check(moved)).toEqual({ ok: false, reason: "contributions-mismatch" });
+  });
+});
+

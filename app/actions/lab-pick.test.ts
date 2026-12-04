@@ -19,6 +19,9 @@ const db = vi.hoisted(() => ({
   userId: "user-1" as string | null,
 }));
 const updateTag = vi.hoisted(() => vi.fn());
+// Phase 8 (req 5.3): the translation after the pick, instead of Bedrock.
+const translate = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/bedrock", () => ({ translateCreatureTexts: translate }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ updateTag, revalidateTag: vi.fn() }));
@@ -57,8 +60,16 @@ vi.mock("@/lib/supabase/admin", () => {
         return { data: hits[0] ? { ...hits[0] } : null, error: null };
       }
       if (table === "creatures") {
-        if (op === "insert") db.creatures.push(body as Row);
+        // Column defaults of migration 20250101000020.
+        if (op === "insert") {
+          db.creatures.push({ i18n: {}, i18n_attempts: 0, i18n_attempted_at: null, ...(body as Row) });
+        }
         if (op === "delete") db.creatures = db.creatures.filter((r) => !matches(r, filters));
+        if (op === "update") {
+          const hits = db.creatures.filter((r) => matches(r, filters));
+          for (const r of hits) Object.assign(r, body);
+          return { data: hits[0] ? { id: hits[0].id } : null, error: null };
+        }
         return { data: null, error: null };
       }
       if (table === "creature_degrees" || table === "creature_associations") {
@@ -123,6 +134,13 @@ beforeEach(() => {
   db.failLinks = false;
   db.userId = "user-1";
   updateTag.mockReset();
+  translate.mockReset();
+  translate.mockImplementation(async (texts: { title: string; summary: string; topic: string; contributions: { associationId: string }[] }) => ({
+    title: `ES ${texts.title}`,
+    summary: `ES ${texts.summary}`,
+    topic: `ES ${texts.topic}`,
+    contributions: texts.contributions.map((c) => ({ associationId: c.associationId, role: "rol" })),
+  }));
 });
 
 const touchedAttempts = () => db.ops.some((o) => o.startsWith("lab_attempts."));
@@ -258,5 +276,49 @@ describe("pickAction", () => {
     const retry = await pickAction({ suggestionSetId: SET_ID, index: 0 });
     expect(retry).toMatchObject({ ok: true, published: true });
     expect(db.creatures).toHaveLength(1);
+  });
+
+  // Phase 8, requirement 5.3.
+  it("translates the picked creature once into the other language, in the same attempt", async () => {
+    addSet();
+    const res = await pickAction({ suggestionSetId: SET_ID, index: 0 });
+    expect(res).toMatchObject({ ok: true, published: true });
+    expect(translate).toHaveBeenCalledTimes(1);
+    const [texts, from, to] = translate.mock.calls[0];
+    expect([from, to]).toEqual(["en", "es"]);
+    expect(texts).toMatchObject({ title: SUGGESTIONS[0].title, topic: SUGGESTIONS[0].topic });
+    const [creature] = db.creatures;
+    expect(creature.source_locale).toBe("en");
+    expect(creature.i18n).toMatchObject({ es: { title: `ES ${SUGGESTIONS[0].title}` } });
+    expect(creature.i18n_attempts).toBe(1);
+    // The cache is expired after the translation is saved.
+    expect(updateTag).toHaveBeenCalledWith("creatures");
+    expect(touchedAttempts()).toBe(false);
+  });
+
+  it("writes the creature in the language of the set and translates into English", async () => {
+    addSet({ locale: "es" });
+    await pickAction({ suggestionSetId: SET_ID, index: 0 });
+    expect(db.creatures[0].source_locale).toBe("es");
+    expect(translate.mock.calls[0].slice(1, 3)).toEqual(["es", "en"]);
+    expect(db.creatures[0].i18n).toHaveProperty("en");
+  });
+
+  it("still publishes when the translation fails, for a later retry", async () => {
+    addSet();
+    translate.mockRejectedValue(new Error("model down"));
+    const res = await pickAction({ suggestionSetId: SET_ID, index: 0 });
+    expect(res).toMatchObject({ ok: true, published: true });
+    expect(db.creatures).toHaveLength(1);
+    expect(db.creatures[0].i18n).toEqual({});
+    expect(db.creatures[0].i18n_attempts).toBe(1);
+    expect(updateTag).toHaveBeenCalledWith("creatures");
+    expect(touchedAttempts()).toBe(false);
+  });
+
+  it("does not translate a demo pick (it is never saved)", async () => {
+    addSet({ payload: { version: SUGGESTION_PAYLOAD_VERSION, source: "demo", suggestions: SUGGESTIONS } });
+    await pickAction({ suggestionSetId: SET_ID, index: 0 });
+    expect(translate).not.toHaveBeenCalled();
   });
 });

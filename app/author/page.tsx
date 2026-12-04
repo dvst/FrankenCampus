@@ -7,7 +7,7 @@ import Breadcrumbs from "@/app/components/Breadcrumbs";
 import { AUTHOR_CRUMB, HOME_CRUMB, currentCrumb } from "@/lib/nav";
 import Localized, { STATIC_T } from "@/app/components/Localized";
 import type { Translate } from "@/lib/i18n/format";
-import { getT } from "@/lib/i18n/server";
+import { getLocale, getT } from "@/lib/i18n/server";
 import AuthorGrid from "@/app/components/AuthorGrid";
 import CreatureDrawing from "@/app/components/Creature";
 import StatusStepper from "@/app/components/StatusStepper";
@@ -56,10 +56,11 @@ export default function AuthorPage() {
 
 async function AuthorPanel() {
   await io();
-  const [panel, t] = await Promise.all([getAuthorPanel(), getT()]);
+  const locale = await getLocale();
+  const [panel, t] = await Promise.all([getAuthorPanel(locale), getT()]);
   const accounts = accountsEnabled();
   if (panel.kind === "signed-out" && accounts) redirect("/author/sign-in");
-  const allAssociations = getAssociations();
+  const allAssociations = getAssociations({ locale });
   if (panel.kind === "signed-out" || panel.kind === "not-author") {
     // Demo mode: no invite code. The visitor picks a role with Act as.
     if (!accounts) {

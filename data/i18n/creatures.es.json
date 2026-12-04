@@ -1,0 +1,42 @@
+{
+  "sourdough-sorting": {
+    "title": "Hackathon de Ordenación con Masa Madre",
+    "summary": "Los equipos implementan algoritmos de ordenación y compiten por organizar la cola del horno de una panadería de la forma más eficiente, con premios de bollería para los ganadores.",
+    "topic": "Ordenación"
+  },
+  "otter-sql-clinic": {
+    "title": "Clínica SQL de Datos Abiertos",
+    "summary": "Un taller práctico en el que los estudiantes modelan y consultan un conjunto de datos abiertos real para un proyecto comunitario.",
+    "topic": "Consultas SQL"
+  },
+  "lidar-trail-mapping": {
+    "title": "Jornada de Mapeado de Senderos con Lidar",
+    "summary": "Estudiantes de robótica crean un mapa lidar de un sendero del campus mientras senderistas ayudan a comprobar la accesibilidad de la ruta.",
+    "topic": "Mapeado con lidar"
+  },
+  "singing-pid": {
+    "title": "Controladores PID que Cantan",
+    "summary": "Una charla breve con demostración en la que se ajustan lazos PID para que un motor toque una melodía, uniendo teoría de control y música.",
+    "topic": "Control PID"
+  },
+  "robot-on-trial": {
+    "title": "El Robot a Juicio",
+    "summary": "Un juicio simulado en el que un robot de reparto está acusado de causar un accidente. Estudiantes de Derecho debaten la responsabilidad y estudiantes de robótica explican el sistema.",
+    "topic": "Responsabilidad civil"
+  },
+  "privacy-by-design-moot": {
+    "title": "Simulación de Juicio: Privacidad desde el Diseño",
+    "summary": "Los equipos defienden un caso de protección de datos sobre una app del campus, con estudiantes de Ingeniería Informática como peritos.",
+    "topic": "Protección de datos"
+  },
+  "green-books-talk": {
+    "title": "Libros Verdes: Informar sobre Sostenibilidad",
+    "summary": "Una charla que muestra cómo los informes de sostenibilidad cambian un balance, seguida de un juego de presupuestos con temática de cocina.",
+    "topic": "Informes de sostenibilidad"
+  },
+  "pirate-pitch-jam": {
+    "title": "Pitch Jam Pirata",
+    "summary": "Los estudiantes presentan en 3 minutos una startup basada en una idea de arte digital o de software ante un jurado de compañeros.",
+    "topic": "Pitch de proyectos"
+  }
+}

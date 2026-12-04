@@ -3,11 +3,19 @@ import associations from "../data/associations.json";
 import creatures from "../data/creatures.json";
 import degrees from "../data/degrees.json";
 import degreesMeta from "../data/degrees-meta.json";
+import associationsEs from "../data/i18n/associations.es.json";
+import creaturesEs from "../data/i18n/creatures.es.json";
+import degreesEs from "../data/i18n/degrees.es.json";
+import demoCreatures from "../data/demo-creatures.json";
+import demoCreaturesEs from "../data/i18n/demo-creatures.es.json";
 import type { Association, Creature, Degree, DegreeMeta } from "./types";
 import {
   validateAssociationProfiles,
+  validateAssociationTranslations,
+  validateCreatureTranslations,
   validateCreatures,
   validateDegreeMeta,
+  validateDegreeTranslations,
   validatePairCreatures,
 } from "./validate-data";
 
@@ -18,6 +26,60 @@ const C = creatures as Creature[];
 describe("seed data integrity", () => {
   it("has no invalid creatures", () => {
     expect(validateCreatures(C, A, D)).toEqual([]);
+  });
+});
+
+// Phase 8 (req 5.1): the Spanish files cover every association, degree, seed
+// creature and demo creature.
+describe("Spanish content", () => {
+  it("has a complete Spanish entry for every association, degree and creature", () => {
+    expect(validateAssociationTranslations(A, associationsEs)).toEqual([]);
+    expect(validateDegreeTranslations(D, degreesEs)).toEqual([]);
+    expect(validateCreatureTranslations(C, creaturesEs)).toEqual([]);
+    expect(validateCreatureTranslations(demoCreatures, demoCreaturesEs)).toEqual([]);
+  });
+
+  it("reports a missing association, a missing field and a short activity list", () => {
+    const { ghoul, ...rest } = associationsEs;
+    expect(validateAssociationTranslations(A, rest)).toEqual(["ghoul: missing Spanish entry"]);
+    const broken = {
+      ...associationsEs,
+      ghoul: { ...ghoul, brings: " ", activities: ghoul.activities.slice(1) },
+    };
+    expect(validateAssociationTranslations(A, broken)).toEqual([
+      "ghoul: missing Spanish brings",
+      "ghoul: Spanish activities must match the 3 English ones",
+    ]);
+    expect(validateAssociationTranslations(A, { ...associationsEs, nope: ghoul })).toEqual([
+      "nope: Spanish entry for an unknown association",
+    ]);
+  });
+
+  it("reports degree topics that do not match the English list", () => {
+    const law = degreesEs.law;
+    const broken = {
+      ...degreesEs,
+      law: {
+        ...law,
+        courses: { ...law.courses, "law-civil": { name: "Derecho Civil", topics: ["Contratos"] } },
+      },
+    };
+    expect(validateDegreeTranslations(D, broken)).toEqual([
+      "law/law-civil: Spanish topics must match the 3 English ones",
+    ]);
+  });
+
+  it("reports creature translations without a title or with missing roles", () => {
+    const [first] = demoCreatures;
+    const entry = demoCreaturesEs[first.id as keyof typeof demoCreaturesEs];
+    const broken = {
+      ...demoCreaturesEs,
+      [first.id]: { ...entry, title: "", contributions: entry.contributions.slice(1) },
+    };
+    expect(validateCreatureTranslations(demoCreatures, broken)).toEqual([
+      `${first.id}: missing Spanish title`,
+      `${first.id}: Spanish contributions must have one role per association`,
+    ]);
   });
 });
 

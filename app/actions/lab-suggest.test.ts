@@ -190,6 +190,21 @@ describe("suggestAction", () => {
     expect(attemptInserts()).toBe(1);
   });
 
+  // Phase 8 (req 9.8): Spanish prompt data and a Spanish demo vault.
+  it("sends Spanish association and degree data and falls back to Spanish demo suggestions", async () => {
+    request.locale = "es";
+    send.mockRejectedValue(Object.assign(new Error("down"), { name: "ServiceUnavailableException" }));
+    const res = await suggestAction({ idea: IDEA });
+    const input = send.mock.calls[0][0] as { system: { text: string }[]; messages: { content: { text: string }[] }[] };
+    expect(input.system[0].text).toContain("in Spanish");
+    const user = input.messages[0].content[0].text;
+    expect(user).toMatch(/Degree: (Derecho|Ingeniería|Administración)/);
+    expect(user).toContain("Brings: Herramientas abiertas");
+    expect(res.ok && res.source).toBe("demo");
+    if (!res.ok) return;
+    for (const s of res.suggestions) expect(s.fromYourIdea).toMatch(/^Mantuvimos/);
+  });
+
   it("uses no attempt and calls no model when the table is missing", async () => {
     db.suggestionsTableMissing = true;
     const res = await suggestAction({ idea: IDEA });

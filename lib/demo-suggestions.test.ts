@@ -66,3 +66,29 @@ describe("buildDemoSuggestions", () => {
     expect(buildDemoSuggestions(input)).toEqual(buildDemoSuggestions(input));
   });
 });
+
+// Phase 8, requirement 9.8: the demo vault answers in the active language.
+describe("buildDemoSuggestions in Spanish", () => {
+  const input = { idea: "un juicio simulado sobre robots de reparto", degreeId: "law" };
+
+  it("returns Spanish texts for the same 3 pairs as English, passing the same checks", () => {
+    const en = buildDemoSuggestions(input);
+    const es = buildDemoSuggestions({ ...input, locale: "es" });
+    expect(es.map((s) => pairKey(s.associationIds))).toEqual(en.map((s) => pairKey(s.associationIds)));
+    expect(validateSuggestions({ rejected: false, reason: null, suggestions: es }, {
+      allowedIds: ALLOWED,
+      idea: input.idea,
+    })).toMatchObject({ ok: true });
+    for (const [i, s] of es.entries()) {
+      expect(s.fromYourIdea).toMatch(/^Mantuvimos tu enfoque/);
+      expect(s.title).not.toBe(en[i].title);
+      expect(s.summary).not.toBe(en[i].summary);
+      expect(s.twist).not.toBe(en[i].twist);
+    }
+  });
+
+  it("matches Spanish ideas against the Spanish profiles", () => {
+    const aero = byId.get("ad-monstra")!;
+    expect(keywordScore("cohetes y drones", aero)).toBeGreaterThan(0);
+  });
+});

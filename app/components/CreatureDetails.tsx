@@ -16,6 +16,7 @@ export default function CreatureDetails({
   associations,
   variant = "detail",
   headingId,
+  contentLang,
   t,
 }: {
   creature: Pick<
@@ -28,6 +29,11 @@ export default function CreatureDetails({
   variant?: "card" | "detail";
   /** Unique per page: the card variant is rendered many times in a list. */
   headingId?: string;
+  /**
+   * Language of the creature texts when it differs from the page (Phase 8:
+   * a creature not translated yet is shown in the language it was written in).
+   */
+  contentLang?: string;
   t: Translate;
 }) {
   const rows = creature.contributions.flatMap((c) => {
@@ -45,9 +51,10 @@ export default function CreatureDetails({
         </p>
       )}
       <p className={styles.topic}>
-        <span className={styles.label}>{t("creature.topic")}</span> {creature.topic}
+        <span className={styles.label}>{t("creature.topic")}</span>{" "}
+        <span lang={contentLang}>{creature.topic}</span>
       </p>
-      <p className={isCard ? styles.clamp : styles.description}>
+      <p className={isCard ? styles.clamp : styles.description} lang={contentLang}>
         {creature.description}
       </p>
       {!isCard && (
@@ -55,7 +62,8 @@ export default function CreatureDetails({
           <TwistBox twist={creature.twist} t={t} />
           {creature.fromYourIdea?.trim() && (
             <p className={styles.fromIdea}>
-              <strong>{t("creature.fromYourIdea")}</strong> {creature.fromYourIdea}
+              <strong>{t("creature.fromYourIdea")}</strong>{" "}
+              <span lang={contentLang}>{creature.fromYourIdea}</span>
             </p>
           )}
         </>
@@ -74,7 +82,9 @@ export default function CreatureDetails({
                 />
                 <div>
                   <strong className={styles.name}>{association.name}</strong>
-                  <p className={isCard ? styles.clamp : styles.role}>{role}</p>
+                  <p className={isCard ? styles.clamp : styles.role} lang={contentLang}>
+                    {role}
+                  </p>
                 </div>
               </li>
             ))}

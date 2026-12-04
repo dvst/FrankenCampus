@@ -8,8 +8,10 @@ import {
   normaliseText,
   pickDemoCreature,
   TWIST_TABLE,
+  TWIST_TABLE_ES,
   type DemoCreature,
 } from "./demo-creatures";
+import { localizeAssociation } from "./i18n-data";
 import { tooLiteral } from "./lab-schema";
 import type { Association } from "./types";
 import { validatePairCreatures } from "./validate-data";
@@ -123,3 +125,39 @@ describe("demo vault builder (req 3.6, 3.8)", () => {
     ).toThrow();
   });
 });
+
+// Phase 8 (req 5.1, 9.8): the demo vault in Spanish.
+describe("demo vault in Spanish", () => {
+  const byId = new Map((associations as Association[]).map((a) => [a.id, a]));
+  const input = {
+    idea: "Un taller sobre cohetes y noticias",
+    degreeId: "computer-engineering",
+    associationIds: ["ad-monstra", "ghost-press"],
+    locale: "es" as const,
+  };
+
+  it("builds a valid Spanish creature with the Spanish twist table", () => {
+    const x = buildDemoCreature(input, []);
+    expect(x.twist).toBe(TWIST_TABLE_ES["aerospace+journalism"]);
+    expect(x.fromYourIdea).toMatch(/^Mantuvimos/);
+    expect(validatePairCreatures([x], associations as Association[])).toEqual([]);
+    // Same variant as English (the seed ignores the language), different text.
+    const en = buildDemoCreature({ ...input, locale: "en" }, []);
+    expect(x.id).toBe(en.id);
+    expect(x.summary).not.toBe(en.summary);
+  });
+
+  it("uses the Spanish generic twist for pairs without a table entry", () => {
+    const a = localizeAssociation(byId.get("ghoul")!, "es");
+    const b = localizeAssociation(byId.get("fang-finance")!, "es");
+    const twist = buildTwist(a, b, "es");
+    expect(twist).toContain("GHOUL aporta ");
+    expect(twist).toContain("; Fang Finance lo convierte en ");
+  });
+
+  it("picks pre-generated demo creatures in Spanish", () => {
+    const en = new Set(DEMO_CREATURES.map((c) => c.title));
+    for (let i = 0; i < 10; i++) expect(en.has(pickDemoCreature(undefined, "es").title)).toBe(false);
+  });
+});
+

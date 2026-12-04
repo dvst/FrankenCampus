@@ -5,7 +5,8 @@ import Localized, { STATIC_T } from "@/app/components/Localized";
 import LabForm, { type StudentDegree } from "@/app/components/LabForm";
 import { SkeletonBlock, SkeletonRegion } from "@/app/components/Skeleton";
 import { getPersona } from "@/lib/get-role";
-import { getT } from "@/lib/i18n/server";
+import type { Locale } from "@/lib/i18n/config";
+import { getLocale, getT } from "@/lib/i18n/server";
 import { HOME_CRUMB, LAB_CRUMB, currentCrumb } from "@/lib/nav";
 import { getAssociations, getDegree, getDegreeMeta, getDegrees } from "@/lib/static-data";
 
@@ -46,21 +47,25 @@ export default function LabPage() {
 // selector, and the server takes the degree from the persona again on every
 // request. LabForm loads the remaining attempts itself on the client.
 async function LabContent() {
-  const persona = await getPersona();
-  const associations = getAssociations({ matchableOnly: true });
-  const degrees = getDegrees();
+  const [persona, locale] = await Promise.all([getPersona(), getLocale()]);
+  // Profiles and degree names in the visitor's language (Phase 8, req 5.1).
+  const associations = getAssociations({ matchableOnly: true, locale });
+  const degrees = getDegrees(locale);
   return (
     <LabForm
       associations={associations}
       degrees={degrees.map((d) => ({ id: d.id, name: d.name }))}
-      studentDegree={studentDegreeOf(persona.kind === "student" ? persona.degreeId : undefined)}
+      studentDegree={studentDegreeOf(
+        persona.kind === "student" ? persona.degreeId : undefined,
+        locale,
+      )}
     />
   );
 }
 
-function studentDegreeOf(degreeId: string | undefined): StudentDegree | null {
+function studentDegreeOf(degreeId: string | undefined, locale: Locale): StudentDegree | null {
   if (!degreeId) return null;
-  const degree = getDegree(degreeId);
+  const degree = getDegree(degreeId, locale);
   const meta = getDegreeMeta(degreeId);
   if (!degree || !meta) return null;
   return { id: degree.id, name: degree.name, icon: meta.icon, code: meta.code, color: meta.color };

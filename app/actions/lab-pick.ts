@@ -11,7 +11,12 @@ import {
   type PickResult,
   type SuggestionSetRow,
 } from "@/lib/lab-pick";
-import { publishLabCreature, suggestionToCreature } from "@/lib/lab-publish";
+import { translateCreatureTexts } from "@/lib/bedrock";
+import {
+  publishLabCreature,
+  suggestionToCreature,
+  translatePublished,
+} from "@/lib/lab-publish";
 import { isMissingTableError } from "@/lib/lab-suggestions";
 import { getAssociations } from "@/lib/static-data";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -27,9 +32,10 @@ import { createClient } from "@/lib/supabase/server";
  * 3. the set is claimed atomically (see claimSet): only one request can mark
  *    it used, so a double click or a second tab cannot publish twice;
  * 4. a model set is published as a Proposed creature through the Phase 7
- *    path (lib/lab-publish.ts: same insert, links, pair trigger, threshold)
- *    and the creatures cache tag is expired; a demo set is only shown, as
- *    Phase 7 demo creatures never reach the database.
+ *    path (lib/lab-publish.ts: same insert, links, pair trigger, threshold),
+ *    translated into the other language (one bounded try, req 5.3) and the
+ *    creatures cache tag is expired; a demo set is only shown, as Phase 7
+ *    demo creatures never reach the database.
  *
  * The other two suggestions of the set are discarded: they stay in the
  * payload of a used row and can never be picked. Picking never reads or
@@ -68,7 +74,8 @@ export async function pickAction(input: unknown): Promise<PickResult> {
       matchableIds: getAssociations({ matchableOnly: true }).map((a) => a.id),
     });
     if (!checked.ok) return checked;
-    const { suggestion, source, degreeId } = checked.pickable;
+    // `locale` is the language the set was written in (lab_suggestions.locale).
+    const { suggestion, source, degreeId, locale } = checked.pickable;
 
     if (!(await claimSet(admin, { suggestionSetId, userId, index, now }))) {
       // Another request picked it first (or it expired in between).
@@ -84,10 +91,12 @@ export async function pickAction(input: unknown): Promise<PickResult> {
       };
     }
 
+    const creature = suggestionToCreature(suggestion);
     const published = await publishLabCreature(admin, {
-      creature: suggestionToCreature(suggestion),
+      creature,
       degreeId,
       associationIds: suggestion.associationIds,
+      sourceLocale: locale,
     });
     if (!published.ok) {
       // Nothing was published, so nothing stays recorded as picked (req 9.10).
@@ -95,16 +104,19 @@ export async function pickAction(input: unknown): Promise<PickResult> {
       return pickError("failed");
     }
 
+    // Req 5.3: the creature in the other language, right after the pick and
+    // inside the same lab attempt (no lab_attempts row here). A failure keeps
+    // the creature; the creature page retries later, a bounded number of times.
+    await translatePublished(
+      admin,
+      { creatureId: published.creatureId, creature, from: locale },
+      translateCreatureTexts,
+    );
+
     // Same cache rule as the Phase 7 create: the new creature appears in the
     // feed at once. updateTag is the Server Action form of the route's
     // revalidateTag(tag, { expire: 0 }).
     updateTag(CREATURES_TAG);
-
-    // TODO(task 6.3, req 5.3): translate the picked suggestion to the other
-    // language (Nova Lite, max_tokens 800, same fields) and save it in
-    // creatures.i18n; on failure keep the creature and translate lazily on
-    // first view. `checked.pickable.locale` is the language it was written in.
-    // It is part of this same lab attempt: no lab_attempts row here.
 
     return {
       ok: true,

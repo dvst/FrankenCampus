@@ -3,6 +3,15 @@ import { containsBlockedWord } from "./lab-guard";
 import type { AdminClient } from "./lab-attempts";
 import type { ModelCreature } from "./lab-schema";
 import type { Suggestion } from "./lab-suggestions";
+import { isMissingColumnError } from "./comment-view";
+import {
+  creatureTexts,
+  freshTranslationState,
+  translateCreature,
+  type TranslateFn,
+  type TranslationOutcome,
+} from "./creature-translation";
+import type { ContentLocale } from "./types";
 
 // The one way a lab creature is published (Phase 7 step 8 of app/api/lab,
 // shared by the Phase 8 pick in app/actions/lab-pick.ts): one creature row
@@ -62,11 +71,17 @@ export type PublishResult =
  */
 export async function publishLabCreature(
   admin: AdminClient,
-  input: { creature: ModelCreature; degreeId: string; associationIds: readonly string[] },
+  input: {
+    creature: ModelCreature;
+    degreeId: string;
+    associationIds: readonly string[];
+    /** Language the texts are written in (Phase 8, creatures.source_locale). */
+    sourceLocale?: ContentLocale;
+  },
 ): Promise<PublishResult> {
   const { creature, degreeId, associationIds } = input;
   const creatureId = slugify(creature.title);
-  const { error: creatureError } = await admin.from("creatures").insert({
+  const row = {
     id: creatureId,
     title: creature.title,
     // `summary` stays filled (not null, read by the current pages).
@@ -78,7 +93,15 @@ export async function publishLabCreature(
     twist: creature.twist,
     from_your_idea: creature.fromYourIdea,
     status: "proposed",
-  });
+  };
+  let { error: creatureError } = await admin
+    .from("creatures")
+    .insert({ ...row, source_locale: input.sourceLocale ?? "en" });
+  // Before migration 20250101000020 there is no source_locale column: publish
+  // without it (the creature then reads as English, the column default).
+  if (creatureError && isMissingColumnError(creatureError)) {
+    ({ error: creatureError } = await admin.from("creatures").insert(row));
+  }
   if (creatureError) {
     console.error("[lab] creature insert failed", creatureError);
     return { ok: false, step: "creature" };
@@ -96,4 +119,40 @@ export async function publishLabCreature(
     return { ok: false, step: "links" };
   }
   return { ok: true, creatureId };
+}
+
+/**
+ * Phase 8 (req 5.3): right after a publish, one translation try into the
+ * other language, saved in creatures.i18n. Part of the same lab attempt: it
+ * never touches lab_attempts. A failure leaves the creature as it is; the
+ * creature page retries later (lib/creature-translation.ts bounds the tries).
+ */
+export function translatePublished(
+  admin: AdminClient,
+  input: {
+    creatureId: string;
+    creature: ModelCreature;
+    from: ContentLocale;
+    totalBudgetMs?: number;
+  },
+  translate: TranslateFn,
+): Promise<TranslationOutcome> {
+  const { creature } = input;
+  return translateCreature(
+    admin,
+    {
+      state: freshTranslationState(input.creatureId),
+      texts: creatureTexts({
+        title: creature.title,
+        summary: creature.description,
+        topic: creature.topic,
+        twist: creature.twist,
+        fromYourIdea: creature.fromYourIdea,
+        contributions: creature.contributions,
+      }),
+      from: input.from,
+      totalBudgetMs: input.totalBudgetMs,
+    },
+    translate,
+  );
 }

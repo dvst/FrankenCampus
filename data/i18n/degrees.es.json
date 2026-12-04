@@ -1,0 +1,70 @@
+{
+  "computer-engineering": {
+    "campus": "Campus Norte",
+    "courses": {
+      "ce-algorithms": {
+        "name": "Algoritmos y Estructuras de Datos",
+        "topics": ["Recorrido de grafos", "Ordenación", "Tablas hash"]
+      },
+      "ce-databases": {
+        "name": "Bases de Datos",
+        "topics": ["Modelado relacional", "Consultas SQL", "Indexación"]
+      },
+      "ce-networks": {
+        "name": "Redes de Computadores",
+        "topics": ["TCP/IP", "Seguridad de redes", "Enrutamiento"]
+      }
+    }
+  },
+  "robotics-engineering": {
+    "campus": "Campus Sur",
+    "courses": {
+      "re-kinematics": {
+        "name": "Cinemática de Robots",
+        "topics": ["Cinemática directa", "Cinemática inversa", "Control articular"]
+      },
+      "re-sensors": {
+        "name": "Sensores y Percepción",
+        "topics": ["Mapeado con lidar", "Visión por computador", "Fusión de sensores"]
+      },
+      "re-control": {
+        "name": "Sistemas de Control",
+        "topics": ["Control PID", "Estimación de estado", "Planificación de trayectorias"]
+      }
+    }
+  },
+  "law": {
+    "campus": "Campus Central",
+    "courses": {
+      "law-civil": {
+        "name": "Derecho Civil",
+        "topics": ["Contratos", "Propiedad", "Responsabilidad civil"]
+      },
+      "law-criminal": {
+        "name": "Derecho Penal",
+        "topics": ["Proceso penal", "Prueba", "Determinación de la pena"]
+      },
+      "law-digital": {
+        "name": "Derecho Tecnológico y de la Privacidad",
+        "topics": ["Protección de datos", "Responsabilidad algorítmica", "Propiedad intelectual"]
+      }
+    }
+  },
+  "business-administration": {
+    "campus": "Campus Central",
+    "courses": {
+      "ba-accounting": {
+        "name": "Contabilidad Financiera",
+        "topics": ["Balances", "Flujo de caja", "Informes de sostenibilidad"]
+      },
+      "ba-marketing": {
+        "name": "Marketing",
+        "topics": ["Segmentación de mercado", "Gestión de marca", "Fijación de precios"]
+      },
+      "ba-entrepreneurship": {
+        "name": "Emprendimiento",
+        "topics": ["Modelos de negocio", "Pitch de proyectos", "Lean startup"]
+      }
+    }
+  }
+}

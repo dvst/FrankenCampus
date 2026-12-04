@@ -22,6 +22,7 @@ export default function CreatureCard({
   voted,
   threshold,
   commentCount,
+  contentLang,
   t,
 }: {
   creature: Creature;
@@ -30,6 +31,8 @@ export default function CreatureCard({
   threshold: number;
   /** Visible comments; omitted when counts are unavailable. */
   commentCount?: number;
+  /** Language of the creature texts when it differs from the page (not translated yet). */
+  contentLang?: string;
   /** Active t() from the server page (getT). */
   t: Translate;
 }) {
@@ -56,12 +59,15 @@ export default function CreatureCard({
             />
           </ViewTransition>
         </div>
-        <h2 className={styles.title}>{creature.title}</h2>
+        <h2 className={styles.title} lang={contentLang}>
+          {creature.title}
+        </h2>
         <p className={styles.meta}>{creature.format}</p>
         <CreatureDetails
           creature={creature}
           associations={associations}
           variant="card"
+          contentLang={contentLang}
           t={t}
         />
         <div className={styles.badges}>

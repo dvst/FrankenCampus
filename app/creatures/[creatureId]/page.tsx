@@ -18,7 +18,10 @@ import NextStep, { NextStepFallback } from "@/app/components/NextStep";
 import ReportButton from "@/app/components/ReportButton";
 import CreatureDecisionSection from "@/app/components/CreatureDecisionSection";
 import { STATIC_T } from "@/app/components/Localized";
-import { getT } from "@/lib/i18n/server";
+import { getLocale, getT } from "@/lib/i18n/server";
+import { contentLangFor, localizeCreature, needsTranslation } from "@/lib/i18n-data";
+import { canRetryTranslation } from "@/lib/creature-translation";
+import TranslationRequest from "@/app/components/TranslationRequest";
 import VoteButton from "@/app/components/VoteButton";
 import { hasReported } from "@/lib/reports";
 import {
@@ -31,6 +34,11 @@ import { getAssociations, getDegree } from "@/lib/static-data";
 import { progressText } from "@/lib/progress";
 import { displayAssociations } from "@/lib/creatures";
 import styles from "./page.module.css";
+
+// Server Actions take the timeout of the page that uses them: the lazy
+// translation (app/actions/translation.ts) may make up to 3 model attempts,
+// capped at 25 s by lib/creature-translation.ts.
+export const maxDuration = 60;
 
 export default function CreaturePage({
   params,
@@ -51,17 +59,26 @@ async function CreatureContent({
 }) {
   await io();
   const { creatureId } = await params;
-  // All four queries only need the id, so they run in parallel (requirement 1.3).
-  const [creature, threshold, votedIds, reported, t] = await Promise.all([
+  // All five queries only need the id, so they run in parallel (requirement 1.3).
+  const [cached, threshold, votedIds, reported, t, locale] = await Promise.all([
     getCreature(creatureId),
     getVoteThreshold(),
     getVotedCreatureIds([creatureId]),
     hasReported(creatureId),
     getT(),
+    getLocale(),
   ]);
-  if (!creature) notFound();
+  if (!cached) notFound();
 
-  const associations = getAssociations();
+  // Phase 8 (req 5.1, 5.3): the cached row is the same for every language;
+  // the texts are shown in the visitor's language when a translation exists,
+  // else in the language the creature was written in (marked with `lang`),
+  // and a missing translation is requested once in the background.
+  const creature = localizeCreature(cached, locale);
+  const contentLang = contentLangFor(cached, locale);
+  const retryTranslation =
+    needsTranslation(cached, locale) && canRetryTranslation(cached.i18nAttempts ?? 0);
+  const associations = getAssociations({ locale });
   const progress = progressText(creature.status, creature.votes, threshold, t);
   // Legacy creatures with 3 associations show only the first two (req 2.5).
   const shownIds = displayAssociations(creature);
@@ -71,7 +88,7 @@ async function CreatureContent({
 
   // Creatures are listed per degree, so the trail goes through the first one.
   const degree = creature.degreeIds
-    .map((id) => getDegree(id))
+    .map((id) => getDegree(id, locale))
     .find((d) => d !== null);
   return (
     <>
@@ -101,7 +118,15 @@ async function CreatureContent({
           />
         </ViewTransition>
       </AliveFlash>
-      <h1>{creature.title}</h1>
+      <h1 lang={contentLang}>{creature.title}</h1>
+      {contentLang && (
+        <p className={styles.meta}>
+          {t("creaturePage.shownInOriginal", {
+            language: t(contentLang === "es" ? "creaturePage.languageEs" : "creaturePage.languageEn"),
+          })}
+        </p>
+      )}
+      {retryTranslation && <TranslationRequest creatureId={creature.id} />}
       <p className={styles.meta}>
         {creature.format} <StatusPill status={creature.status} t={t} />
       </p>
@@ -122,7 +147,12 @@ async function CreatureContent({
           associationIds={creature.associationIds}
         />
       </Suspense>
-      <CreatureDetails creature={creature} associations={associations} t={t} />
+      <CreatureDetails
+        creature={creature}
+        associations={associations}
+        contentLang={contentLang}
+        t={t}
+      />
       <VoteButton
         creatureId={creature.id}
         initialCount={creature.votes}

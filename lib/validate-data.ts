@@ -151,3 +151,129 @@ export function validateAssociationProfiles(
   }
   return errors;
 }
+
+// ---------------------------------------------------------------------------
+// Phase 8 (req 5.1): Spanish content files under data/i18n.
+// ---------------------------------------------------------------------------
+
+const ASSOCIATION_TEXT_FIELDS = ["tagline", "description", "about", "members", "brings"] as const;
+
+/**
+ * Every association has a complete Spanish entry in
+ * data/i18n/associations.es.json (tagline, description, about, members,
+ * brings and the same number of activities), and there are no entries for
+ * unknown associations.
+ */
+export function validateAssociationTranslations(
+  associations: Association[],
+  es: Record<string, Partial<Record<string, unknown>>>,
+): string[] {
+  const errors: string[] = [];
+  const ids = new Set(associations.map((a) => a.id));
+  for (const a of associations) {
+    const entry = Object.hasOwn(es, a.id) ? es[a.id] : undefined;
+    if (!entry) {
+      errors.push(`${a.id}: missing Spanish entry`);
+      continue;
+    }
+    for (const key of ASSOCIATION_TEXT_FIELDS) {
+      const v = entry[key];
+      if (typeof v !== "string" || !v.trim()) errors.push(`${a.id}: missing Spanish ${key}`);
+    }
+    const acts = entry.activities;
+    if (
+      !Array.isArray(acts) ||
+      acts.length !== a.activities.length ||
+      acts.some((x) => typeof x !== "string" || !x.trim())
+    ) {
+      errors.push(`${a.id}: Spanish activities must match the ${a.activities.length} English ones`);
+    }
+  }
+  for (const id of Object.keys(es)) {
+    if (!ids.has(id)) errors.push(`${id}: Spanish entry for an unknown association`);
+  }
+  return errors;
+}
+
+/**
+ * Every degree has a Spanish campus and, for every course, a Spanish name and
+ * as many topics as the English course (data/i18n/degrees.es.json).
+ */
+export function validateDegreeTranslations(
+  degrees: Degree[],
+  es: Record<string, { campus?: unknown; courses?: Record<string, { name?: unknown; topics?: unknown }> }>,
+): string[] {
+  const errors: string[] = [];
+  const ids = new Set(degrees.map((d) => d.id));
+  for (const d of degrees) {
+    const entry = Object.hasOwn(es, d.id) ? es[d.id] : undefined;
+    if (!entry) {
+      errors.push(`${d.id}: missing Spanish entry`);
+      continue;
+    }
+    if (typeof entry.campus !== "string" || !entry.campus.trim()) {
+      errors.push(`${d.id}: missing Spanish campus`);
+    }
+    const courses = entry.courses ?? {};
+    for (const c of d.courses) {
+      const course = Object.hasOwn(courses, c.id) ? courses[c.id] : undefined;
+      if (!course || typeof course.name !== "string" || !course.name.trim()) {
+        errors.push(`${d.id}/${c.id}: missing Spanish course name`);
+      }
+      const topics = course?.topics;
+      if (
+        !Array.isArray(topics) ||
+        topics.length !== c.topics.length ||
+        topics.some((t) => typeof t !== "string" || !t.trim())
+      ) {
+        errors.push(`${d.id}/${c.id}: Spanish topics must match the ${c.topics.length} English ones`);
+      }
+    }
+  }
+  for (const id of Object.keys(es)) {
+    if (!ids.has(id)) errors.push(`${id}: Spanish entry for an unknown degree`);
+  }
+  return errors;
+}
+
+/**
+ * Seed and demo creatures have a Spanish title, summary and topic and, when
+ * the creature has contributions, one Spanish role per association
+ * (data/i18n/creatures.es.json and data/i18n/demo-creatures.es.json).
+ */
+export function validateCreatureTranslations(
+  creatures: { id: string; contributions?: { associationId: string }[] }[],
+  es: Record<string, Partial<Record<string, unknown>>>,
+): string[] {
+  const errors: string[] = [];
+  const ids = new Set(creatures.map((c) => c.id));
+  for (const c of creatures) {
+    const entry = Object.hasOwn(es, c.id) ? es[c.id] : undefined;
+    if (!entry) {
+      errors.push(`${c.id}: missing Spanish entry`);
+      continue;
+    }
+    for (const key of ["title", "summary", "topic"] as const) {
+      const v = entry[key];
+      if (typeof v !== "string" || !v.trim()) errors.push(`${c.id}: missing Spanish ${key}`);
+    }
+    const base = (c.contributions ?? []).map((x) => x.associationId);
+    if (base.length > 0) {
+      const list = Array.isArray(entry.contributions) ? entry.contributions : [];
+      const got = list.flatMap((x) =>
+        typeof x === "object" && x !== null &&
+        typeof (x as Record<string, unknown>).role === "string" &&
+        ((x as Record<string, string>).role ?? "").trim()
+          ? [(x as Record<string, string>).associationId]
+          : [],
+      );
+      if (got.length !== base.length || !base.every((id) => got.includes(id))) {
+        errors.push(`${c.id}: Spanish contributions must have one role per association`);
+      }
+    }
+  }
+  for (const id of Object.keys(es)) {
+    if (!ids.has(id)) errors.push(`${id}: Spanish entry for an unknown creature`);
+  }
+  return errors;
+}

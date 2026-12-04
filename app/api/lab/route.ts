@@ -4,7 +4,9 @@ import {
   callBedrock,
   describeAssociation,
   labOutputCheck,
+  translateCreatureTexts,
 } from "@/lib/bedrock";
+import { localizeAssociation } from "@/lib/i18n-data";
 import { CREATURES_TAG } from "@/lib/cache-tags";
 import type { LocalizedMessage, MessageKey } from "@/lib/i18n/format";
 import { getLocale } from "@/lib/i18n/server";
@@ -23,7 +25,11 @@ import {
   validateTopic,
 } from "@/lib/lab";
 import { resolveLabDegree } from "@/lib/lab-idea";
-import { creatureHasBlockedWord, publishLabCreature } from "@/lib/lab-publish";
+import {
+  creatureHasBlockedWord,
+  publishLabCreature,
+  translatePublished,
+} from "@/lib/lab-publish";
 import type { LabOutput } from "@/lib/lab-schema";
 import { getPersona } from "@/lib/get-role";
 import type { Persona } from "@/lib/persona";
@@ -90,16 +96,26 @@ function globalCap(): number {
   return readLabLimits().globalCap;
 }
 
+/** The visitor's language; English outside a request (tests). */
+async function requestLocale(): Promise<"en" | "es"> {
+  try {
+    return await getLocale();
+  } catch {
+    return "en";
+  }
+}
+
 /** Limit detail with the reset time, formatted for the visitor's language. */
 async function limitMessage(): Promise<LocalizedMessage> {
-  let locale: "en" | "es" = "en";
-  try {
-    locale = await getLocale();
-  } catch {
-    // Outside a request (tests): English formatting.
-  }
+  const locale = await requestLocale();
   return { messageKey: "lab.limitDetail", messageVars: { resetAt: resetLabel(new Date(), locale) } };
 }
+
+// The translation after a publish (Phase 8, req 5.3) uses what is left of
+// maxDuration, keeping a margin for the response; with less than the minimum
+// left it is skipped and the creature page translates it later.
+const ROUTE_BUDGET_MS = 57_000;
+const MIN_TRANSLATE_MS = 6_000;
 
 const BEDROCK_MESSAGE: Partial<Record<LabErrorCode, MessageKey>> = {
   invalid_output: MESSAGES.invalidOutput,
@@ -114,15 +130,15 @@ const BEDROCK_MESSAGE: Partial<Record<LabErrorCode, MessageKey>> = {
  * (failure before validation) or if building fails, a pre-generated one.
  * Never calls the model and never writes to the database.
  */
-function demoFor(input?: DemoInput) {
+function demoFor(input?: DemoInput, locale: "en" | "es" = "en") {
   if (input) {
     try {
-      return buildDemoCreature(input);
+      return buildDemoCreature({ ...input, locale });
     } catch (e) {
       console.error("[lab] demo build failed", e);
     }
   }
-  return pickDemoCreature();
+  return pickDemoCreature(undefined, locale);
 }
 
 /**
@@ -138,7 +154,8 @@ function labFailure(
   extra: Record<string, unknown> = {},
   demoInput?: DemoInput,
 ) {
-  const demo = fallsBackToDemo(code) ? { demo: demoFor(demoInput) } : {};
+  // Demo creatures in the visitor's language (Phase 8, req 5.1).
+  const demo = fallsBackToDemo(code) ? { demo: demoFor(demoInput, demoInput?.locale) } : {};
   const detail = typeof message === "string" ? msg(message) : message;
   return json({ ...extra, ...labErrorBody(code, detail), ...demo }, status, remaining);
 }
@@ -217,6 +234,7 @@ async function handleGet(request: Request) {
 }
 
 async function handlePost(request: Request) {
+  const startedAt = Date.now();
   // 1. Session.
   const userId = await getUserId();
   if (!userId) {
@@ -305,7 +323,11 @@ async function handlePost(request: Request) {
   if (!degree) {
     return json({ error: "bad-degree", messageKey: MESSAGES.badDegree }, 400, remaining);
   }
-  const demoInput: DemoInput = { idea: topic, degreeId, associationIds: selected };
+  // Phase 8 (req 5.1, 5.3): the creature is written in the visitor's
+  // language, then translated into the other one after it is published.
+  const locale = await requestLocale();
+  const demoInput: DemoInput = { idea: topic, degreeId, associationIds: selected, locale };
+  const promptDegree = getDegree(degreeId, locale) ?? degree;
 
   // 3. Offensive-word filter before any model call. Does not use an attempt.
   if (containsBlockedWord(topic)) {
@@ -381,9 +403,13 @@ async function handlePost(request: Request) {
   try {
     ({ value: output } = await callBedrock(
       {
-        associations: matchable.map(describeAssociation),
+        associations: matchable.map((a) => describeAssociation(localizeAssociation(a, locale))),
         topic,
-        degree: { name: degree.name, topics: degree.courses.flatMap((c) => c.topics).slice(0, 12) },
+        degree: {
+          name: promptDegree.name,
+          topics: promptDegree.courses.flatMap((c) => c.topics).slice(0, 12),
+        },
+        locale,
       },
       { check: labOutputCheck(selected, topic) },
     ));
@@ -420,6 +446,7 @@ async function handlePost(request: Request) {
     creature,
     degreeId,
     associationIds: selected,
+    sourceLocale: locale,
   });
   if (!published.ok) {
     return json({ status: "failed", messageKey: MESSAGES.retry }, 500, remaining);
@@ -427,6 +454,16 @@ async function handlePost(request: Request) {
   const { creatureId } = published;
 
   await finish("ok");
+  // 9. Translation into the other language (req 5.3), inside this same
+  // attempt: no lab_attempts change. A failure keeps the creature.
+  const budget = ROUTE_BUDGET_MS - (Date.now() - startedAt);
+  if (budget >= MIN_TRANSLATE_MS) {
+    await translatePublished(
+      admin,
+      { creatureId, creature, from: locale, totalBudgetMs: budget },
+      translateCreatureTexts,
+    );
+  }
   // The new creature must appear in the cached feed (requirement 1.5).
   // Route Handlers cannot use updateTag; `expire: 0` makes the next read
   // fetch fresh data instead of serving the stale list.

@@ -57,7 +57,10 @@
     "emptyLink": "Be the first in the lab"
   },
   "creaturePage": {
-    "stitchedFrom": "Stitched from"
+    "stitchedFrom": "Stitched from",
+    "shownInOriginal": "Shown in {language}, the language it was written in.",
+    "languageEn": "English",
+    "languageEs": "Spanish"
   },
   "labPage": {
     "heading": "Student lab"

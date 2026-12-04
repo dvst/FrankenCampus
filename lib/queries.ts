@@ -3,6 +3,8 @@ import { CREATURES_CACHE_LIFE, CREATURES_TAG } from "@/lib/cache-tags";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { parseContributions } from "@/lib/contributions";
+import { isMissingColumnError } from "@/lib/comment-view";
+import { parseContentLocale, parseCreatureI18n } from "@/lib/i18n-data";
 import type { Creature, CreatureFormat, CreatureStatus } from "@/lib/types";
 
 // Read-only queries for Server Components. Content tables are public under RLS;
@@ -30,10 +32,29 @@ type CreatureRow = {
   status: CreatureStatus;
   creature_degrees: { degree_id: string }[];
   creature_associations: { association_id: string }[];
+  // Phase 8 (migration 20250101000020); absent before it runs.
+  source_locale?: string | null;
+  i18n?: unknown;
+  i18n_attempts?: number | null;
 };
 
-const CREATURE_SELECT =
+const BASE_SELECT =
   "id, title, summary, description, contributions, twist, from_your_idea, format, topic, status, creature_degrees(degree_id), creature_associations(association_id)";
+const I18N_COLUMNS = "source_locale, i18n, i18n_attempts";
+const CREATURE_SELECT = `${BASE_SELECT}, ${I18N_COLUMNS}`;
+
+/**
+ * Runs a creature read with the Phase 8 language columns and, when they do
+ * not exist yet (migration 20250101000020 not run), again without them, so
+ * the site keeps working in English until the migration is applied.
+ */
+async function withI18nColumns<T extends { error: { code?: string; message?: string } | null }>(
+  run: (select: string) => PromiseLike<T>,
+): Promise<T> {
+  const first = await run(CREATURE_SELECT);
+  if (first.error && isMissingColumnError(first.error)) return run(BASE_SELECT);
+  return first;
+}
 
 type PublicClient = ReturnType<typeof createPublicClient>;
 
@@ -55,6 +76,9 @@ async function getVoteTotals(
 function toCreature(r: CreatureRow, totals: Map<string, number>): Creature {
   return {
     id: r.id,
+    sourceLocale: parseContentLocale(r.source_locale),
+    i18n: parseCreatureI18n(r.i18n),
+    i18nAttempts: typeof r.i18n_attempts === "number" ? r.i18n_attempts : 0,
     title: r.title,
     summary: r.summary,
     description: r.description?.trim() ? r.description : r.summary,
@@ -77,12 +101,14 @@ export async function getCreaturesForDegree(
   cacheTag(CREATURES_TAG);
   cacheLife(CREATURES_CACHE_LIFE);
   const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("creatures")
-    .select(`${CREATURE_SELECT}, degree_filter:creature_degrees!inner(degree_id)`)
-    .eq("degree_filter.degree_id", degreeId)
-    .eq("hidden", false)
-    .order("created_at");
+  const { data, error } = await withI18nColumns((select) =>
+    supabase
+      .from("creatures")
+      .select(`${select}, degree_filter:creature_degrees!inner(degree_id)`)
+      .eq("degree_filter.degree_id", degreeId)
+      .eq("hidden", false)
+      .order("created_at"),
+  );
   if (error) throw new Error(`Failed to load creatures: ${error.message}`);
   const rows = (data ?? []) as unknown as CreatureRow[];
   // The totals need the ids of this degree's creatures, so they run after.
@@ -100,14 +126,14 @@ export async function getCreaturesForAssociation(
   cacheTag(CREATURES_TAG);
   cacheLife(CREATURES_CACHE_LIFE);
   const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("creatures")
-    .select(
-      `${CREATURE_SELECT}, association_filter:creature_associations!inner(association_id)`,
-    )
-    .eq("association_filter.association_id", associationId)
-    .eq("hidden", false)
-    .order("created_at");
+  const { data, error } = await withI18nColumns((select) =>
+    supabase
+      .from("creatures")
+      .select(`${select}, association_filter:creature_associations!inner(association_id)`)
+      .eq("association_filter.association_id", associationId)
+      .eq("hidden", false)
+      .order("created_at"),
+  );
   if (error) throw new Error(`Failed to load creatures: ${error.message}`);
   const rows = (data ?? []) as unknown as CreatureRow[];
   const totals = await getVoteTotals(
@@ -125,12 +151,9 @@ export async function getCreature(id: string): Promise<Creature | null> {
   // The row and its vote total only need the id, so they run in parallel
   // (requirement 1.3). The total of a hidden or missing creature is ignored.
   const [{ data, error }, totals] = await Promise.all([
-    supabase
-      .from("creatures")
-      .select(CREATURE_SELECT)
-      .eq("id", id)
-      .eq("hidden", false)
-      .maybeSingle(),
+    withI18nColumns((select) =>
+      supabase.from("creatures").select(select).eq("id", id).eq("hidden", false).maybeSingle(),
+    ),
     getVoteTotals(supabase, [id]),
   ]);
   if (error) throw new Error(`Failed to load creature: ${error.message}`);

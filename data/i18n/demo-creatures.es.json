@@ -1,0 +1,62 @@
+{
+  "demo-open-data-seance": {
+    "title": "Sesión de Espiritismo con Datos Abiertos",
+    "summary": "Un taller práctico en el que los estudiantes limpian, cruzan y representan datos públicos del campus para ver cómo se usan los espacios compartidos, y convierten cada hallazgo en una noticia breve.",
+    "topic": "Análisis de datos abiertos para el periodismo del campus",
+    "contributions": [
+      {
+        "associationId": "ghoul",
+        "role": "Comparte conocimiento informático y enseña a limpiar y cruzar conjuntos de datos abiertos con software libre, herramientas de Linux incluidas."
+      },
+      {
+        "associationId": "ghost-press",
+        "role": "Aporta periodismo estudiantil independiente: sus miembros ayudan a convertir cada hallazgo en una noticia clara para el periódico del campus."
+      }
+    ]
+  },
+  "demo-ai-on-trial": {
+    "title": "La IA a Juicio",
+    "summary": "Dos equipos defienden y atacan el uso de herramientas de IA en los trabajos de clase ante un jurado de estudiantes, tras una breve sesión sobre las normas de integridad académica.",
+    "topic": "Ética de la inteligencia artificial",
+    "contributions": [
+      {
+        "associationId": "iuris-mortis",
+        "role": "Promueve el Derecho y las carreras jurídicas: sus miembros explican las normas y ayudan a plantear el caso ante el jurado."
+      },
+      {
+        "associationId": "dead-bate",
+        "role": "Entrena la comunicación y el pensamiento crítico: sus miembros preparan a ambos equipos y moderan el choque tranquilo de ideas."
+      }
+    ]
+  },
+  "demo-green-campus-hackathon": {
+    "title": "Hackathon Campus Verde",
+    "summary": "Un fin de semana para prototipar ideas que reduzcan el consumo de energía y papel en el campus, con mentores de informática y una presentación final ante un jurado mixto.",
+    "topic": "Sostenibilidad y tecnología",
+    "contributions": [
+      {
+        "associationId": "frankenstart",
+        "role": "Organiza talleres de emprendimiento: sus miembros ayudan a convertir cada idea en un pitch de startup para el jurado."
+      },
+      {
+        "associationId": "i2crypt",
+        "role": "Aporta talleres y competiciones de robótica, IA e informática: sus miembros guían a los equipos que construyen los prototipos."
+      }
+    ]
+  },
+  "demo-rockets-from-the-crypt": {
+    "title": "Cohetes desde la Cripta",
+    "summary": "Una charla sobre cómo los equipos de estudiantes diseñan, prueban y lanzan pequeños cohetes, seguida de un turno de preguntas sobre cómo unirse a un proyecto sin experiencia previa.",
+    "topic": "Proyectos aeroespaciales de estudiantes",
+    "contributions": [
+      {
+        "associationId": "ad-monstra",
+        "role": "Desarrolla proyectos aeroespaciales en equipo: sus miembros presentan el trabajo de aerodinámica, estructuras, aviónica y propulsión de cada cohete."
+      },
+      {
+        "associationId": "graveyard-talks",
+        "role": "Organiza charlas y eventos sobre tecnología y diseño: sus miembros presentan la sesión y moderan el turno de preguntas."
+      }
+    ]
+  }
+}

@@ -24,7 +24,8 @@ import DegreePicker, { type DegreeOption } from "./DegreePicker";
 import PairSummary from "./PairSummary";
 import Creature from "./Creature";
 import CelebrationMessage from "./CelebrationMessage";
-import { useT } from "./I18nProvider";
+import { useLocale, useT } from "./I18nProvider";
+import type { Locale } from "@/lib/i18n/config";
 import LabBanner, { type LabBannerState } from "./LabBanner";
 import { InlineSkeleton } from "./Skeleton";
 import StitchingAnimation from "./StitchingAnimation";
@@ -49,14 +50,14 @@ function asDemo(value: unknown): DemoCreature | null {
 
 /** Builds a demo creature for the current form, or a pre-generated one if it can't. */
 function demoForForm(
-  input: { idea: string; degreeId: string; associationIds: string[] },
+  input: { idea: string; degreeId: string; associationIds: string[]; locale: Locale },
   variant = 0,
   previousId?: string,
 ): DemoCreature {
   try {
     return buildDemoCreature({ ...input, variant });
   } catch {
-    return pickDemoCreature(previousId);
+    return pickDemoCreature(previousId, input.locale);
   }
 }
 
@@ -125,6 +126,8 @@ export default function LabForm({
   studentDegree?: StudentDegree | null;
 }) {
   const t = useT();
+  // Demo creatures in the visitor's language (Phase 8, req 5.1).
+  const locale = useLocale();
   const [selected, setSelected] = useState<string[]>([]);
   const [pickedDegreeId, setDegreeId] = useState("");
   // A student persona fixes the degree; the server derives it again and
@@ -374,7 +377,7 @@ export default function LabForm({
         // creature; the bundled list covers an older or partial response.
         if (fallsBackToDemo(code)) setDemo(
             asDemo(data.demo) ??
-              demoForForm({ idea: topic.trim(), degreeId, associationIds: selected }),
+              demoForForm({ idea: topic.trim(), degreeId, associationIds: selected, locale }),
           );
           demoVariant.current = 0;
       } else {
@@ -601,7 +604,7 @@ export default function LabForm({
           demoVariant.current += 1;
           setDemo((d) =>
             demoForForm(
-              { idea: topic.trim(), degreeId, associationIds: selected },
+              { idea: topic.trim(), degreeId, associationIds: selected, locale },
               demoVariant.current,
               d?.id,
             ),

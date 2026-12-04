@@ -49,8 +49,37 @@ export type CreatureContribution = {
   role: string;
 };
 
+/** Languages a creature can be written or translated in (lib/i18n/config.ts). */
+export type ContentLocale = "en" | "es";
+
+/**
+ * Phase 8 (req 5.1, 5.3): the creature texts in one other language, stored in
+ * `creatures.i18n` under the locale key. `description` is not stored: lab
+ * creatures keep it equal to `summary`, and seed creatures have none.
+ */
+export type CreatureTranslation = {
+  title: string;
+  summary: string;
+  topic: string;
+  twist?: string;
+  fromYourIdea?: string;
+  /** Same association ids as the base contributions. */
+  contributions?: CreatureContribution[];
+};
+
+export type CreatureI18n = Partial<Record<ContentLocale, CreatureTranslation>>;
+
 export type Creature = {
   id: string;
+  /**
+   * Phase 8: the language the base columns (title, summary, …) are written
+   * in. Absent before migration 20250101000020 (English).
+   */
+  sourceLocale?: ContentLocale;
+  /** Phase 8: translations into the other language, keyed by locale. */
+  i18n?: CreatureI18n;
+  /** Phase 8: translation attempts so far (bounds the lazy retry). */
+  i18nAttempts?: number;
   title: string;
   /** Legacy text; kept in sync with `description` for new creatures. */
   summary: string;

@@ -9,8 +9,9 @@ import {
 } from "@/lib/comment-view";
 import { getViewer } from "@/lib/get-role";
 import type { Translate } from "@/lib/i18n/format";
-import { getT } from "@/lib/i18n/server";
-import { getAssociations } from "@/lib/static-data";
+import type { Locale } from "@/lib/i18n/config";
+import { getLocale, getT } from "@/lib/i18n/server";
+import { getAssociations, getDegree } from "@/lib/static-data";
 import type { Association } from "@/lib/types";
 import CommentForm from "./CommentForm";
 import CommentItem from "./CommentItem";
@@ -37,8 +38,13 @@ export default async function Comments({
   } catch (err) {
     console.error("Comments failed to load:", err);
   }
-  const [viewer, t] = await Promise.all([getViewer(), getT()]);
-  const associations = getAssociations();
+  const [viewer, t, locale] = await Promise.all([getViewer(), getT(), getLocale()]);
+  const associations = getAssociations({ locale });
+  // The cached comments carry English degree names; the chip title follows
+  // the visitor's language (Phase 8, req 5.1). Comment bodies stay as written.
+  if (comments && locale !== "en") {
+    comments = comments.map((c) => withDegreeName(c, locale));
+  }
   const mine = authorPairIds(viewer.associationIds, associationIds);
   const mineAssociation = associations.find((a) => a.id === mine[0]);
   const isPairAuthor = viewer.role === "author" && mine.length > 0;
@@ -83,6 +89,13 @@ export default async function Comments({
       )}
     </section>
   );
+}
+
+function withDegreeName(comment: CommentView, locale: Locale): CommentView {
+  const author = comment.author;
+  if (author?.kind !== "student") return comment;
+  const name = getDegree(author.degreeId, locale)?.name;
+  return name ? { ...comment, author: { ...author, degreeName: name } } : comment;
 }
 
 /** The association an author persona wrote for, shown as a badge (req 7.3). */

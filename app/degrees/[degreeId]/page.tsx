@@ -14,7 +14,8 @@ import {
 import { getCommentCounts } from "@/lib/comments-queries";
 import { STATIC_T } from "@/app/components/Localized";
 import { ICONS } from "@/lib/copy";
-import { getT } from "@/lib/i18n/server";
+import { getLocale, getT } from "@/lib/i18n/server";
+import { contentLangFor, localizeCreature } from "@/lib/i18n-data";
 import { CREATURES_CRUMB, HOME_CRUMB } from "@/lib/nav";
 import { getAssociations, getDegree } from "@/lib/static-data";
 import styles from "./page.module.css";
@@ -37,19 +38,25 @@ async function DegreeContent({
   params: Promise<{ degreeId: string }>;
 }) {
   await io();
-  const { degreeId } = await params;
-  const degree = getDegree(degreeId);
+  const [{ degreeId }, locale] = await Promise.all([params, getLocale()]);
+  const degree = getDegree(degreeId, locale);
   if (!degree) notFound();
 
-  const associations = getAssociations();
+  const associations = getAssociations({ locale });
   // Independent queries run in parallel (requirement 1.3). The user's votes
-  // are loaded without the feed ids so they don't wait for the feed.
-  const [feed, threshold, votedIds, t] = await Promise.all([
+  // are loaded without the feed ids so they don't wait for the feed. The
+  // cached feed is the same for every language; each creature is shown in
+  // the visitor's language afterwards (Phase 8, req 5.1).
+  const [cachedFeed, threshold, votedIds, t] = await Promise.all([
     getCreaturesForDegree(degree.id),
     getVoteThreshold(),
     getMyVotedCreatureIds(),
     getT(),
   ]);
+  const feed = cachedFeed.map((c) => ({
+    ...localizeCreature(c, locale),
+    contentLang: contentLangFor(c, locale),
+  }));
   // One grouped query for the whole list. A failure only hides the counts.
   let counts: Record<string, number> | null = null;
   try {
@@ -82,6 +89,7 @@ async function DegreeContent({
                 voted={votedIds.has(c.id)}
                 threshold={threshold}
                 commentCount={counts?.[c.id]}
+                contentLang={c.contentLang}
                 t={t}
                 associations={associations.filter((a) =>
                   c.associationIds.includes(a.id),

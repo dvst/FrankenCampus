@@ -12,7 +12,13 @@ const catalogs = new Map<Locale, PersonaOption[]>();
 export function getPersonaOptions(locale: Locale = DEFAULT_LOCALE): PersonaOption[] {
   let catalog = catalogs.get(locale);
   if (!catalog) {
-    catalog = buildPersonaOptions(getDegrees(), getDegreesMeta(), getAssociations(), createT(locale));
+    // Degree names in the list's language ("Alex · Ingeniería Informática").
+    catalog = buildPersonaOptions(
+      getDegrees(locale),
+      getDegreesMeta(),
+      getAssociations({ locale }),
+      createT(locale),
+    );
     catalogs.set(locale, catalog);
   }
   return catalog.map((o) => ({ ...o }));

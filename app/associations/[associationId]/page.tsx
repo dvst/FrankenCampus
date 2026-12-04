@@ -9,7 +9,8 @@ import CreatureCard from "@/app/components/CreatureCard";
 import { FeedSkeleton } from "@/app/components/Skeleton";
 import { STATIC_T } from "@/app/components/Localized";
 import { ICONS } from "@/lib/copy";
-import { getT } from "@/lib/i18n/server";
+import { getLocale, getT } from "@/lib/i18n/server";
+import { contentLangFor, localizeCreature } from "@/lib/i18n-data";
 import StateMessage from "@/app/components/StateMessage";
 import { getCommentCounts } from "@/lib/comments-queries";
 import {
@@ -44,17 +45,22 @@ export default function AssociationPage({ params }: { params: Params }) {
 
 async function AssociationContent({ params }: { params: Params }) {
   await io();
-  const { associationId } = await params;
-  const all = getAssociations();
+  const [{ associationId }, locale] = await Promise.all([params, getLocale()]);
+  // Profile texts in the visitor's language (Phase 8, req 5.1).
+  const all = getAssociations({ locale });
   const association = all.find((a) => a.id === associationId);
   if (!association) notFound();
 
-  const [feed, threshold, votedIds, t] = await Promise.all([
+  const [cachedFeed, threshold, votedIds, t] = await Promise.all([
     getCreaturesForAssociation(association.id),
     getVoteThreshold(),
     getMyVotedCreatureIds(),
     getT(),
   ]);
+  const feed = cachedFeed.map((c) => ({
+    ...localizeCreature(c, locale),
+    contentLang: contentLangFor(c, locale),
+  }));
   let counts: Record<string, number> | null = null;
   try {
     counts = await getCommentCounts(feed.map((c) => c.id));
@@ -115,6 +121,7 @@ async function AssociationContent({ params }: { params: Params }) {
                   voted={votedIds.has(c.id)}
                   threshold={threshold}
                   commentCount={counts?.[c.id]}
+                  contentLang={c.contentLang}
                   t={t}
                   associations={all.filter((a) =>
                     c.associationIds.includes(a.id),

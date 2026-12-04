@@ -2,11 +2,40 @@
 // free of Next.js so they can be unit tested.
 import { aliasFor } from "./alias";
 import type { CommentTag } from "./comments";
+import { COMMENTS_COPY } from "./copy";
+import type { DegreeMeta } from "./types";
+
+/**
+ * Who wrote a comment (Phase 8, requirement 7), from the persona the database
+ * recorded at insert (migration 20250101000017):
+ * - student: degree chip plus "student · <alias>", the alias seeded with the
+ *   degree so the same visitor looks different per persona;
+ * - author: association badge plus "<Association> team";
+ * - legacy: comments without a persona (or with an unknown degree or
+ *   association) keep the Phase 7 alias.
+ */
+export type CommentAuthor =
+  | { kind: "legacy"; label: string }
+  | {
+      kind: "student";
+      degreeId: string;
+      degreeName: string;
+      icon: string;
+      code: string;
+      color: string;
+      /** "student · Sleepy Phantom #64" (shown after the chip). */
+      name: string;
+      /** Full text: "💻 CE student · Sleepy Phantom #64". */
+      label: string;
+    }
+  | { kind: "author"; associationId: string; label: string };
 
 /** A comment as the UI receives it. It never carries the user id or an email. */
 export type CommentView = {
   id: string;
+  /** Writer's display name: the alias, "student · <alias>" or "<Association> team". */
   alias: string;
+  author: CommentAuthor;
   body: string;
   tag: CommentTag | null;
   kind: "comment" | "next_step";
@@ -22,15 +51,96 @@ export type CommentRow = {
   kind: string;
   association_id: string | null;
   created_at: string;
+  // Phase 8 (migration 20250101000017); absent until it is applied.
+  persona_kind?: string | null;
+  persona_degree?: string | null;
+  persona_association?: string | null;
 };
+
+/** Degree and association data the labels need, injected to keep this pure. */
+export type PersonaLookup = {
+  degree(
+    id: string,
+  ): (Pick<DegreeMeta, "icon" | "code" | "color"> & { name: string }) | null;
+  associationName(id: string): string | null;
+};
+
+const NO_LOOKUP: PersonaLookup = {
+  degree: () => null,
+  associationName: () => null,
+};
+
+/** "<Association> team" */
+export function teamLabel(associationName: string): string {
+  return `${associationName} ${COMMENTS_COPY.personaTeam}`;
+}
+
+/**
+ * Label of a comment's writer (req 7.2–7.5). The student alias is seeded with
+ * `userId:degreeId`, so it is stable per persona and differs between personas
+ * of the same visitor. The user id itself never leaves this function.
+ */
+export function commentAuthor(
+  row: Pick<
+    CommentRow,
+    "user_id" | "persona_kind" | "persona_degree" | "persona_association"
+  >,
+  lookup: PersonaLookup = NO_LOOKUP,
+): CommentAuthor {
+  if (row.persona_kind === "student" && row.persona_degree) {
+    const degree = lookup.degree(row.persona_degree);
+    if (degree) {
+      const alias = aliasFor(`${row.user_id}:${row.persona_degree}`);
+      const name = `${COMMENTS_COPY.personaStudent} · ${alias}`;
+      return {
+        kind: "student",
+        degreeId: row.persona_degree,
+        degreeName: degree.name,
+        icon: degree.icon,
+        code: degree.code,
+        color: degree.color,
+        name,
+        label: `${degree.icon} ${degree.code} ${name}`,
+      };
+    }
+  }
+  if (row.persona_kind === "author" && row.persona_association) {
+    const associationName = lookup.associationName(row.persona_association);
+    if (associationName) {
+      return {
+        kind: "author",
+        associationId: row.persona_association,
+        label: teamLabel(associationName),
+      };
+    }
+  }
+  return { kind: "legacy", label: aliasFor(row.user_id) };
+}
+
+/**
+ * True when a read failed because a selected column does not exist yet
+ * (Postgres 42703 through PostgREST, or PostgREST's schema-cache PGRST204).
+ */
+export function isMissingColumnError(error: { code?: string; message?: string }): boolean {
+  return (
+    error.code === "42703" ||
+    error.code === "PGRST204" ||
+    /column .* does not exist/i.test(error.message ?? "")
+  );
+}
 
 const TAGS: readonly string[] = ["like", "dislike", "idea"];
 
-/** Maps a database row to a view, replacing the user id with its alias. */
-export function toCommentView(row: CommentRow): CommentView {
+/** Maps a database row to a view, replacing the user id with its alias or persona label. */
+export function toCommentView(
+  row: CommentRow,
+  lookup: PersonaLookup = NO_LOOKUP,
+): CommentView {
+  const author = commentAuthor(row, lookup);
   return {
     id: row.id,
-    alias: aliasFor(row.user_id),
+    alias: author.kind === "student" ? author.name : author.label,
+    author,
     body: row.body,
     tag: row.tag && TAGS.includes(row.tag) ? (row.tag as CommentTag) : null,
     kind: row.kind === "next_step" ? "next_step" : "comment",

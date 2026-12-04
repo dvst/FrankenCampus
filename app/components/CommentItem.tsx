@@ -1,7 +1,8 @@
 import type { Association } from "@/lib/types";
-import { relativeTime, type CommentView } from "@/lib/comment-view";
+import { relativeTime, type CommentAuthor, type CommentView } from "@/lib/comment-view";
 import { COMMENTS_COPY, COMMENT_TAG_COPY } from "@/lib/copy";
 import AssociationBadge from "./AssociationBadge";
+import DegreeChip from "./DegreeChip";
 import HideCommentButton from "./HideCommentButton";
 import styles from "./CommentItem.module.css";
 
@@ -14,16 +15,22 @@ export default function CommentItem({
   comment,
   creatureId,
   association,
+  personaAssociation,
   canHide,
   now,
 }: {
   comment: CommentView;
   creatureId: string;
+  /** Association of a next step. */
   association?: Association;
+  /** Association of an author persona ("<Association> team"). */
+  personaAssociation?: Association;
   canHide: boolean;
   now?: number;
 }) {
   const nextStep = comment.kind === "next_step";
+  // Comments cached before Phase 8 have no author: show them as legacy.
+  const author: CommentAuthor = comment.author ?? { kind: "legacy", label: comment.alias };
   const tag = comment.tag ? COMMENT_TAG_COPY[comment.tag] : null;
   return (
     <li
@@ -39,6 +46,20 @@ export default function CommentItem({
         {nextStep && association && (
           <AssociationBadge association={association} size="sm" />
         )}
+        {author.kind === "student" && (
+          <DegreeChip
+            icon={author.icon}
+            code={author.code}
+            color={author.color}
+            name={author.degreeName}
+          />
+        )}
+        {/* Author persona: one badge, unless the next-step badge already shows it. */}
+        {author.kind === "author" &&
+          personaAssociation &&
+          !(nextStep && association?.id === personaAssociation.id) && (
+            <AssociationBadge association={personaAssociation} size="sm" />
+          )}
         <strong className={styles.alias}>{comment.alias}</strong>
         {tag && (
           <span className={styles.tag}>

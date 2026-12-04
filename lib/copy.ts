@@ -411,6 +411,10 @@ export const COMMENTS_COPY = {
   nextStepHelp: "Pinned above other comments and shown with your association.",
   nextStepAs: "Posting for",
   nextStepBadge: "Next step",
+  /** Phase 8 (req 7.2): "💻 CE student · Sleepy Phantom #64". */
+  personaStudent: "student",
+  /** Phase 8 (req 7.3): "GHOUL team". */
+  personaTeam: "team",
   hide: "Hide",
   hideLabel: "Hide this comment for everyone",
   hiding: "Hiding…",

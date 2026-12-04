@@ -1,16 +1,24 @@
 import { describe, expect, it } from "vitest";
+import { aliasFor } from "./alias";
 import {
   authorPairIds,
+  commentAuthor,
   commentPair,
+  isMissingColumnError,
   relativeTime,
   sortComments,
   toCommentView,
+  type CommentRow,
   type CommentView,
+  type PersonaLookup,
 } from "./comment-view";
+import { contrastRatio } from "./contrast";
+import { getDegreesMeta } from "./static-data";
 
 const view = (id: string, kind: CommentView["kind"], createdAt: string): CommentView => ({
   id,
   alias: "Sleepy Ghoul #1",
+  author: { kind: "legacy", label: "Sleepy Ghoul #1" },
   body: "hello",
   tag: null,
   kind,
@@ -111,5 +119,126 @@ describe("comment counts and tag summary", () => {
         { creature_id: "zzz" },
       ]),
     ).toEqual({ a: 2, b: 1, c: 0 });
+  });
+});
+
+// Phase 8, requirement 7: comment identity from the recorded persona.
+describe("comment persona labels", () => {
+  const userId = "6f1c2b7e-1111-4222-8333-944455556666";
+  const lookup: PersonaLookup = {
+    degree: (id) =>
+      id === "computer-engineering"
+        ? { icon: "💻", code: "CE", color: "#38BDF8", name: "Computer Engineering" }
+        : id === "law"
+          ? { icon: "⚖", code: "LW", color: "#FBBF24", name: "Law" }
+          : null,
+    associationName: (id) => (id === "ghoul" ? "GHOUL" : null),
+  };
+  const row = (persona: Partial<CommentRow>): CommentRow => ({
+    id: "c1",
+    user_id: userId,
+    body: "hello there",
+    tag: null,
+    kind: "comment",
+    association_id: null,
+    created_at: "2025-01-01T00:00:00Z",
+    ...persona,
+  });
+  const student = (degree: string) =>
+    row({ persona_kind: "student", persona_degree: degree });
+
+  it("labels a student with the degree chip data and a degree-seeded alias (7.2)", () => {
+    const v = toCommentView(student("computer-engineering"), lookup);
+    const alias = aliasFor(`${userId}:computer-engineering`);
+    expect(v.author).toMatchObject({
+      kind: "student",
+      icon: "💻",
+      code: "CE",
+      degreeName: "Computer Engineering",
+      label: `💻 CE student · ${alias}`,
+    });
+    expect(v.alias).toBe(`student · ${alias}`);
+    expect(v.author.label).toMatch(/^💻 CE student · \w+ \w+ #\d{1,2}$/);
+    expect(JSON.stringify(v)).not.toContain(userId);
+  });
+
+  it("labels an author as '<Association> team' (7.3)", () => {
+    const v = toCommentView(
+      row({ persona_kind: "author", persona_association: "ghoul" }),
+      lookup,
+    );
+    expect(v.author).toEqual({ kind: "author", associationId: "ghoul", label: "GHOUL team" });
+    expect(v.alias).toBe("GHOUL team");
+  });
+
+  it("keeps a next step's kind and association with the author label (7.3)", () => {
+    const v = toCommentView(
+      row({
+        kind: "next_step",
+        association_id: "ghoul",
+        persona_kind: "author",
+        persona_association: "ghoul",
+      }),
+      lookup,
+    );
+    expect(v.kind).toBe("next_step");
+    expect(v.associationId).toBe("ghoul");
+    expect(v.alias).toBe("GHOUL team");
+  });
+
+  it("shows comments without a persona, or with unknown ids, as before (7.5)", () => {
+    const legacy = aliasFor(userId);
+    expect(toCommentView(row({}), lookup).author).toEqual({ kind: "legacy", label: legacy });
+    expect(toCommentView(row({}), lookup).alias).toBe(legacy);
+    expect(toCommentView(student("unknown-degree"), lookup).alias).toBe(legacy);
+    expect(
+      toCommentView(row({ persona_kind: "author", persona_association: "nope" }), lookup).alias,
+    ).toBe(legacy);
+    // No lookup (e.g. before the data is wired) also falls back.
+    expect(toCommentView(student("computer-engineering")).alias).toBe(legacy);
+  });
+
+  it("gives the same visitor different labels per persona (7.4)", () => {
+    const labels = new Set([
+      commentAuthor(row({}), lookup).label,
+      commentAuthor(student("computer-engineering"), lookup).label,
+      commentAuthor(student("law"), lookup).label,
+      commentAuthor(row({ persona_kind: "author", persona_association: "ghoul" }), lookup).label,
+    ]);
+    expect(labels.size).toBe(4);
+  });
+
+  it("is stable per visitor and persona, and differs between personas for most visitors", () => {
+    let differentAlias = 0;
+    for (let i = 0; i < 200; i++) {
+      const r = (degree: string) => ({
+        user_id: `user-${i}`,
+        persona_kind: "student",
+        persona_degree: degree,
+      });
+      const ce = commentAuthor(r("computer-engineering"), lookup);
+      expect(commentAuthor(r("computer-engineering"), lookup)).toEqual(ce);
+      const law = commentAuthor(r("law"), lookup);
+      expect(ce.label).not.toBe(law.label);
+      if (ce.kind === "student" && law.kind === "student") {
+        const tail = (s: string) => s.split(" · ")[1];
+        if (tail(ce.label) !== tail(law.label)) differentAlias += 1;
+      }
+    }
+    expect(differentAlias).toBeGreaterThan(180);
+  });
+
+  it("detects a missing persona column so reads can fall back", () => {
+    expect(isMissingColumnError({ code: "42703", message: "x" })).toBe(true);
+    expect(
+      isMissingColumnError({ message: "column comments.persona_kind does not exist" }),
+    ).toBe(true);
+    expect(isMissingColumnError({ code: "42501", message: "permission denied" })).toBe(false);
+  });
+
+  it("keeps dark ink at ≥ 4.5:1 on every degree colour (req 1.3)", () => {
+    for (const [id, m] of Object.entries(getDegreesMeta())) {
+      expect(contrastRatio(m.color, "#000000"), id).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

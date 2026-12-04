@@ -10,6 +10,7 @@ import {
 import { COMMENTS_COPY } from "@/lib/copy";
 import { getViewer } from "@/lib/get-role";
 import { getAssociations } from "@/lib/static-data";
+import type { Association } from "@/lib/types";
 import CommentForm from "./CommentForm";
 import CommentItem from "./CommentItem";
 import { SkeletonBlock, SkeletonRegion } from "./Skeleton";
@@ -71,6 +72,7 @@ export default async function Comments({
               comment={c}
               creatureId={creatureId}
               association={associations.find((a) => a.id === c.associationId)}
+              personaAssociation={personaAssociationOf(c, associations)}
               canHide={isPairAuthor}
               now={now}
             />
@@ -79,6 +81,16 @@ export default async function Comments({
       )}
     </section>
   );
+}
+
+/** The association an author persona wrote for, shown as a badge (req 7.3). */
+function personaAssociationOf(
+  comment: CommentView,
+  associations: readonly Association[],
+): Association | undefined {
+  const author = comment.author;
+  if (author?.kind !== "author") return undefined;
+  return associations.find((a) => a.id === author.associationId);
 }
 
 /** "5 like · 2 don't · 1 idea": icons plus text, with a spoken label. */

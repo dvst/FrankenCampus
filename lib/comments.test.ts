@@ -102,6 +102,27 @@ describe("persistComment", () => {
     });
   });
 
+  // Phase 8, requirement 7.1: the persona is recorded by the database trigger
+  // (migration 20250101000017), never taken from the client.
+  it("never sends persona fields, even when the client tries to smuggle them", async () => {
+    const { client, insert } = makeClient({});
+    expect(await persistComment(client, "c-1", "Plain words", null)).toEqual({ ok: true });
+    const sent = (insert.mock.calls as unknown as [Record<string, unknown>][])[0][0];
+    expect(Object.keys(sent).sort()).toEqual(["body", "creature_id", "tag"]);
+
+    const smuggled = { persona_kind: "author", persona_association: "ghoul" };
+    expect(await persistComment(client, "c-1", smuggled, null)).toMatchObject({
+      code: "invalid_input",
+    });
+    expect(await persistComment(client, "c-1", "Plain words", smuggled)).toMatchObject({
+      code: "invalid_input",
+    });
+    expect(await persistComment(client, smuggled, "Plain words", null)).toMatchObject({
+      code: "invalid_input",
+    });
+    expect(insert).toHaveBeenCalledTimes(1);
+  });
+
   it("returns the friendly rate limit message at 5 recent comments", async () => {
     const { client, insert } = makeClient({ count: 5 });
     const res = await persistComment(client, "c-1", "Another one", null);

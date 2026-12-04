@@ -1,6 +1,15 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { CREATURES_CACHE_LIFE, commentsTag } from "@/lib/cache-tags";
-import { countByCreature, sortComments, toCommentView, type CommentRow, type CommentView } from "@/lib/comment-view";
+import {
+  countByCreature,
+  isMissingColumnError,
+  sortComments,
+  toCommentView,
+  type CommentRow,
+  type CommentView,
+  type PersonaLookup,
+} from "@/lib/comment-view";
+import { getAssociations, getDegreeMeta, getDegrees } from "@/lib/static-data";
 import { createPublicClient } from "@/lib/supabase/public";
 
 /**
@@ -15,15 +24,42 @@ export async function getComments(creatureId: string): Promise<CommentView[]> {
   cacheTag(commentsTag(creatureId));
   cacheLife(CREATURES_CACHE_LIFE);
   const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("comments")
-    .select("id, user_id, body, tag, kind, association_id, created_at")
-    .eq("creature_id", creatureId)
-    .eq("hidden", false)
-    .order("created_at", { ascending: false })
-    .limit(200);
+  const load = (columns: string) =>
+    supabase
+      .from("comments")
+      .select(columns)
+      .eq("creature_id", creatureId)
+      .eq("hidden", false)
+      .order("created_at", { ascending: false })
+      .limit(200);
+  let { data, error } = await load(`${COMMENT_COLUMNS}, ${PERSONA_COLUMNS}`);
+  // Before migration 20250101000017 the persona columns do not exist: read the
+  // Phase 7 columns and show every comment with the plain alias.
+  if (error && isMissingColumnError(error)) {
+    ({ data, error } = await load(COMMENT_COLUMNS));
+  }
   if (error) throw new Error(`Failed to load comments: ${error.message}`);
-  return sortComments(((data ?? []) as CommentRow[]).map(toCommentView));
+  const lookup = commentPersonaLookup();
+  return sortComments(
+    ((data ?? []) as unknown as CommentRow[]).map((row) => toCommentView(row, lookup)),
+  );
+}
+
+const COMMENT_COLUMNS = "id, user_id, body, tag, kind, association_id, created_at";
+const PERSONA_COLUMNS = "persona_kind, persona_degree, persona_association";
+
+/** Degree identity and association names for the comment labels, from /data. */
+function commentPersonaLookup(): PersonaLookup {
+  const degreeNames = new Map(getDegrees().map((d) => [d.id, d.name]));
+  const associationNames = new Map(getAssociations().map((a) => [a.id, a.name]));
+  return {
+    degree(id) {
+      const meta = getDegreeMeta(id);
+      const name = degreeNames.get(id);
+      return meta && name ? { icon: meta.icon, code: meta.code, color: meta.color, name } : null;
+    },
+    associationName: (id) => associationNames.get(id) ?? null,
+  };
 }
 
 /**

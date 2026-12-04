@@ -1,0 +1,21 @@
+/* Degree colour with dark ink (≥ 4.5:1 for every colour in data/degrees-meta.json),
+   plus a ring in the theme text colour so the chip stands out on dark themes too. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  padding: 0.1rem 0.45rem;
+  border: var(--outline-thin);
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--fg);
+  color: var(--badge-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.code {
+  text-decoration: none;
+}

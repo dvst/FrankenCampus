@@ -88,9 +88,6 @@
   .menuButton {
     display: inline-block;
   }
-  .actAsDesktop {
-    display: none;
-  }
   .actAsMobile {
     display: block;
     padding: 0.6rem 0.5rem;

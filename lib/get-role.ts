@@ -9,6 +9,13 @@ import {
   type SessionKindClient,
 } from "@/lib/auth-state";
 import {
+  derivePersona,
+  readPersonaRow,
+  type Persona,
+  type PersonaRowClient,
+} from "@/lib/persona";
+import { getPersonaOptions } from "@/lib/persona-catalog";
+import {
   resolveViewer,
   type Role,
   type RoleClient,
@@ -27,6 +34,24 @@ export const getViewer = cache(async (): Promise<Viewer> => {
   return resolveViewer(supabase as unknown as RoleClient);
 });
 
+/**
+ * Phase 8 (req 6.2, 6.3): the visitor's persona, `{ kind, degreeId?,
+ * associationId?, label }`. The role comes from getViewer; the student's
+ * degree comes from demo_personas. If that table is missing (migration not
+ * applied) or the lookup fails, this is the Phase 7 role without a degree.
+ * Authors skip the demo_personas query: association_authors already names
+ * their association. Same per-request dedupe and Suspense rule as getViewer.
+ */
+export const getPersona = cache(async (): Promise<Persona> => {
+  const viewer = await getViewer();
+  let row = null;
+  if (viewer.role !== "author") {
+    const supabase = await createClient();
+    row = await readPersonaRow(supabase as unknown as PersonaRowClient);
+  }
+  return derivePersona(viewer, row, getPersonaOptions());
+});
+
 /** Session kind for the Log out / Sign in entry; same cookie lookup rules. */
 export const getSessionKind = cache(async (): Promise<SessionKind> => {
   await connection();
@@ -34,6 +59,7 @@ export const getSessionKind = cache(async (): Promise<SessionKind> => {
   return resolveSessionKind(supabase as unknown as SessionKindClient);
 });
 
+/** Derived from the persona, so the role and the pill always agree. */
 export async function getRole(): Promise<Role> {
-  return (await getViewer()).role;
+  return (await getPersona()).kind;
 }

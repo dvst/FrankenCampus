@@ -1,5 +1,5 @@
 import { DESCRIPTION_MAX, PAIR_SIZE, PROPOSED_TOPIC_MAX, ROLE_MAX } from "./lab";
-import type { Association, Creature, Degree } from "./types";
+import type { Association, Creature, Degree, DegreeMeta } from "./types";
 
 export const MIN_ASSOCIATIONS = 2;
 export const MAX_ASSOCIATIONS = 3;
@@ -87,6 +87,43 @@ export function validateCreatures(
       );
     }
   }
+  return errors;
+}
+
+/**
+ * Phase 8 (req 1.1, 6.1): every degree has an identity entry in
+ * data/degrees-meta.json (2-letter code, icon, hex colour, Spanish name and a
+ * demo student name), and there are no entries for unknown degrees.
+ */
+export function validateDegreeMeta(
+  degrees: Degree[],
+  meta: Record<string, Partial<DegreeMeta>>,
+): string[] {
+  const errors: string[] = [];
+  const ids = new Set(degrees.map((d) => d.id));
+  for (const d of degrees) {
+    const m = Object.hasOwn(meta, d.id) ? meta[d.id] : undefined;
+    if (!m) {
+      errors.push(`${d.id}: missing degree meta`);
+      continue;
+    }
+    if (typeof m.code !== "string" || !/^[A-Z]{2}$/.test(m.code)) {
+      errors.push(`${d.id}: code must be 2 capital letters`);
+    }
+    if (typeof m.color !== "string" || !/^#[0-9A-F]{6}$/i.test(m.color)) {
+      errors.push(`${d.id}: color must be a hex colour`);
+    }
+    for (const key of ["icon", "name_es", "student"] as const) {
+      if (typeof m[key] !== "string" || !m[key].trim()) {
+        errors.push(`${d.id}: missing ${key}`);
+      }
+    }
+  }
+  for (const id of Object.keys(meta)) {
+    if (!ids.has(id)) errors.push(`${id}: meta for an unknown degree`);
+  }
+  const codes = Object.values(meta).map((m) => m.code);
+  if (new Set(codes).size !== codes.length) errors.push("degree codes must be unique");
   return errors;
 }
 

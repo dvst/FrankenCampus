@@ -7,6 +7,10 @@
 // Phase 8 (migration 20250101000016) adds an optional degree: act_as(null,
 // degree) stores a student persona in demo_personas.
 import { isActionId } from "./action-input";
+import {
+  AUTHOR_PREFIX as AUTHOR_PERSONA_PREFIX,
+  STUDENT_PREFIX as STUDENT_PERSONA_PREFIX,
+} from "./persona";
 
 export const STUDENT_VALUE = "student";
 
@@ -43,6 +47,34 @@ export function toAssociationArg(
   return knownIds.includes(value) ? value : undefined;
 }
 
+export type ActAsArgs = { association: string | null; degree: string | null };
+
+/**
+ * Phase 8 (req 6.1): maps an Act as value to the act_as() arguments.
+ * - "student" -> plain Student (reset), as in Phase 7
+ * - "student:<degree>" -> student persona of a known degree
+ * - "author:<association>" or a bare association id (Phase 7) -> author
+ * Returns undefined for anything else (the value is untrusted).
+ */
+export function toActAsArgs(
+  value: unknown,
+  known: { associationIds: readonly string[]; degreeIds: readonly string[] },
+): ActAsArgs | undefined {
+  if (!isActionId(value)) return undefined;
+  if (value.startsWith(STUDENT_PERSONA_PREFIX)) {
+    const degree = value.slice(STUDENT_PERSONA_PREFIX.length);
+    return known.degreeIds.includes(degree)
+      ? { association: null, degree }
+      : undefined;
+  }
+  const prefixed = value.startsWith(AUTHOR_PERSONA_PREFIX);
+  const id = prefixed ? value.slice(AUTHOR_PERSONA_PREFIX.length) : value;
+  // "author:student" is not an author persona.
+  if (prefixed && id === STUDENT_VALUE) return undefined;
+  const association = toAssociationArg(id, known.associationIds);
+  return association === undefined ? undefined : { association, degree: null };
+}
+
 // Minimal slice of the Supabase client used here.
 export interface ActAsClient {
   auth: {
@@ -55,7 +87,11 @@ export interface ActAsClient {
   rpc(
     fn: "act_as",
     args: { p_association: string | null; p_degree?: string },
-  ): PromiseLike<{ error: { message: string } | null }>;
+  ): PromiseLike<{ error: { message: string; code?: string } | null }>;
+}
+
+function isMissingFunction(error: { message: string; code?: string }): boolean {
+  return error.code === "PGRST202" || error.message.includes("Could not find the function");
 }
 
 /**
@@ -83,7 +119,14 @@ export async function persistActAs(
       p_association: association,
     };
     if (degree) args.p_degree = degree;
-    const { error } = await client.rpc("act_as", args);
+    let { error } = await client.rpc("act_as", args);
+    // Before migration 20250101000016 only act_as(p_association) exists, and
+    // PostgREST answers PGRST202 for the two-argument call. Fall back to the
+    // Phase 7 plain Student so the switcher keeps working (without a degree).
+    if (error && degree && isMissingFunction(error)) {
+      console.error("act_as(p_association, p_degree) is missing; run migration 20250101000016.");
+      ({ error } = await client.rpc("act_as", { p_association: association }));
+    }
     if (error) {
       if (error.message.includes("invalid_input")) return fail("invalid_input");
       if (error.message.includes("not_found")) return fail("not_found");

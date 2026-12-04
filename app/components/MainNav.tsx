@@ -81,7 +81,7 @@ export default function MainNav({
           </li>
         ))}
         {authorItem}
-        <li className={styles.actAsMobile}>{actAsItem}</li>
+        {actAsItem && <li className={styles.actAsMobile}>{actAsItem}</li>}
       </ul>
     </nav>
   );

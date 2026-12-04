@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { persistActAs, toAssociationArg, type ActAsClient } from "./act-as";
+import {
+  persistActAs,
+  toActAsArgs,
+  toAssociationArg,
+  type ActAsClient,
+} from "./act-as";
 
 const IDS = ["ghoul", "ad-monstra"];
 
@@ -15,10 +20,42 @@ describe("toAssociationArg", () => {
   });
 });
 
+describe("toActAsArgs (Phase 8 personas)", () => {
+  const known = { associationIds: IDS, degreeIds: ["law", "computer-engineering"] };
+  it("maps student personas to their degree", () => {
+    expect(toActAsArgs("student:law", known)).toEqual({ association: null, degree: "law" });
+  });
+  it("maps author personas and bare Phase 7 ids to the association", () => {
+    expect(toActAsArgs("author:ghoul", known)).toEqual({ association: "ghoul", degree: null });
+    expect(toActAsArgs("ghoul", known)).toEqual({ association: "ghoul", degree: null });
+  });
+  it("keeps plain student as the reset", () => {
+    expect(toActAsArgs("student", known)).toEqual({ association: null, degree: null });
+  });
+  it("rejects unknown or malformed values", () => {
+    for (const v of [
+      "student:nope",
+      "student:",
+      "author:nope",
+      "author:student",
+      "author:",
+      "law",
+      "",
+      null,
+      42,
+    ]) {
+      expect(toActAsArgs(v, known)).toBeUndefined();
+    }
+  });
+});
+
 function fake(opts: {
   user?: boolean;
   signInError?: boolean;
   rpcError?: string;
+  rpcErrorCode?: string;
+  /** Only the Phase 7 act_as(p_association) exists. */
+  phase7Only?: boolean;
 }) {
   const calls: string[] = [];
   const client: ActAsClient = {
@@ -36,7 +73,14 @@ function fake(opts: {
         `rpc:${args.p_association}` +
           ("p_degree" in args ? `:${args.p_degree}` : ""),
       );
-      return { error: opts.rpcError ? { message: opts.rpcError } : null };
+      if (opts.phase7Only && "p_degree" in args) {
+        return { error: { message: "Could not find the function", code: "PGRST202" } };
+      }
+      return {
+        error: opts.rpcError
+          ? { message: opts.rpcError, code: opts.rpcErrorCode }
+          : null,
+      };
     },
   };
   return { client, calls };
@@ -76,6 +120,15 @@ describe("persistActAs", () => {
         "law",
       ),
     ).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+  it("falls back to the Phase 7 call while the persona migration is missing", async () => {
+    const { client, calls } = fake({ user: true, phase7Only: true });
+    const quiet = console.error;
+    console.error = () => {};
+    const r = await persistActAs(client, null, "law");
+    console.error = quiet;
+    expect(r).toEqual({ ok: true });
+    expect(calls).toEqual(["rpc:null:law", "rpc:null"]);
   });
   it("maps database errors to typed codes", async () => {
     expect(

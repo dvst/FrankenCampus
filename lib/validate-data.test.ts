@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import associations from "../data/associations.json";
 import creatures from "../data/creatures.json";
 import degrees from "../data/degrees.json";
-import type { Association, Creature, Degree } from "./types";
+import degreesMeta from "../data/degrees-meta.json";
+import type { Association, Creature, Degree, DegreeMeta } from "./types";
 import {
   validateAssociationProfiles,
   validateCreatures,
+  validateDegreeMeta,
   validatePairCreatures,
 } from "./validate-data";
 
@@ -114,5 +116,29 @@ describe("validateAssociationProfiles", () => {
     const errors = validateAssociationProfiles([bad]);
     expect(errors.some((e) => e.includes("about"))).toBe(true);
     expect(errors.some((e) => e.includes("activities"))).toBe(true);
+  });
+});
+
+describe("validateDegreeMeta (Phase 8, req 1.1)", () => {
+  const meta = degreesMeta as Record<string, DegreeMeta>;
+  it("accepts data/degrees-meta.json: every degree has complete meta", () => {
+    expect(validateDegreeMeta(D, meta)).toEqual([]);
+  });
+  it("flags a degree without meta and meta for an unknown degree", () => {
+    const { [D[0].id]: _dropped, ...rest } = meta;
+    void _dropped;
+    const errors = validateDegreeMeta(D, { ...rest, ghost: meta[D[1].id] });
+    expect(errors).toContain(`${D[0].id}: missing degree meta`);
+    expect(errors).toContain("ghost: meta for an unknown degree");
+  });
+  it("flags a bad code, colour or missing student name", () => {
+    const bad = { ...meta, [D[0].id]: { ...meta[D[0].id], code: "c", color: "blue", student: " " } };
+    expect(validateDegreeMeta(D, bad)).toEqual(
+      expect.arrayContaining([
+        `${D[0].id}: code must be 2 capital letters`,
+        `${D[0].id}: color must be a hex colour`,
+        `${D[0].id}: missing student`,
+      ]),
+    );
   });
 });

@@ -3,26 +3,26 @@
 import { revalidatePath, updateTag } from "next/cache";
 import {
   persistActAs,
-  toAssociationArg,
+  toActAsArgs,
   ACT_AS_ERRORS,
   type ActAsClient,
   type ActAsResult,
 } from "@/lib/act-as";
 import { CREATURES_TAG } from "@/lib/cache-tags";
-import { getAssociations } from "@/lib/static-data";
+import { getPersonaIds } from "@/lib/persona-catalog";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Switches the visitor's demo role: "student" or an association id. The value
- * is checked against the known associations, the role is stored for the
+ * Switches the visitor's demo persona: "student:<degree>", "author:<id>",
+ * plain "student", or a bare association id (Phase 7). The value is checked
+ * against the known degrees and associations, the persona is stored for the
  * caller's own anonymous session by the act_as() database function, and every
- * page is rendered again so the top bar and author actions follow the role.
+ * page is rendered again so the top bar and author actions follow it.
  * Returns `{ ok: false, code, message }` instead of throwing.
  */
-export async function actAs(role: unknown): Promise<ActAsResult> {
-  const ids = getAssociations().map((a) => a.id);
-  const association = toAssociationArg(role, ids);
-  if (association === undefined) {
+export async function actAs(value: unknown): Promise<ActAsResult> {
+  const args = toActAsArgs(value, getPersonaIds());
+  if (args === undefined) {
     return {
       ok: false,
       code: "invalid_input",
@@ -32,7 +32,8 @@ export async function actAs(role: unknown): Promise<ActAsResult> {
   const supabase = await createClient();
   const result = await persistActAs(
     supabase as unknown as ActAsClient,
-    association,
+    args.association,
+    args.degree,
   );
   if (result.ok) {
     updateTag(CREATURES_TAG);

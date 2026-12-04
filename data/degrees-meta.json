@@ -1,0 +1,30 @@
+{
+  "computer-engineering": {
+    "code": "CE",
+    "icon": "💻",
+    "color": "#38BDF8",
+    "name_es": "Ingeniería Informática",
+    "student": "Alex"
+  },
+  "robotics-engineering": {
+    "code": "RE",
+    "icon": "🤖",
+    "color": "#F472B6",
+    "name_es": "Ingeniería Robótica",
+    "student": "Marta"
+  },
+  "law": {
+    "code": "LW",
+    "icon": "⚖️",
+    "color": "#FBBF24",
+    "name_es": "Derecho",
+    "student": "Lucía"
+  },
+  "business-administration": {
+    "code": "BA",
+    "icon": "📈",
+    "color": "#34D399",
+    "name_es": "Administración de Empresas",
+    "student": "Diego"
+  }
+}

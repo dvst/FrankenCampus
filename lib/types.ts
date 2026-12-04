@@ -27,6 +27,18 @@ export type Degree = {
   courses: Course[];
 };
 
+/**
+ * Phase 8 (req 1.1, 6.1): identity of a degree from data/degrees-meta.json.
+ * `student` is the first name of the demo student persona of that degree.
+ */
+export type DegreeMeta = {
+  code: string;
+  icon: string;
+  color: string;
+  name_es: string;
+  student: string;
+};
+
 export type CreatureFormat = "workshop" | "hackathon" | "mock-trial" | "talk";
 
 export type CreatureStatus = "proposed" | "voted" | "stitching" | "alive";

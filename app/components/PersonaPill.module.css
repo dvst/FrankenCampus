@@ -1,0 +1,211 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* --fg on --surface, the pairing of the other top bar controls (≥ 4.5:1 in every theme). */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 15rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.65rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.pill:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.pill:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.pill:disabled {
+  cursor: progress;
+}
+
+.icon {
+  flex: none;
+}
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.caret {
+  flex: none;
+  font-size: 0.75rem;
+}
+
+/* Decorative colour of the degree or association; never the only cue. */
+.swatch {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 35; /* above the top bar (30), below the credits widget (40) */
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 0.6rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 4px 0 var(--ink);
+}
+.hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--fg);
+}
+.search {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.search:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.list {
+  max-height: min(60vh, 22rem);
+  overflow-y: auto;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.groupItem + .groupItem {
+  margin-top: 0.4rem;
+}
+.groupLabel {
+  padding: 0.25rem 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+.group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+/* Active option: background plus an outline, so it does not rely on colour alone. */
+.active {
+  background: var(--surface-2);
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.selected {
+  font-weight: 700;
+}
+.optionIcon {
+  flex: none;
+}
+.optionName {
+  flex: 1;
+  min-width: 0;
+}
+.check {
+  flex: none;
+  width: 1rem;
+  text-align: center;
+}
+.empty {
+  margin: 0.5rem 0.4rem 0.2rem;
+  font-size: 0.85rem;
+}
+
+.error {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 35;
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.35rem 0.5rem;
+  border-left: 3px solid var(--primary);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.85rem;
+}
+
+.spinner {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Spins only without a reduced-motion preference; aria-busy and the status text still show the state. */
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: spin 0.8s linear infinite;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Mobile (requirement 3.6): icon only; the label stays for screen readers. */
+@media (max-width: 640px) {
+  .pill {
+    padding: 0.25rem 0.5rem;
+  }
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+}

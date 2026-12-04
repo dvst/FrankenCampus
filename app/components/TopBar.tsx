@@ -1,15 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { accountsEnabled } from "@/lib/accounts";
-import { getRole, getSessionKind, getViewer } from "@/lib/get-role";
-import { getAssociations } from "@/lib/static-data";
-import ActAsSelect from "./ActAsSelect";
+import { getPersona, getRole, getSessionKind } from "@/lib/get-role";
+import { PLAIN_STUDENT } from "@/lib/persona";
+import { getPersonaOptions } from "@/lib/persona-catalog";
 import AuthControl from "./AuthControl";
 import { AUTHOR_NAV_ITEM } from "@/lib/nav";
 import MainNav from "./MainNav";
 import NavLink from "./NavLink";
 import NotificationBell from "./NotificationBell";
-import RoleBadge from "./RoleBadge";
+import PersonaPill from "./PersonaPill";
 import ThemePicker from "./ThemePicker";
 import styles from "./TopBar.module.css";
 
@@ -23,12 +23,6 @@ export default function TopBar() {
           FrankenCampus
         </Link>
         <MainNav
-          actAsItem={
-            // Mobile: the selector lives inside the menu (requirement 1.1).
-            <Suspense fallback={null}>
-              <ViewerActAsSelect />
-            </Suspense>
-          }
           authorItem={
             // The role needs the session cookie, so it streams in after the
             // static shell; students simply never get this item.
@@ -38,15 +32,10 @@ export default function TopBar() {
           }
         />
         <div className={styles.tools}>
-          {/* Desktop selector; hidden below 640 px, where the menu has it. */}
-          <div className={styles.actAsDesktop}>
-            <Suspense fallback={<ActAsSelect value="student" options={[]} disabled />}>
-              <ViewerActAsSelect />
-            </Suspense>
-          </div>
-          {/* Same per-request role lookup as the author item; streams in too. */}
-          <Suspense fallback={null}>
-            <ViewerRoleBadge />
+          {/* Phase 8 (req 3.3): the persona pill replaces the role badge and
+              the Act as select; it stays in the bar on mobile (icon only). */}
+          <Suspense fallback={<PersonaPill persona={PLAIN_STUDENT} options={[]} disabled />}>
+            <ViewerPersonaPill />
           </Suspense>
           <NotificationBell />
           <ThemePicker />
@@ -76,16 +65,8 @@ async function ViewerAuthControl() {
   return <AuthControl kind={kind} accountsEnabled={accountsEnabled()} />;
 }
 
-// Role badge next to the menu (requirement 4.1), decided on the server.
-async function ViewerRoleBadge() {
-  const role = await getRole();
-  return <RoleBadge role={role} />;
-}
-
-// "Act as" selector with the role stored for this visitor's session.
-async function ViewerActAsSelect() {
-  const viewer = await getViewer();
-  const value = viewer.associationIds[0] ?? "student";
-  const options = getAssociations().map((a) => ({ id: a.id, name: a.name }));
-  return <ActAsSelect value={value} options={options} />;
+// Persona stored for this visitor's session (Phase 8, requirement 6).
+async function ViewerPersonaPill() {
+  const persona = await getPersona();
+  return <PersonaPill persona={persona} options={getPersonaOptions()} />;
 }

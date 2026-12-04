@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import associationsJson from "../data/associations.json";
 import degreesJson from "../data/degrees.json";
-import { getAssociations, getDegree, getDegrees } from "./static-data";
+import {
+  getAssociations,
+  getDegree,
+  getDegreeMeta,
+  getDegrees,
+  getDegreesMeta,
+} from "./static-data";
 
 describe("static data", () => {
   it("returns every degree, sorted by name", () => {
@@ -63,5 +69,16 @@ describe("static data", () => {
   it("returns copies, so callers cannot change the shared list", () => {
     getDegrees().pop();
     expect(getDegrees()).toHaveLength(degreesJson.length);
+  });
+});
+
+describe("degree meta (Phase 8)", () => {
+  it("returns a copy of the meta of a known degree and null otherwise", () => {
+    expect(getDegreeMeta("computer-engineering")).toMatchObject({ code: "CE", student: "Alex" });
+    expect(getDegreeMeta("no-such-degree")).toBeNull();
+    expect(getDegreeMeta("toString")).toBeNull();
+    const all = getDegreesMeta();
+    all["law"].code = "XX";
+    expect(getDegreeMeta("law")?.code).toBe("LW");
   });
 });

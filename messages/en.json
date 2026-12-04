@@ -44,7 +44,23 @@
   },
   "associationsPage": {
     "heading": "Associations",
-    "intro": "Get to know the associations before you stitch two of them together."
+    "intro": "Get to know the associations before you stitch two of them together.",
+    "searchLabel": "Search associations",
+    "searchPlaceholder": "Try rockets, debate, Linux…",
+    "interestLabel": "Filter by interest",
+    "interests": {
+      "tech": "Tech",
+      "business": "Business",
+      "society": "Society and law",
+      "culture": "Culture and community"
+    },
+    "results": {
+      "one": "{count} association",
+      "other": "{count} associations"
+    },
+    "emptyTitle": "No association matches",
+    "emptyHint": "Try another word or a different interest.",
+    "clear": "Clear search"
   },
   "associationPage": {
     "about": "About",

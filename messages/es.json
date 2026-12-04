@@ -44,7 +44,23 @@
   },
   "associationsPage": {
     "heading": "Asociaciones",
-    "intro": "Conoce a las asociaciones antes de coser dos de ellas."
+    "intro": "Conoce a las asociaciones antes de coser dos de ellas.",
+    "searchLabel": "Buscar asociaciones",
+    "searchPlaceholder": "Prueba con cohetes, debate, Linux…",
+    "interestLabel": "Filtrar por interés",
+    "interests": {
+      "tech": "Tecnología",
+      "business": "Empresa",
+      "society": "Sociedad y derecho",
+      "culture": "Cultura y comunidad"
+    },
+    "results": {
+      "one": "{count} asociación",
+      "other": "{count} asociaciones"
+    },
+    "emptyTitle": "Ninguna asociación coincide",
+    "emptyHint": "Prueba con otra palabra o con otro interés.",
+    "clear": "Borrar búsqueda"
   },
   "associationPage": {
     "about": "Sobre nosotros",

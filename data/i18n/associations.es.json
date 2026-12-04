@@ -1,0 +1,182 @@
+{
+  "ad-monstra": {
+    "tagline": "Hacia los monstruos y más allá",
+    "description": "Proyectos de equipos aeroespaciales: aerodinámica, estructuras, aviónica, propulsión y control.",
+    "about": "Estudiantes que diseñan, construyen y hacen volar prototipos aeroespaciales reales, desde pequeños cohetes hasta drones, y los prueban en competiciones nacionales.",
+    "activities": [
+      "Construcción de cohetes y drones",
+      "Pruebas en túnel de viento y de estructuras",
+      "Equipos de competición"
+    ],
+    "members": "Estudiantes de ingeniería a los que les gusta construir cosas que despegan del suelo.",
+    "brings": "Ingeniería práctica, bancos de pruebas y la disciplina de una lista de lanzamiento."
+  },
+  "ghoul": {
+    "tagline": "El software libre nunca muere",
+    "description": "Comparte conocimiento informático, con especial cariño por Linux.",
+    "about": "Una comunidad cercana que comparte conocimiento informático, organiza install parties y mantiene vivos portátiles viejos con software libre.",
+    "activities": [
+      "Install parties de Linux",
+      "Talleres de código abierto",
+      "Jornadas de reparación y reutilización"
+    ],
+    "members": "Cualquiera con curiosidad por los ordenadores, de primer curso a administradores de sistemas.",
+    "brings": "Herramientas abiertas, código compartido y la costumbre de documentarlo todo."
+  },
+  "ai-scream": {
+    "tagline": "Modelos que te harán gritar",
+    "description": "Habilidades prácticas de IA, contacto con la industria y una comunidad colaborativa.",
+    "about": "Estudiantes que exploran la inteligencia artificial con grupos de lectura, pequeños proyectos y charlas honestas sobre lo que la IA puede y no puede hacer.",
+    "activities": [
+      "Club de lectura de artículos",
+      "Mini proyectos de ML",
+      "Charlas sobre ética de la IA"
+    ],
+    "members": "Estudiantes de cualquier carrera que quieren entender la IA, no solo usarla.",
+    "brings": "Un pequeño modelo que funciona, pensamiento sobre datos y límites claros."
+  },
+  "i2crypt": {
+    "tagline": "Código desde la cripta",
+    "description": "Charlas, talleres y competiciones de robótica, IA e informática.",
+    "about": "Entusiastas de la informática y la ciberseguridad que organizan juegos capture-the-flag, retos de programación y charlas de seguridad.",
+    "activities": [
+      "Juegos capture-the-flag",
+      "Retos de programación",
+      "Charlas de seguridad"
+    ],
+    "members": "Programadores, amantes de los acertijos y futuros ingenieros de seguridad.",
+    "brings": "Retos con reglas claras, puntuación y un poco de competición sana."
+  },
+  "dead-bate": {
+    "tagline": "Argumentos que se levantan de la tumba",
+    "description": "Comunicación, pensamiento crítico y el choque sereno de ideas.",
+    "about": "Un club de debate que entrena a estudiantes para argumentar, escuchar y cambiar de opinión, con torneos en inglés y español.",
+    "activities": [
+      "Torneos de debate",
+      "Formación en oratoria",
+      "Parlamentos simulados"
+    ],
+    "members": "Estudiantes que disfrutan de una buena discusión y quieren hablar con seguridad.",
+    "brings": "Debate estructurado, preguntas afiladas y moderación."
+  },
+  "red-calavera": {
+    "tagline": "Una comunidad que nunca se desvanece",
+    "description": "Integración, mentoría y cultura latinoamericana en el campus.",
+    "about": "Un colectivo cultural que organiza conciertos, exposiciones y tradiciones del campus para que la universidad se sienta como una comunidad.",
+    "activities": [
+      "Conciertos y micros abiertos",
+      "Exposiciones de arte",
+      "Tradiciones del campus"
+    ],
+    "members": "Músicos, artistas y cualquiera que ame un buen evento.",
+    "brings": "Ambiente, identidad visual y un público que acude."
+  },
+  "ghost-press": {
+    "tagline": "Noticias desde el otro lado",
+    "description": "Periodismo estudiantil independiente y un periódico del campus.",
+    "about": "La redacción estudiantil: cuenta la vida del campus, tiene un podcast y enseña a verificar información.",
+    "activities": [
+      "Noticias y reportajes del campus",
+      "Podcast estudiantil",
+      "Talleres de verificación"
+    ],
+    "members": "Redactores, fotógrafos, editores y gente curiosa.",
+    "brings": "Narración, documentación y publicación de los resultados."
+  },
+  "fang-finance": {
+    "tagline": "Mercados con colmillo",
+    "description": "Charlas con profesionales de las finanzas: consultoría, banca y mercados.",
+    "about": "Estudiantes que aprenden de mercados y finanzas personales con simulaciones, juegos de inversión y charlas con profesionales.",
+    "activities": [
+      "Simulaciones de inversión",
+      "Clínicas de finanzas personales",
+      "Charlas con profesionales"
+    ],
+    "members": "Estudiantes de economía y empresa, y cualquiera que quiera entender el dinero.",
+    "brings": "Presupuestos, números y una forma de medir el impacto."
+  },
+  "witch-consulting": {
+    "tagline": "Predecimos tu próximo proyecto",
+    "description": "Conecta a estudiantes con oportunidades en consultoría.",
+    "about": "Una consultora estudiantil que resuelve problemas reales de organizaciones locales con proyectos estructurados y basados en datos.",
+    "activities": [
+      "Proyectos de consultoría pro bono",
+      "Competiciones de casos",
+      "Talleres de resolución de problemas"
+    ],
+    "members": "Estudiantes a los que les gustan los marcos de trabajo, las diapositivas y los clientes reales.",
+    "brings": "Definición del problema, estructura y recomendaciones claras."
+  },
+  "spirits-abroad": {
+    "tagline": "Almas que viajan",
+    "description": "Conecta a estudiantes de intercambio y locales con viajes, clubes y eventos.",
+    "about": "La red que da la bienvenida a los estudiantes de intercambio, con programas de compañeros, viajes e intercambios de idiomas.",
+    "activities": [
+      "Programa buddy",
+      "Viajes y rutas por la ciudad",
+      "Intercambios de idiomas"
+    ],
+    "members": "Estudiantes de intercambio y locales que quieren un campus internacional.",
+    "brings": "Equipos multilingües y un público global."
+  },
+  "graveyard-talks": {
+    "tagline": "Ideas que merecen resucitar",
+    "description": "Charlas y eventos sobre tecnología, entretenimiento y diseño.",
+    "about": "Organiza charlas breves e inspiradoras de estudiantes, antiguos alumnos e investigadores, al estilo de las conferencias independientes de ideas.",
+    "activities": [
+      "Noches de charlas",
+      "Entrenamiento de ponentes",
+      "Conferencia anual"
+    ],
+    "members": "Ponentes, organizadores y público con hambre de ideas.",
+    "brings": "Un escenario, preparación de ponentes y un cierre memorable."
+  },
+  "frankenstart": {
+    "tagline": "Startups cosidas a mano",
+    "description": "Eventos, talleres y hackathons de emprendimiento que mezclan empresa e ingeniería.",
+    "about": "El club de emprendimiento: ayuda a convertir ideas en startups con mentorías, noches de pitch y una pequeña incubadora.",
+    "activities": [
+      "Noches de pitch",
+      "Mentorías con fundadores",
+      "Startup weekends"
+    ],
+    "members": "Futuros fundadores y cualquiera con una idea que no le deja dormir.",
+    "brings": "Pitches, modelos de negocio y contactos con mentores."
+  },
+  "iuris-mortis": {
+    "tagline": "Derecho con rigor (mortis)",
+    "description": "Promueve el derecho y las carreras jurídicas con actividades y formación.",
+    "about": "Estudiantes de Derecho que organizan juicios simulados, clínicas jurídicas y charlas sobre cómo el derecho se cruza con la tecnología y la vida diaria.",
+    "activities": [
+      "Juicios simulados",
+      "Clínicas jurídicas gratuitas",
+      "Charlas de derecho y tecnología"
+    ],
+    "members": "Estudiantes de Derecho y cualquiera con curiosidad por los derechos y las normas.",
+    "brings": "Encuadre legal, revisión de derechos y un tono serio cuando hace falta."
+  },
+  "innovamp-ai": {
+    "tagline": "Innovación con colmillos",
+    "description": "IA entre disciplinas, proyectos colaborativos y startups de IA.",
+    "about": "Estudiantes que conectan la IA con la empresa: prototipan productos con IA y estudian cómo las empresas la adoptan.",
+    "activities": [
+      "Prototipos de productos con IA",
+      "Casos de negocio",
+      "Visitas a empresas"
+    ],
+    "members": "Estudiantes de empresa e ingeniería a los que les gusta crear productos.",
+    "brings": "Visión de producto, prototipos y un camino hacia usuarios reales."
+  },
+  "isa": {
+    "tagline": "Donde las culturas se aparecen juntas",
+    "description": "Diálogo sobre cultura, idiomas y sociedad, en inglés y español.",
+    "about": "Una asociación intercultural que celebra la diversidad del campus con comida, festivales y proyectos de intercambio.",
+    "activities": [
+      "Festivales interculturales",
+      "Noches de comida y cultura",
+      "Proyectos de voluntariado"
+    ],
+    "members": "Estudiantes de todos los orígenes que quieren conocerse.",
+    "brings": "Inclusión, equipos mixtos y un ambiente acogedor."
+  }
+}

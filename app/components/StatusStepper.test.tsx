@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import { tEn, withI18n } from "./test-i18n";
+
+// English dictionary for Client Components that call useT() (Phase 8, req 5).
+const renderToStaticMarkup = (node: ReactNode) => renderMarkup(withI18n(node));
 import StatusStepper from "./StatusStepper";
 
 // Requirement 5.1 to 5.3: four stages in an ordered list, current stage with
@@ -11,7 +16,7 @@ describe("StatusStepper", () => {
   for (const compact of [false, true]) {
     describe(compact ? "compact" : "full", () => {
       const html = renderToStaticMarkup(
-        <StatusStepper status="stitching" compact={compact} />,
+        <StatusStepper t={tEn} status="stitching" compact={compact} />,
       );
 
       it("renders the four stages as an ordered list", () => {

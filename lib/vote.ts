@@ -2,14 +2,14 @@
 // Server Action in app/actions/creatures.ts (the write). Kept free of React
 // and Next.js so it can be unit tested.
 
-import { VOTE_ERROR_COPY } from "./copy";
+import type { LocalizedMessage, MessageKey } from "./i18n/format";
 
 export type VoteState = { count: number; voted: boolean };
 
 export type VoteErrorCode = "invalid_input" | "no_session" | "vote_failed";
 export type VoteResult =
   | { ok: true }
-  | { ok: false; code: VoteErrorCode; message: string };
+  | ({ ok: false; code: VoteErrorCode } & LocalizedMessage);
 
 // Minimal slice of the Supabase client used here. The write runs on the
 // server, so the user comes from `getUser()`, which verifies the token with
@@ -38,14 +38,15 @@ export interface VoteClient {
   };
 }
 
-export const NO_SESSION_MESSAGE = VOTE_ERROR_COPY.no_session;
-export const VOTE_FAILED_MESSAGE = VOTE_ERROR_COPY.vote_failed;
+// Dictionary keys of the messages (Phase 8, requirement 5): the UI translates them.
+export const NO_SESSION_MESSAGE: MessageKey = "errors.vote.no_session";
+export const VOTE_FAILED_MESSAGE: MessageKey = "errors.vote.vote_failed";
 
 export function voteError(code: VoteErrorCode): VoteResult {
   return {
     ok: false,
     code,
-    message: code === "no_session" ? NO_SESSION_MESSAGE : VOTE_FAILED_MESSAGE,
+    messageKey: code === "no_session" ? NO_SESSION_MESSAGE : VOTE_FAILED_MESSAGE,
   };
 }
 

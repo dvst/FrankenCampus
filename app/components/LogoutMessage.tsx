@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { AUTH_COPY, RESET_IDENTITY_COPY } from "../../lib/copy";
+import { ICONS } from "../../lib/copy";
+import { useT } from "./I18nProvider";
 import StateMessage from "./StateMessage";
 
 // Same key as LabForm: the judge code is UI state tied to the session.
@@ -12,6 +13,7 @@ const JUDGE_CODE_KEY = "fc-judge-code";
 // Phase 7 requirement 4.2). Also forgets the remembered judge code. The home
 // page stays static because only this component reads the query string.
 export default function LogoutMessage() {
+  const t = useT();
   const param = useSearchParams().get("bye");
   const reset = param === "reset";
   const bye = param === "1" || reset;
@@ -29,10 +31,10 @@ export default function LogoutMessage() {
   return (
     <div role="status">
       <StateMessage
-        icon={reset ? RESET_IDENTITY_COPY.doneIcon : AUTH_COPY.byeIcon}
-        title={reset ? RESET_IDENTITY_COPY.doneTitle : AUTH_COPY.byeTitle}
+        icon={reset ? ICONS.resetDone : ICONS.bye}
+        title={reset ? t("resetIdentity.doneTitle") : t("auth.byeTitle")}
       >
-        <p>{reset ? RESET_IDENTITY_COPY.doneBody : AUTH_COPY.byeBody}</p>
+        <p>{reset ? t("resetIdentity.doneBody") : t("auth.byeBody")}</p>
       </StateMessage>
     </div>
   );

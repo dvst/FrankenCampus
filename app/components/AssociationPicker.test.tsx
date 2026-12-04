@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import { tEn, withI18n } from "./test-i18n";
+
+// English dictionary for Client Components that call useT() (Phase 8, req 5).
+const renderToStaticMarkup = (node: ReactNode) => renderMarkup(withI18n(node));
 import AssociationPicker, {
   filterAssociations,
   toggleSelection,
@@ -74,14 +79,14 @@ describe("AssociationPicker", () => {
 describe("PairSummary", () => {
   it("joins the initials with a plus sign", () => {
     const [a, b] = make(2);
-    const html = renderToStaticMarkup(<PairSummary selected={[a, b]} />);
+    const html = renderToStaticMarkup(<PairSummary t={tEn} selected={[a, b]} />);
     expect(html).toContain("Selected pair: Assoc 0 + Assoc 1");
     expect(html).toContain(">A0<");
     expect(html).toContain(">+<");
   });
 
   it("prompts when nothing is chosen", () => {
-    expect(renderToStaticMarkup(<PairSummary selected={[]} />)).toContain(
+    expect(renderToStaticMarkup(<PairSummary t={tEn} selected={[]} />)).toContain(
       "Choose 2 associations",
     );
   });

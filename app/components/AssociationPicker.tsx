@@ -4,12 +4,12 @@ import { useId, useState } from "react";
 import type { Association } from "@/lib/types";
 import AssociationBadge from "./AssociationBadge";
 import AssociationInfo from "./AssociationInfo";
+import { useT } from "./I18nProvider";
 import styles from "./AssociationPicker.module.css";
 
 /** The filter box appears only above this many items (requirement 3.6). */
 export const FILTER_THRESHOLD = 8;
 
-export const FULL_TOOLTIP = "You can combine only 2 associations: deselect one first.";
 
 /** Toggles an id, never growing the selection past `max`. */
 export function toggleSelection(
@@ -46,6 +46,7 @@ export default function AssociationPicker({
   max?: number;
   disabled?: boolean;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const filterId = useId();
   const showFilter = associations.length > FILTER_THRESHOLD;
@@ -54,10 +55,10 @@ export default function AssociationPicker({
 
   return (
     <fieldset className={styles.fieldset} disabled={disabled}>
-      <legend>Associations (choose exactly {max})</legend>
+      <legend>{t("picker.legend", { max })}</legend>
       {showFilter && (
         <div className={styles.filter}>
-          <label htmlFor={filterId}>Filter by name or category</label>
+          <label htmlFor={filterId}>{t("picker.filter")}</label>
           <input
             id={filterId}
             type="search"
@@ -77,7 +78,7 @@ export default function AssociationPicker({
               className={`${styles.card} ${checked ? styles.selected : ""} ${
                 locked ? styles.locked : ""
               }`}
-              title={locked ? FULL_TOOLTIP : undefined}
+              title={locked ? t("picker.full", { max }) : undefined}
             >
               <input
                 type="checkbox"
@@ -95,7 +96,7 @@ export default function AssociationPicker({
               <AssociationBadge association={a} size="md" />
               <span className={styles.name}>{a.name}</span>
               <span className={styles.tagline}>{a.tagline}</span>
-              {checked && <span className={styles.srOnly}>Selected</span>}
+              {checked && <span className={styles.srOnly}>{t("common.selected")}</span>}
             </label>
             <AssociationInfo association={a} />
             </div>
@@ -104,15 +105,15 @@ export default function AssociationPicker({
       </div>
       {showFilter && visible.length === 0 && (
         <p className={styles.empty} role="status">
-          No associations match “{query.trim()}”.
+          {t("picker.noMatch", { query: query.trim() })}
         </p>
       )}
       <p className={styles.hint} role="status">
-        {selected.length} of {max} selected
+        {t("picker.count", { selected: selected.length, max })}
         {full
-          ? `. You can combine only ${max} associations: deselect one to pick another.`
+          ? t("picker.fullHint", { max })
           : selected.length > 0
-            ? `. Choose ${max - selected.length} more.`
+            ? t("picker.moreHint", { count: max - selected.length })
             : ""}
       </p>
     </fieldset>

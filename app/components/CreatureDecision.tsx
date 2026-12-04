@@ -3,10 +3,11 @@
 import { useId, useRef, useState } from "react";
 import { decideAction } from "@/app/actions/decision";
 import {
-  CREATURE_DECISION_COPY,
+  DECISION_STATE_ICONS,
   decisionAnnouncement,
   decisionButtonLabel,
 } from "@/lib/copy";
+import { tMessage } from "@/lib/i18n/format";
 import { COMMENT_MAX } from "@/lib/comments";
 import {
   runDecision,
@@ -17,6 +18,7 @@ import {
 import { isOpenForResponses } from "@/lib/role";
 import type { Association, CreatureStatus } from "@/lib/types";
 import AssociationBadge from "./AssociationBadge";
+import { useT } from "./I18nProvider";
 import CelebrationMessage from "./CelebrationMessage";
 import { useOncePerSession } from "./useOncePerSession";
 import styles from "./CreatureDecision.module.css";
@@ -56,6 +58,7 @@ export default function CreatureDecision({
   eligibleAssociationIds,
   headingLevel = 2,
 }: CreatureDecisionProps) {
+  const t = useT();
   const baseId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const busyRef = useRef(false);
@@ -97,13 +100,18 @@ export default function CreatureDecision({
         setView,
       );
       if (!result.ok) {
-        setError(result.message);
+        setError(tMessage(t, result));
         return;
       }
       setAnnouncement(
         [
-          decisionAnnouncement(nameOf(associationId), decision, statusLabel(result.view.status)),
-          result.noteError,
+          decisionAnnouncement(
+            nameOf(associationId),
+            decision,
+            statusLabel(result.view.status, t),
+            t,
+          ),
+          result.noteError ? t(result.noteError) : null,
         ]
           .filter(Boolean)
           .join(" "),
@@ -124,13 +132,14 @@ export default function CreatureDecision({
   return (
     <section className={styles.box} aria-labelledby={`${baseId}-heading`}>
       <Heading id={`${baseId}-heading`} ref={headingRef} tabIndex={-1} className={styles.heading}>
-        {CREATURE_DECISION_COPY.heading}
+        {t("decision.heading")}
       </Heading>
       <ul className={styles.list}>
         {view.answers.map((answer) => {
           const association = associations.find((a) => a.id === answer.associationId);
           if (!association) return null;
-          const state = CREATURE_DECISION_COPY.states[answer.state];
+          const stateIcon = DECISION_STATE_ICONS[answer.state];
+          const stateLabel = t(`decision.${answer.state}`);
           const canAnswer = open && eligibleAssociationIds.includes(association.id);
           const busy = busyId === association.id;
           const noteId = `${baseId}-note-${association.id}`;
@@ -140,7 +149,7 @@ export default function CreatureDecision({
                 <AssociationBadge association={association} size="sm" />
                 <span className={styles.name}>{association.name}</span>
                 <span className={`${styles.state} ${styles[answer.state]}`}>
-                  <span aria-hidden="true">{state.icon}</span> {state.label}
+                  <span aria-hidden="true">{stateIcon}</span> {stateLabel}
                 </span>
               </div>
               {canAnswer && (
@@ -151,28 +160,28 @@ export default function CreatureDecision({
                         key={decision}
                         type="button"
                         className={`${styles.button} ${decision === "accepted" ? styles.accept : ""}`}
-                        aria-label={decisionButtonLabel(decision, association.name)}
+                        aria-label={decisionButtonLabel(decision, association.name, t)}
                         aria-pressed={answer.state === decision}
                         aria-disabled={busyId !== null || undefined}
                         onClick={() => decide(association.id, decision)}
                       >
                         {busy
-                          ? CREATURE_DECISION_COPY.saving
+                          ? t("decision.saving")
                           : decision === "accepted"
-                            ? CREATURE_DECISION_COPY.accept
-                            : CREATURE_DECISION_COPY.decline}
+                            ? t("decision.accept")
+                            : t("decision.decline")}
                       </button>
                     ))}
                   </div>
                   <label htmlFor={noteId} className={styles.label}>
-                    {CREATURE_DECISION_COPY.noteLabel}
+                    {t("decision.noteLabel")}
                   </label>
                   <textarea
                     id={noteId}
                     className={styles.textarea}
                     rows={2}
                     maxLength={COMMENT_MAX}
-                    placeholder={CREATURE_DECISION_COPY.notePlaceholder}
+                    placeholder={t("decision.notePlaceholder")}
                     aria-describedby={`${noteId}-help`}
                     value={notes[association.id] ?? ""}
                     onChange={(e) =>
@@ -180,8 +189,8 @@ export default function CreatureDecision({
                     }
                   />
                   <p id={`${noteId}-help`} className={styles.help}>
-                    {CREATURE_DECISION_COPY.noteHelp}
-                    {answer.state !== "pending" ? ` ${CREATURE_DECISION_COPY.answered}` : ""}
+                    {t("decision.noteHelp")}
+                    {answer.state !== "pending" ? ` ${t("decision.answered")}` : ""}
                   </p>
                 </div>
               )}
@@ -190,9 +199,9 @@ export default function CreatureDecision({
         })}
       </ul>
       {view.status === "alive" ? (
-        <p className={styles.hint}>{CREATURE_DECISION_COPY.aliveHint}</p>
+        <p className={styles.hint}>{t("decision.aliveHint")}</p>
       ) : open && !eligibleHere ? (
-        <p className={styles.hint}>{CREATURE_DECISION_COPY.othersHint}</p>
+        <p className={styles.hint}>{t("decision.othersHint")}</p>
       ) : null}
       <p role="status" className={styles.srOnly}>
         {announcement}

@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import { tEn, withI18n } from "./test-i18n";
+
+// English dictionary for Client Components that call useT() (Phase 8, req 5).
+const renderToStaticMarkup = (node: ReactNode) => renderMarkup(withI18n(node));
 import Tooltip, { type TooltipAlign } from "./Tooltip";
 import DisabledAction from "./DisabledAction";
 import RoleBadge from "./RoleBadge";
@@ -150,7 +155,7 @@ describe("Tooltip styles (preservation)", () => {
 describe("RoleBadge and StatusStepper output (preservation)", () => {
   it("RoleBadge: one tab stop, linked to a hidden tooltip", () => {
     for (const role of ["student", "author"] as const) {
-      const html = renderToStaticMarkup(<RoleBadge role={role} />);
+      const html = renderToStaticMarkup(<RoleBadge t={tEn} role={role} />);
       expect(html.match(FOCUSABLE)).toHaveLength(1);
       expect(html).toContain(`aria-describedby="${tooltipId(html)}"`);
       expect(html).toMatch(/role="tooltip"[^>]*hidden|hidden=""[^>]*role="tooltip"/);
@@ -167,9 +172,9 @@ describe("RoleBadge and StatusStepper output (preservation)", () => {
     for (const status of statuses) {
       for (const compact of [false, true]) {
         const html = renderToStaticMarkup(
-          <StatusStepper status={status} compact={compact} />,
+          <StatusStepper t={tEn} status={status} compact={compact} />,
         );
-        const stages = stepsFor(status);
+        const stages = stepsFor(status, tEn);
         expect(html.match(FOCUSABLE)).toHaveLength(stages.length);
         const ids = [...html.matchAll(/id="([^"]+)"[^>]*role="tooltip"/g)].map(
           (m) => m[1],

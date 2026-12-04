@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 // Relative import so Vitest (no path aliases configured) can load this module.
-import { LOADING_COPY } from "../../lib/copy";
+import type { Translate } from "../../lib/i18n/format";
 import styles from "./Skeleton.module.css";
 
 // Skeleton loading states (requirement 1.8). No hooks, so these render in
@@ -108,9 +108,12 @@ function CreatureCardSkeleton() {
 }
 
 /** Degree page: heading plus a grid of creature cards. */
-export function FeedSkeleton({ count = 3 }: { count?: number }) {
+//
+// The page skeletons are Suspense fallbacks of the static shell, so their
+// parents pass the English t() (STATIC_T) unless the language is known.
+export function FeedSkeleton({ count = 3, t }: { count?: number; t: Translate }) {
   return (
-    <SkeletonRegion label={LOADING_COPY.feed}>
+    <SkeletonRegion label={t("loading.feed")}>
       <div className={styles.h1}>
         <SkeletonBlock width="16rem" height="1.2em" />
       </div>
@@ -124,9 +127,9 @@ export function FeedSkeleton({ count = 3 }: { count?: number }) {
 }
 
 /** Creature detail page: sprite, title, meta, stepper, summary, actions. */
-export function CreatureDetailSkeleton() {
+export function CreatureDetailSkeleton({ t }: { t: Translate }) {
   return (
-    <SkeletonRegion label={LOADING_COPY.creature}>
+    <SkeletonRegion label={t("loading.creature")}>
       <SkeletonBlock width="160px" height="160px" radius="8px" />
       <div className={styles.h1}>
         <SkeletonBlock width="60%" height="1.2em" />
@@ -167,9 +170,9 @@ export function CreatureDetailSkeleton() {
 }
 
 /** Author panel (below its static heading): memberships, form, creatures. */
-export function AuthorPanelSkeleton() {
+export function AuthorPanelSkeleton({ t }: { t: Translate }) {
   return (
-    <SkeletonRegion label={LOADING_COPY.panel}>
+    <SkeletonRegion label={t("loading.panel")}>
       <div className={styles.line}>
         <SkeletonBlock width="18rem" height="1rem" />
       </div>

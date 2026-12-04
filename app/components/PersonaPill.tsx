@@ -11,14 +11,14 @@ import {
   type KeyboardEvent,
 } from "react";
 import { actAs } from "../actions/act-as";
-import { ACT_AS_COPY, ROLE_COPY } from "../../lib/copy";
+import { tMessage } from "../../lib/i18n/format";
 import {
   filterPersonaOptions,
   personaFromOption,
-  PERSONA_COPY,
   type Persona,
   type PersonaOption,
 } from "../../lib/persona";
+import { useT } from "./I18nProvider";
 import styles from "./PersonaPill.module.css";
 
 // Persona pill (Phase 8, requirements 3.3 and 6.1). Shows the current persona
@@ -36,6 +36,7 @@ export default function PersonaPill({
   options: readonly PersonaOption[];
   disabled?: boolean;
 }) {
+  const t = useT();
   const baseId = useId();
   const popoverId = `${baseId}-popover`;
   const listId = `${baseId}-list`;
@@ -97,7 +98,7 @@ export default function PersonaPill({
     startTransition(async () => {
       setShown(personaFromOption(option));
       const result = await actAs(option.value);
-      if (!result.ok) setError(result.message);
+      if (!result.ok) setError(tMessage(t, result));
     });
   }
 
@@ -138,9 +139,9 @@ export default function PersonaPill({
     }
   }
 
-  function renderGroup(label: string, items: PersonaOption[], offset: number) {
+  function renderGroup(id: string, label: string, items: PersonaOption[], offset: number) {
     if (items.length === 0) return null;
-    const groupLabelId = `${baseId}-${label}`;
+    const groupLabelId = `${baseId}-${id}`;
     return (
       <li role="presentation" className={styles.groupItem}>
         <div id={groupLabelId} role="presentation" className={styles.groupLabel}>
@@ -181,7 +182,8 @@ export default function PersonaPill({
     );
   }
 
-  const hint = ROLE_COPY[shown.kind].can;
+  const hint = t(`role.${shown.kind}.can`);
+  const pillPrefix = t("persona.pillPrefix");
 
   return (
     <div ref={wrapRef} className={styles.wrap}>
@@ -193,7 +195,7 @@ export default function PersonaPill({
         aria-expanded={open}
         aria-controls={open ? popoverId : undefined}
         aria-busy={pending}
-        title={`${PERSONA_COPY.pillPrefix} ${shown.label}`}
+        title={`${pillPrefix} ${shown.label}`}
         disabled={disabled}
         onClick={() => (open ? close(false) : openList())}
       >
@@ -203,7 +205,7 @@ export default function PersonaPill({
         <span className={styles.icon} aria-hidden="true">
           {shown.icon}
         </span>
-        <span className={styles.srOnly}>{PERSONA_COPY.pillPrefix} </span>
+        <span className={styles.srOnly}>{pillPrefix} </span>
         <span className={styles.label}>{shown.label}</span>
         {pending ? (
           <span className={styles.spinner} aria-hidden="true" />
@@ -214,7 +216,7 @@ export default function PersonaPill({
         )}
       </button>
       <span className={styles.srOnly} role="status">
-        {pending ? ACT_AS_COPY.switching : ""}
+        {pending ? t("actAs.switching") : ""}
       </span>
       {error && !open && (
         <span role="alert" className={styles.error}>
@@ -225,7 +227,7 @@ export default function PersonaPill({
         <div id={popoverId} className={styles.popover}>
           <p className={styles.hint}>{hint}</p>
           <label htmlFor={`${baseId}-search`} className={styles.srOnly}>
-            {PERSONA_COPY.search}
+            {t("persona.search")}
           </label>
           <input
             ref={inputRef}
@@ -235,7 +237,7 @@ export default function PersonaPill({
             role="combobox"
             autoComplete="off"
             spellCheck={false}
-            placeholder={PERSONA_COPY.searchPlaceholder}
+            placeholder={t("persona.searchPlaceholder")}
             aria-expanded="true"
             aria-controls={listId}
             aria-autocomplete="list"
@@ -247,11 +249,11 @@ export default function PersonaPill({
             }}
             onKeyDown={onInputKeyDown}
           />
-          <ul id={listId} role="listbox" aria-label={ACT_AS_COPY.label} className={styles.list}>
-            {renderGroup(PERSONA_COPY.studentsGroup, students, 0)}
-            {renderGroup(PERSONA_COPY.authorsGroup, authors, students.length)}
+          <ul id={listId} role="listbox" aria-label={t("actAs.label")} className={styles.list}>
+            {renderGroup("students", t("persona.studentsGroup"), students, 0)}
+            {renderGroup("authors", t("persona.authorsGroup"), authors, students.length)}
           </ul>
-          {flat.length === 0 && <p className={styles.empty}>{PERSONA_COPY.noMatch}</p>}
+          {flat.length === 0 && <p className={styles.empty}>{t("persona.noMatch")}</p>}
         </div>
       )}
     </div>

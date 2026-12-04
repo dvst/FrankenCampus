@@ -1,7 +1,7 @@
 // Lab idea box and degree resolution (Phase 8, requirement 9.1, 9.2). Free of
 // Next.js so it can be unit tested; app/actions/lab-suggest.ts and
 // app/api/lab/route.ts bind it to the request.
-import { LAB_SUGGEST_COPY } from "./copy";
+import type { LocalizedMessage, MessageKey, MessageVars } from "./i18n/format";
 import { TOPIC_MAX, TOPIC_MIN, validateTopic } from "./lab";
 import type { LabLocale, Suggestion, SuggestionSource } from "./lab-suggestions";
 import type { Persona } from "./persona";
@@ -72,9 +72,8 @@ export type SuggestErrorCode =
 export type SuggestFailure = {
   ok: false;
   code: SuggestErrorCode;
-  message: string;
   remaining?: number;
-};
+} & LocalizedMessage;
 
 /** The 3 suggestions of one Suggest press (req 9.3), stored as one set. */
 export type SuggestSuccess = {
@@ -89,34 +88,40 @@ export type SuggestSuccess = {
   suggestions: Suggestion[];
   /** Attempts left today, after this one. */
   remaining: number;
-  message: string;
-};
+} & LocalizedMessage;
 
 export type SuggestResult = SuggestSuccess | SuggestFailure;
 
-const SUGGEST_MESSAGES: Record<SuggestErrorCode, string> = {
-  idea_empty: LAB_SUGGEST_COPY.ideaEmpty,
-  idea_too_long: LAB_SUGGEST_COPY.ideaTooLong,
-  idea_has_url: LAB_SUGGEST_COPY.ideaHasUrl,
-  degree_required: LAB_SUGGEST_COPY.degreeRequired,
-  no_session: LAB_SUGGEST_COPY.noSession,
-  not_available: LAB_SUGGEST_COPY.notAvailable,
-  input_rejected: LAB_SUGGEST_COPY.rejected,
-  limit_reached: LAB_SUGGEST_COPY.limitReached,
-  rate_limited: LAB_SUGGEST_COPY.blockedTemp,
-  invalid_output: LAB_SUGGEST_COPY.invalidOutput,
-  failed: LAB_SUGGEST_COPY.failed,
+/** Dictionary key of each code's default message (Phase 8, requirement 5). */
+export const SUGGEST_MESSAGES: Record<SuggestErrorCode, MessageKey> = {
+  idea_empty: "lab.suggest.ideaEmpty",
+  idea_too_long: "lab.suggest.ideaTooLong",
+  idea_has_url: "lab.suggest.ideaHasUrl",
+  degree_required: "lab.suggest.degreeRequired",
+  no_session: "lab.suggest.noSession",
+  not_available: "lab.suggest.notAvailable",
+  input_rejected: "lab.suggest.rejected",
+  limit_reached: "lab.suggest.limitReached",
+  rate_limited: "lab.suggest.blockedTemp",
+  invalid_output: "lab.suggest.invalidOutput",
+  failed: "lab.suggest.failed",
 };
 
 /**
- * Failure result with the default message for `code`. `message` overrides it
- * (for example the limit text with the reset time, built on the server).
+ * Failure result with the default message key for `code`. `messageKey` and
+ * `messageVars` override it (for example the limit text with the reset time,
+ * built on the server); the UI translates it.
  */
 export function suggestError(
   code: SuggestErrorCode,
-  extra: { remaining?: number; message?: string } = {},
+  extra: { remaining?: number; messageKey?: MessageKey; messageVars?: MessageVars } = {},
 ): SuggestFailure {
-  const result: SuggestFailure = { ok: false, code, message: extra.message ?? SUGGEST_MESSAGES[code] };
+  const result: SuggestFailure = {
+    ok: false,
+    code,
+    messageKey: extra.messageKey ?? SUGGEST_MESSAGES[code],
+  };
+  if (extra.messageVars) result.messageVars = extra.messageVars;
   if (typeof extra.remaining === "number") result.remaining = extra.remaining;
   return result;
 }

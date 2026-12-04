@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { FILTER_THRESHOLD } from "./AssociationPicker";
+import { useT } from "./I18nProvider";
 import styles from "./DegreePicker.module.css";
 
 export type DegreeOption = { id: string; name: string };
@@ -27,6 +28,7 @@ export default function DegreePicker({
   onChange: (id: string) => void;
   disabled?: boolean;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const filterId = useId();
   const showFilter = degrees.length > FILTER_THRESHOLD;
@@ -34,10 +36,10 @@ export default function DegreePicker({
 
   return (
     <fieldset className={styles.fieldset} disabled={disabled}>
-      <legend>Degree (choose one)</legend>
+      <legend>{t("degreePicker.legend")}</legend>
       {showFilter && (
         <div className={styles.filter}>
-          <label htmlFor={filterId}>Filter by name</label>
+          <label htmlFor={filterId}>{t("degreePicker.filter")}</label>
           <input
             id={filterId}
             type="search"
@@ -47,7 +49,7 @@ export default function DegreePicker({
           />
         </div>
       )}
-      <div className={styles.grid} role="radiogroup" aria-label="Degree">
+      <div className={styles.grid} role="radiogroup" aria-label={t("degreePicker.group")}>
         {visible.map((d) => {
           const checked = selected === d.id;
           return (
@@ -68,14 +70,14 @@ export default function DegreePicker({
                 {checked ? "✓" : ""}
               </span>
               <span className={styles.name}>{d.name}</span>
-              {checked && <span className={styles.srOnly}>Selected</span>}
+              {checked && <span className={styles.srOnly}>{t("common.selected")}</span>}
             </label>
           );
         })}
       </div>
       {showFilter && visible.length === 0 && (
         <p className={styles.empty} role="status">
-          No degrees match “{query.trim()}”.
+          {t("degreePicker.noMatch", { query: query.trim() })}
         </p>
       )}
     </fieldset>

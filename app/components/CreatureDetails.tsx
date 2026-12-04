@@ -1,5 +1,6 @@
 import type { Association, Creature } from "@/lib/types";
 import { isLegacy } from "@/lib/creatures";
+import type { Translate } from "@/lib/i18n/format";
 import AssociationBadge from "./AssociationBadge";
 import LegacyBadge from "./LegacyBadge";
 import TwistBox from "./TwistBox";
@@ -15,6 +16,7 @@ export default function CreatureDetails({
   associations,
   variant = "detail",
   headingId,
+  t,
 }: {
   creature: Pick<
     Creature,
@@ -26,6 +28,7 @@ export default function CreatureDetails({
   variant?: "card" | "detail";
   /** Unique per page: the card variant is rendered many times in a list. */
   headingId?: string;
+  t: Translate;
 }) {
   const rows = creature.contributions.flatMap((c) => {
     const association = associations.find((a) => a.id === c.associationId);
@@ -38,21 +41,21 @@ export default function CreatureDetails({
     <div className={isCard ? styles.card : styles.detail}>
       {isLegacy(creature) && (
         <p className={styles.legacy}>
-          <LegacyBadge />
+          <LegacyBadge t={t} />
         </p>
       )}
       <p className={styles.topic}>
-        <span className={styles.label}>Topic:</span> {creature.topic}
+        <span className={styles.label}>{t("creature.topic")}</span> {creature.topic}
       </p>
       <p className={isCard ? styles.clamp : styles.description}>
         {creature.description}
       </p>
       {!isCard && (
         <>
-          <TwistBox twist={creature.twist} />
+          <TwistBox twist={creature.twist} t={t} />
           {creature.fromYourIdea?.trim() && (
             <p className={styles.fromIdea}>
-              <strong>From your idea:</strong> {creature.fromYourIdea}
+              <strong>{t("creature.fromYourIdea")}</strong> {creature.fromYourIdea}
             </p>
           )}
         </>
@@ -60,7 +63,7 @@ export default function CreatureDetails({
       {rows.length > 0 ? (
         <section aria-labelledby={id}>
           <h3 id={id} className={isCard ? styles.headingSm : styles.heading}>
-            What each association brings
+            {t("creature.brings")}
           </h3>
           <ul className={styles.columns}>
             {rows.map(({ association, role }) => (
@@ -80,7 +83,7 @@ export default function CreatureDetails({
       ) : (
         !isCard && (
           <p className={styles.note}>
-            No individual contributions were recorded for this creature.
+            {t("creature.noContributions")}
           </p>
         )
       )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { ACT_AS_COPY } from "../../lib/copy";
+import { useT } from "./I18nProvider";
 import styles from "./FirstVisitBanner.module.css";
 
 // One-line demo hint on the first visit (Phase 7, requirement 1.7). Stays until
@@ -39,12 +39,13 @@ function dismiss() {
 
 export default function FirstVisitBanner() {
   const seen = useSyncExternalStore(subscribe, getSnapshot, () => true);
+  const t = useT();
   if (seen) return null;
   return (
-    <section aria-label="Demo tip" className={styles.banner}>
-      <p className={styles.text}>{ACT_AS_COPY.banner}</p>
+    <section aria-label={t("actAs.bannerLabel")} className={styles.banner}>
+      <p className={styles.text}>{t("actAs.banner")}</p>
       <button type="button" className={styles.dismiss} onClick={dismiss}>
-        {ACT_AS_COPY.dismiss}
+        {t("actAs.dismiss")}
       </button>
     </section>
   );

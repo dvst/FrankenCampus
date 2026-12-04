@@ -7,6 +7,7 @@ import CreditsWidget from "./components/CreditsWidget";
 import FirstVisitBanner from "./components/FirstVisitBanner";
 import Footer from "./components/Footer";
 import I18nProvider, { HtmlLang } from "./components/I18nProvider";
+import { ClientLocalized } from "./components/Localized";
 import SessionBootstrap from "./components/SessionBootstrap";
 import TopBar from "./components/TopBar";
 import { DEFAULT_LOCALE, localeInitScript } from "../lib/i18n/config";
@@ -67,11 +68,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SessionBootstrap />
           <div className={styles.shell}>
             <TopBar />
-            <FirstVisitBanner />
+            {/* Hidden until hydration (localStorage), so no static fallback. */}
+            <Suspense fallback={null}>
+              <FirstVisitBanner />
+            </Suspense>
             <main className={styles.main}>{children}</main>
             <Footer />
           </div>
-          <CreditsWidget />
+          <ClientLocalized namespaces={["credits"]}>
+            <CreditsWidget />
+          </ClientLocalized>
         </I18nProvider>
         {/* Vercel Analytics and Speed Insights; they only send data on Vercel deployments. */}
         <Analytics />

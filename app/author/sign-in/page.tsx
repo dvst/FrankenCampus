@@ -3,13 +3,14 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
-import { AUTHOR_CRUMB, HOME_CRUMB } from "@/lib/nav";
+import { AUTHOR_CRUMB, HOME_CRUMB, SIGN_IN_CRUMB } from "@/lib/nav";
 import { createClient } from "@/lib/supabase/client";
 import { sessionSettled } from "@/lib/supabase/ensure-session";
-import { LOADING_COPY, SIGN_IN_COPY } from "@/lib/copy";
+import { useT } from "@/app/components/I18nProvider";
 import styles from "./page.module.css";
 
 export default function AuthorSignInPage() {
+  const t = useT();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,7 +22,7 @@ export default function AuthorSignInPage() {
     event.preventDefault();
     if (busy.current) return;
     if (!email.trim() || !password) {
-      setError(SIGN_IN_COPY.missing);
+      setError(t("signIn.missing"));
       return;
     }
     busy.current = true;
@@ -37,16 +38,14 @@ export default function AuthorSignInPage() {
       );
       if (signInError) {
         setError(
-          signInError.status === 400
-            ? SIGN_IN_COPY.wrong
-            : SIGN_IN_COPY.failed,
+          signInError.status === 400 ? t("signIn.wrong") : t("signIn.failed"),
         );
         return;
       }
       router.push("/author");
       router.refresh();
     } catch {
-      setError(SIGN_IN_COPY.failed);
+      setError(t("signIn.failed"));
     } finally {
       busy.current = false;
       setPending(false);
@@ -55,14 +54,12 @@ export default function AuthorSignInPage() {
 
   return (
     <>
-      <Breadcrumbs items={[HOME_CRUMB, AUTHOR_CRUMB, { label: "Sign in" }]} />
-      <h1>Author sign-in</h1>
-      <p className={styles.hint}>
-        Sign in with the email and password of your association account.
-      </p>
+      <Breadcrumbs items={[HOME_CRUMB, AUTHOR_CRUMB, SIGN_IN_CRUMB]} t={t} />
+      <h1>{t("signIn.heading")}</h1>
+      <p className={styles.hint}>{t("signIn.hint")}</p>
       <form className={styles.form} onSubmit={onSubmit} noValidate>
         <label className={styles.field}>
-          Email
+          {t("signIn.email")}
           <input
             type="email"
             name="email"
@@ -74,7 +71,7 @@ export default function AuthorSignInPage() {
           />
         </label>
         <label className={styles.field}>
-          Password
+          {t("signIn.password")}
           <input
             type="password"
             name="password"
@@ -86,7 +83,7 @@ export default function AuthorSignInPage() {
           />
         </label>
         <button type="submit" className={styles.submit} disabled={pending}>
-          {pending ? LOADING_COPY.signInButton : "Sign in"}
+          {pending ? t("loading.signInButton") : t("signIn.submit")}
         </button>
         {error && (
           <p role="alert" className={styles.error}>

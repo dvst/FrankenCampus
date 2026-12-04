@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import { tEn, withI18n } from "./test-i18n";
+
+// English dictionary for Client Components that call useT() (Phase 8, req 5).
+const renderToStaticMarkup = (node: ReactNode) => renderMarkup(withI18n(node));
 import { getAssociations } from "../../lib/static-data";
 import type { Creature } from "../../lib/types";
 import AuthorCreatureMeta from "./AuthorCreatureMeta";
@@ -34,13 +39,13 @@ describe("Legacy badge in CreatureDetails", () => {
   for (const variant of ["card", "detail"] as const) {
     it(`is hidden for a pair (${variant})`, () => {
       const html = renderToStaticMarkup(
-        <CreatureDetails creature={creature(PAIR)} associations={associations} variant={variant} />,
+        <CreatureDetails t={tEn} creature={creature(PAIR)} associations={associations} variant={variant} />,
       );
       expect(html).not.toContain(BADGE);
     });
     it.each(LEGACY)(`is shown for a legacy creature with %s ids (${variant})`, (...ids) => {
       const html = renderToStaticMarkup(
-        <CreatureDetails creature={creature(ids)} associations={associations} variant={variant} />,
+        <CreatureDetails t={tEn} creature={creature(ids)} associations={associations} variant={variant} />,
       );
       expect(html).toContain(BADGE);
       expect(html).toContain("Legacy");
@@ -51,7 +56,7 @@ describe("Legacy badge in CreatureDetails", () => {
 describe("Legacy badge in CreatureCard", () => {
   const render = (ids: string[]) =>
     renderToStaticMarkup(
-      <CreatureCard creature={creature(ids)} associations={associations} voted={false} threshold={5} />,
+      <CreatureCard t={tEn} creature={creature(ids)} associations={associations} voted={false} threshold={5} />,
     );
   it("is hidden for a pair", () => {
     expect(render(PAIR)).not.toContain(BADGE);
@@ -60,7 +65,7 @@ describe("Legacy badge in CreatureCard", () => {
     // Contributions are kept to the pair so only the badges row could show c.
     const legacy = { ...creature([a.id, b.id, c.id]), contributions: creature(PAIR).contributions };
     const html = renderToStaticMarkup(
-      <CreatureCard creature={legacy} associations={associations} voted={false} threshold={2} />,
+      <CreatureCard t={tEn} creature={legacy} associations={associations} voted={false} threshold={2} />,
     );
     expect(html).toContain(`>${a.initials}</span>`);
     expect(html).toContain(`>${b.initials}</span>`);
@@ -73,7 +78,7 @@ describe("Legacy badge in CreatureCard", () => {
 
 describe("Legacy badge in the author grid card", () => {
   const render = (count: number) =>
-    renderToStaticMarkup(<AuthorCreatureMeta status="proposed" votes={2} associationCount={count} />);
+    renderToStaticMarkup(<AuthorCreatureMeta t={tEn} status="proposed" votes={2} associationCount={count} />);
   it("is hidden for a pair and keeps status and votes", () => {
     const html = render(2);
     expect(html).not.toContain(BADGE);
@@ -85,6 +90,6 @@ describe("Legacy badge in the author grid card", () => {
     expect(html).toContain("Legacy");
   });
   it("uses the singular for one vote", () => {
-    expect(renderToStaticMarkup(<AuthorCreatureMeta status="voted" votes={1} associationCount={2} />)).toContain("1 vote<");
+    expect(renderToStaticMarkup(<AuthorCreatureMeta t={tEn} status="voted" votes={1} associationCount={2} />)).toContain("1 vote<");
   });
 });

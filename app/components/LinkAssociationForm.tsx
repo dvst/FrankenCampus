@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { LINK_ASSOCIATION_COPY, LOADING_COPY } from "@/lib/copy";
+import { useT } from "./I18nProvider";
 import styles from "./LinkAssociationForm.module.css";
 
 type Option = { id: string; name: string };
@@ -13,6 +13,7 @@ export default function LinkAssociationForm({
 }: {
   associations: Option[];
 }) {
+  const t = useT();
   const router = useRouter();
   const [associationId, setAssociationId] = useState("");
   const [code, setCode] = useState("");
@@ -24,11 +25,11 @@ export default function LinkAssociationForm({
     event.preventDefault();
     if (busy.current) return;
     if (!associationId) {
-      setError(LINK_ASSOCIATION_COPY.missingAssociation);
+      setError(t("link.missingAssociation"));
       return;
     }
     if (!code.trim()) {
-      setError(LINK_ASSOCIATION_COPY.missingCode);
+      setError(t("link.missingCode"));
       return;
     }
     busy.current = true;
@@ -41,17 +42,17 @@ export default function LinkAssociationForm({
         association_id: associationId,
       });
       if (rpcError) {
-        setError(LINK_ASSOCIATION_COPY.failed);
+        setError(t("link.failed"));
         return;
       }
       if (data !== true) {
-        setError(LINK_ASSOCIATION_COPY.invalidCode);
+        setError(t("link.invalidCode"));
         return;
       }
       setCode("");
       router.refresh();
     } catch {
-      setError(LINK_ASSOCIATION_COPY.failed);
+      setError(t("link.failed"));
     } finally {
       busy.current = false;
       setPending(false);
@@ -61,7 +62,7 @@ export default function LinkAssociationForm({
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
       <label className={styles.field}>
-        Association
+        {t("link.association")}
         <select
           name="association"
           value={associationId}
@@ -69,7 +70,7 @@ export default function LinkAssociationForm({
           disabled={pending}
           required
         >
-          <option value="">Select an association…</option>
+          <option value="">{t("link.select")}</option>
           {associations.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
@@ -78,7 +79,7 @@ export default function LinkAssociationForm({
         </select>
       </label>
       <label className={styles.field}>
-        Invite code
+        {t("link.code")}
         <input
           type="password"
           name="code"
@@ -90,7 +91,7 @@ export default function LinkAssociationForm({
         />
       </label>
       <button type="submit" className={styles.submit} disabled={pending}>
-        {pending ? LOADING_COPY.linkButton : "Link association"}
+        {pending ? t("loading.linkButton") : t("link.submit")}
       </button>
       {error && (
         <p role="alert" className={styles.error}>

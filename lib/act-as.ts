@@ -7,6 +7,7 @@
 // Phase 8 (migration 20250101000016) adds an optional degree: act_as(null,
 // degree) stores a student persona in demo_personas.
 import { isActionId } from "./action-input";
+import type { LocalizedMessage, MessageKey } from "./i18n/format";
 import {
   AUTHOR_PREFIX as AUTHOR_PERSONA_PREFIX,
   STUDENT_PREFIX as STUDENT_PERSONA_PREFIX,
@@ -16,22 +17,26 @@ export const STUDENT_VALUE = "student";
 
 export type ActAsResult =
   | { ok: true }
-  | {
+  | ({
       ok: false;
-      code: "invalid_input" | "no_session" | "not_found" | "act_as_failed";
-      message: string;
-    };
+      code: ActAsErrorCode;
+    } & LocalizedMessage);
 
-export const ACT_AS_ERRORS = {
-  invalid_input: "That role is not available.",
-  no_session: "We could not start your demo session. Reload the page and try again.",
-  not_found: "That association or degree does not exist.",
-  act_as_failed: "We could not switch roles. Try again in a moment.",
-} as const;
+export type ActAsErrorCode = "invalid_input" | "no_session" | "not_found" | "act_as_failed";
 
-function fail(code: keyof typeof ACT_AS_ERRORS): ActAsResult {
-  return { ok: false, code, message: ACT_AS_ERRORS[code] };
+/** Dictionary key of each code's message (Phase 8, requirement 5). */
+export const ACT_AS_ERRORS: Record<ActAsErrorCode, MessageKey> = {
+  invalid_input: "actAs.errors.invalid_input",
+  no_session: "actAs.errors.no_session",
+  not_found: "actAs.errors.not_found",
+  act_as_failed: "actAs.errors.act_as_failed",
+};
+
+export function actAsError(code: ActAsErrorCode): ActAsResult {
+  return { ok: false, code, messageKey: ACT_AS_ERRORS[code] };
 }
+
+const fail = actAsError;
 
 /**
  * Maps the select value to the rpc argument: null for Student, the association

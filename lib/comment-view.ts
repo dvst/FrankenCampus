@@ -2,7 +2,7 @@
 // free of Next.js so they can be unit tested.
 import { aliasFor } from "./alias";
 import type { CommentTag } from "./comments";
-import { COMMENTS_COPY } from "./copy";
+import { plural, type Translate } from "./i18n/format";
 import type { DegreeMeta } from "./types";
 
 /**
@@ -13,6 +13,10 @@ import type { DegreeMeta } from "./types";
  * - author: association badge plus "<Association> team";
  * - legacy: comments without a persona (or with an unknown degree or
  *   association) keep the Phase 7 alias.
+ *
+ * Only data is stored here (the views are cached for everyone); the words
+ * ("student", "team") are added at render time in the visitor's language by
+ * commentDisplayName (Phase 8, requirement 5).
  */
 export type CommentAuthor =
   | { kind: "legacy"; label: string }
@@ -23,17 +27,15 @@ export type CommentAuthor =
       icon: string;
       code: string;
       color: string;
-      /** "student · Sleepy Phantom #64" (shown after the chip). */
-      name: string;
-      /** Full text: "💻 CE student · Sleepy Phantom #64". */
-      label: string;
+      /** The degree-seeded alias: "Sleepy Phantom #64". */
+      alias: string;
     }
-  | { kind: "author"; associationId: string; label: string };
+  | { kind: "author"; associationId: string; associationName: string };
 
 /** A comment as the UI receives it. It never carries the user id or an email. */
 export type CommentView = {
   id: string;
-  /** Writer's display name: the alias, "student · <alias>" or "<Association> team". */
+  /** The writer's alias (legacy and student) or association name (author). */
   alias: string;
   author: CommentAuthor;
   body: string;
@@ -71,8 +73,23 @@ const NO_LOOKUP: PersonaLookup = {
 };
 
 /** "<Association> team" */
-export function teamLabel(associationName: string): string {
-  return `${associationName} ${COMMENTS_COPY.personaTeam}`;
+export function teamLabel(associationName: string, t: Translate): string {
+  return t("comments.teamName", { name: associationName });
+}
+
+/**
+ * Writer's name as shown after the chip or badge: the alias,
+ * "student · <alias>" or "<Association> team", in the active language.
+ */
+export function commentDisplayName(author: CommentAuthor, t: Translate): string {
+  switch (author.kind) {
+    case "student":
+      return t("comments.studentName", { alias: author.alias });
+    case "author":
+      return teamLabel(author.associationName, t);
+    default:
+      return author.label;
+  }
 }
 
 /**
@@ -90,8 +107,6 @@ export function commentAuthor(
   if (row.persona_kind === "student" && row.persona_degree) {
     const degree = lookup.degree(row.persona_degree);
     if (degree) {
-      const alias = aliasFor(`${row.user_id}:${row.persona_degree}`);
-      const name = `${COMMENTS_COPY.personaStudent} · ${alias}`;
       return {
         kind: "student",
         degreeId: row.persona_degree,
@@ -99,8 +114,7 @@ export function commentAuthor(
         icon: degree.icon,
         code: degree.code,
         color: degree.color,
-        name,
-        label: `${degree.icon} ${degree.code} ${name}`,
+        alias: aliasFor(`${row.user_id}:${row.persona_degree}`),
       };
     }
   }
@@ -110,7 +124,7 @@ export function commentAuthor(
       return {
         kind: "author",
         associationId: row.persona_association,
-        label: teamLabel(associationName),
+        associationName,
       };
     }
   }
@@ -139,7 +153,12 @@ export function toCommentView(
   const author = commentAuthor(row, lookup);
   return {
     id: row.id,
-    alias: author.kind === "student" ? author.name : author.label,
+    alias:
+      author.kind === "student"
+        ? author.alias
+        : author.kind === "author"
+          ? author.associationName
+          : author.label,
     author,
     body: row.body,
     tag: row.tag && TAGS.includes(row.tag) ? (row.tag as CommentTag) : null,
@@ -161,29 +180,27 @@ export function tagCounts(comments: readonly CommentView[]): TagCounts {
 }
 
 /** "5 like · 2 don't · 1 idea", or "" when nothing is tagged. */
-export function tagSummary(counts: TagCounts): string {
+export function tagSummary(counts: TagCounts, t: Translate): string {
   const parts: string[] = [];
-  if (counts.like > 0) parts.push(`${counts.like} like`);
-  if (counts.dislike > 0) parts.push(`${counts.dislike} don't`);
-  if (counts.idea > 0) parts.push(`${counts.idea} ${counts.idea === 1 ? "idea" : "ideas"}`);
+  if (counts.like > 0) parts.push(t("comments.summary.like", { count: counts.like }));
+  if (counts.dislike > 0) parts.push(t("comments.summary.dislike", { count: counts.dislike }));
+  if (counts.idea > 0) parts.push(plural(t, "comments.summary.idea", counts.idea));
   return parts.join(" · ");
 }
 
 /** "1 comment" / "3 comments" / "0 comments". */
-export function commentCountLabel(n: number): string {
-  return `${n} ${n === 1 ? "comment" : "comments"}`;
+export function commentCountLabel(n: number, t: Translate): string {
+  return plural(t, "creature.comments", n);
 }
 
 /** Accessible sentence for the detail summary. */
-export function tagSummaryLabel(counts: TagCounts): string {
-  const part = (n: number, one: string, many: string) =>
-    n === 0 ? null : `${n} ${n === 1 ? one : many}`;
+export function tagSummaryLabel(counts: TagCounts, t: Translate): string {
   const parts = [
-    part(counts.like, "person likes it", "people like it"),
-    part(counts.dislike, "person doesn't like it", "people don't like it"),
-    part(counts.idea, "idea", "ideas"),
+    counts.like > 0 ? plural(t, "comments.summarySpoken.like", counts.like) : null,
+    counts.dislike > 0 ? plural(t, "comments.summarySpoken.dislike", counts.dislike) : null,
+    counts.idea > 0 ? plural(t, "comments.summarySpoken.idea", counts.idea) : null,
   ].filter((p): p is string => p !== null);
-  return parts.join(", ");
+  return parts.join(t("common.listSeparator"));
 }
 
 /** Groups rows of (creature_id) into a count per creature; ids with none get 0. */
@@ -227,18 +244,16 @@ export function authorPairIds(
 }
 
 /** "just now", "5 minutes ago", "2 hours ago", "3 days ago", then a date. */
-export function relativeTime(iso: string, now: number = Date.now()): string {
+export function relativeTime(iso: string, t: Translate, now: number = Date.now()): string {
   const then = Date.parse(iso);
   if (Number.isNaN(then)) return "";
   const seconds = Math.max(0, Math.round((now - then) / 1000));
-  if (seconds < 60) return "just now";
-  const plural = (n: number, unit: string) =>
-    `${n} ${unit}${n === 1 ? "" : "s"} ago`;
+  if (seconds < 60) return t("comments.time.justNow");
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return plural(minutes, "minute");
+  if (minutes < 60) return plural(t, "comments.time.minutes", minutes);
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return plural(hours, "hour");
+  if (hours < 24) return plural(t, "comments.time.hours", hours);
   const days = Math.floor(hours / 24);
-  if (days < 30) return plural(days, "day");
+  if (days < 30) return plural(t, "comments.time.days", days);
   return new Date(then).toISOString().slice(0, 10);
 }

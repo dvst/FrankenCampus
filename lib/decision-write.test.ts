@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CommentClient } from "./comments";
 import { COMMENT_ERRORS } from "./comments";
-import { CREATURE_DECISION_COPY, STITCH_ERROR_COPY } from "./copy";
+import { STITCH_ERROR_KEYS } from "./respond";
 import type { PairAnswer } from "./decision";
 import {
   persistDecision,
@@ -85,7 +85,7 @@ describe("persistDecision rejections (nothing is written)", () => {
       expect(await persistDecision(deps, accept)).toEqual({
         ok: false,
         code: "not_author",
-        message: STITCH_ERROR_COPY.not_author,
+        messageKey: STITCH_ERROR_KEYS.not_author,
       });
       expect(calls).toEqual([]);
     }
@@ -114,7 +114,8 @@ describe("persistDecision rejections (nothing is written)", () => {
     expect(await persistDecision(deps, { ...accept, note: "ok" })).toEqual({
       ok: false,
       code: "note_invalid",
-      message: COMMENT_ERRORS.invalid_input,
+      messageKey: COMMENT_ERRORS.invalid_input,
+      messageVars: { min: 3, max: 500 },
     });
     expect(calls).toEqual([]);
   });
@@ -160,7 +161,7 @@ describe("persistDecision writes", () => {
     expect(await persistDecision(deps, { ...accept, note: "Plan the kick-off" })).toMatchObject({
       ok: true,
       notePosted: false,
-      noteError: CREATURE_DECISION_COPY.noteFailed,
+      noteError: "decision.noteFailed",
     });
   });
 });

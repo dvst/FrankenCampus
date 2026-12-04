@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STITCH_ERROR_COPY } from "./copy";
+import { STITCH_ERROR_KEYS } from "./respond";
 import { persistResponse, type RespondClient } from "./respond";
 
 // Requirement 4.4: the stitch write re-checks authorship on the server and
@@ -60,7 +60,7 @@ describe("persistResponse", () => {
     expect(await persistResponse(anon.client, "c1", "ghoul", "accepted")).toEqual({
       ok: false,
       code: "not_author",
-      message: STITCH_ERROR_COPY.not_author,
+      messageKey: STITCH_ERROR_KEYS.not_author,
     });
     expect(anon.rpcCalls).toEqual([]);
 
@@ -68,7 +68,7 @@ describe("persistResponse", () => {
     expect(await persistResponse(other.client, "c1", "ghoul", "declined")).toEqual({
       ok: false,
       code: "not_author",
-      message: STITCH_ERROR_COPY.not_author,
+      messageKey: STITCH_ERROR_KEYS.not_author,
     });
     expect(other.rpcCalls).toEqual([]);
   });
@@ -86,7 +86,7 @@ describe("persistResponse", () => {
         rpcError: { code: dbCode, message: "raw database text" },
       });
       const result = await persistResponse(client, "c1", "ghoul", "accepted");
-      expect(result).toEqual({ ok: false, code, message: STITCH_ERROR_COPY[code] });
+      expect(result).toEqual({ ok: false, code, messageKey: STITCH_ERROR_KEYS[code] });
     }
   });
 });

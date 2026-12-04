@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { THEMES, isThemeId, type ThemeId } from "../../lib/themes";
 import { resolveTheme, storeTheme } from "../../lib/theme-resolve";
+import type { MessageKey } from "../../lib/i18n/format";
+import { useT } from "./I18nProvider";
 import styles from "./ThemePicker.module.css";
 
 // Theme picker in the top bar (phase 7, requirement 6.3). A disclosure button
@@ -11,6 +13,7 @@ import styles from "./ThemePicker.module.css";
 // state does not depend on colour alone. The choice is saved in localStorage
 // inside try/catch; if storage is blocked the theme still applies for the visit.
 export default function ThemePicker() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   // null until mounted: the pre-paint script owns the real value.
   const [current, setCurrent] = useState<ThemeId | null>(null);
@@ -53,7 +56,7 @@ export default function ThemePicker() {
     buttonRef.current?.focus();
   }
 
-  const selectedIndex = THEMES.findIndex((t) => t.id === current);
+  const selectedIndex = THEMES.findIndex((theme) => theme.id === current);
   const tabbable = selectedIndex >= 0 ? selectedIndex : 0;
 
   return (
@@ -71,16 +74,16 @@ export default function ThemePicker() {
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
       >
-        Theme
+        {t("theme.button")}
       </button>
       {open && (
         <div id={panelId} className={styles.panel}>
-          <div role="radiogroup" aria-label="Theme" className={styles.group}>
-            {THEMES.map((t, i) => {
-              const checked = t.id === current;
+          <div role="radiogroup" aria-label={t("theme.group")} className={styles.group}>
+            {THEMES.map((theme, i) => {
+              const checked = theme.id === current;
               return (
                 <button
-                  key={t.id}
+                  key={theme.id}
                   ref={(el) => {
                     radios.current[i] = el;
                   }}
@@ -89,17 +92,17 @@ export default function ThemePicker() {
                   aria-checked={checked}
                   tabIndex={i === tabbable ? 0 : -1}
                   className={styles.option}
-                  onClick={() => choose(t.id)}
+                  onClick={() => choose(theme.id)}
                   onKeyDown={(e) => onRadioKey(e, i)}
                 >
                   <span
                     className={styles.swatch}
                     aria-hidden="true"
                     style={{
-                      background: `linear-gradient(135deg, ${t.swatch[0]} 0 50%, ${t.swatch[1]} 50% 75%, ${t.swatch[2]} 75% 100%)`,
+                      background: `linear-gradient(135deg, ${theme.swatch[0]} 0 50%, ${theme.swatch[1]} 50% 75%, ${theme.swatch[2]} 75% 100%)`,
                     }}
                   />
-                  <span className={styles.label}>{t.label}</span>
+                  <span className={styles.label}>{t(`theme.names.${theme.id}` as MessageKey)}</span>
                   <span className={styles.check} aria-hidden="true">
                     {checked ? "✓" : ""}
                   </span>

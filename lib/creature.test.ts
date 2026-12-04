@@ -15,6 +15,7 @@ import {
   fnv1a,
   type CreatureAssociation,
 } from "./creature";
+import { createT } from "./i18n/translate";
 
 // Requirement 8.1 to 8.3: parts picked deterministically from the creature id,
 // accessories from each association's category, colours from its `color`.
@@ -137,7 +138,11 @@ describe("creature", () => {
   });
 
   it("builds the accessible label from the creature name", () => {
-    expect(creatureLabel("Open Data Séance")).toBe("Creature drawing of Open Data Séance");
-    expect(creatureLabel("  ")).toBe("Creature drawing");
+    const t = createT("en");
+    expect(creatureLabel("Open Data Séance", t)).toBe("Creature drawing of Open Data Séance");
+    expect(creatureLabel("  ", t)).toBe("Creature drawing");
+    expect(creatureLabel("Open Data Séance", createT("es"))).toBe(
+      "Dibujo de la criatura Open Data Séance",
+    );
   });
 });

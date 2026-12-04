@@ -21,6 +21,7 @@ import {
   type PlacedAccessory,
 } from "../../lib/creature";
 import { displayAssociations } from "../../lib/creatures";
+import type { Translate } from "../../lib/i18n/format";
 import styles from "./Creature.module.css";
 
 // Composed comic creature (phase 6, requirement 8.1 to 8.3, 8.5). Inline SVG
@@ -105,11 +106,14 @@ export default function Creature({
   name,
   associationIds,
   size = 64,
+  t,
 }: {
   id: string;
   name: string;
   associationIds: readonly string[];
   size?: number;
+  /** Active t(), for the drawing's accessible name. */
+  t: Translate;
 }) {
   const clipId = `creature-body-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   // Legacy creatures with 3 associations show only the first two (req 2.5).
@@ -178,7 +182,7 @@ export default function Creature({
     <span className={styles.tile} data-creature>
       <svg
         role="img"
-        aria-label={creatureLabel(name)}
+        aria-label={creatureLabel(name, t)}
         viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}
         width={size}
         height={size}

@@ -1,7 +1,15 @@
 {
   "meta": {
     "title": "FrankenCampus",
-    "description": "Criaturas: miniproyectos que cosen un tema de una asignatura con asociaciones de estudiantes."
+    "description": "Criaturas: miniproyectos que cosen un tema de clase con asociaciones de estudiantes.",
+    "pageTitle": "{page} · FrankenCampus",
+    "creatures": "Criaturas",
+    "associations": "Asociaciones",
+    "association": "Asociación",
+    "lab": "Laboratorio de estudiantes",
+    "author": "Panel de asociación",
+    "signIn": "Acceso de autores",
+    "notFound": "No encontrado"
   },
   "nav": {
     "main": "Principal",
@@ -10,9 +18,591 @@
     "creatures": "Criaturas",
     "associations": "Asociaciones",
     "lab": "Laboratorio",
-    "myAssociation": "Mi asociación"
+    "myAssociation": "Mi asociación",
+    "breadcrumb": "Ruta de navegación",
+    "signIn": "Iniciar sesión"
   },
   "language": {
     "label": "Idioma"
+  },
+  "common": {
+    "dismiss": "Cerrar",
+    "cancel": "Cancelar",
+    "retry": "Reintentar",
+    "close": "Cerrar",
+    "backHome": "Volver al inicio",
+    "selected": "Seleccionada",
+    "and": "y",
+    "listSeparator": ", "
+  },
+  "home": {
+    "intro": "Elige tu grado para ver sus criaturas."
+  },
+  "creaturesPage": {
+    "heading": "Criaturas",
+    "intro": "Elige un grado para ver las criaturas cosidas para él."
+  },
+  "associationsPage": {
+    "heading": "Asociaciones",
+    "intro": "Conoce a las asociaciones antes de coser dos de ellas."
+  },
+  "associationPage": {
+    "about": "Sobre nosotros",
+    "whatWeDo": "Qué hacemos",
+    "whoJoins": "Quién se une",
+    "brings": "Qué aportamos a las criaturas",
+    "creaturesWith": "Criaturas con {name}",
+    "emptyTitle": "Todavía no hay criaturas",
+    "emptyBody": "Nadie ha cosido aún esta asociación.",
+    "emptyLink": "Sé la primera persona en el laboratorio"
+  },
+  "creaturePage": {
+    "stitchedFrom": "Cosida a partir de"
+  },
+  "labPage": {
+    "heading": "Laboratorio de estudiantes"
+  },
+  "footer": {
+    "fictional": "Las asociaciones que aparecen son ficticias e inspiradas en la vida universitaria."
+  },
+  "credits": {
+    "label": "Sobre el creador y enlaces",
+    "signature": "Diseñado, desarrollado y dirigido por",
+    "close": "Cerrar",
+    "alive": {
+      "text": "¡Está viva! Si te gusta FrankenCampus, una estrella ayuda.",
+      "link": "Dar una estrella en GitHub"
+    },
+    "approved": {
+      "text": "Aprobada y lista para construirse. Sigue la historia del proyecto.",
+      "link": "AWS Builder Center"
+    },
+    "saved": {
+      "text": "Criatura guardada. Si te gusta, una estrella ayuda.",
+      "link": "Dar una estrella en GitHub"
+    }
+  },
+  "notFound": {
+    "title": "Esta página está en el cementerio",
+    "body": "La página que buscabas está enterrada, o nunca llegó a vivir.",
+    "home": "Volver al inicio"
+  },
+  "error": {
+    "title": "No podemos llegar al cementerio",
+    "body": "No hemos podido cargar esta página. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "home": "Volver al inicio"
+  },
+  "creatureNotFound": {
+    "title": "Esta criatura se ha escapado del laboratorio",
+    "body": "Se ha perdido en la noche, o nunca existió.",
+    "back": "Volver a las criaturas",
+    "home": "Volver al inicio"
+  },
+  "actAs": {
+    "label": "Actuar como",
+    "switching": "Cambiando…",
+    "banner": "Demo: cambia de rol con «Actuar como» arriba.",
+    "bannerLabel": "Consejo de la demo",
+    "dismiss": "Cerrar",
+    "errors": {
+      "invalid_input": "Ese rol no está disponible.",
+      "no_session": "No hemos podido iniciar tu sesión de demo. Recarga la página e inténtalo de nuevo.",
+      "not_found": "Esa asociación o ese grado no existen.",
+      "act_as_failed": "No hemos podido cambiar de rol. Inténtalo de nuevo en un momento."
+    }
+  },
+  "role": {
+    "prefix": "Tu rol:",
+    "student": {
+      "label": "Estudiante",
+      "can": "Votas y propones criaturas"
+    },
+    "author": {
+      "label": "Autor de asociación",
+      "can": "Apruebas y coses las criaturas de tu asociación"
+    }
+  },
+  "persona": {
+    "studentsGroup": "Estudiantes",
+    "authorsGroup": "Autores",
+    "studentLabel": "{name} · estudiante de {code}",
+    "studentName": "{name} · {degree}",
+    "authorLabel": "Autor de {association}",
+    "pillPrefix": "Actuando como",
+    "search": "Buscar personajes",
+    "searchPlaceholder": "Escribe para filtrar…",
+    "noMatch": "Ningún personaje coincide con esa búsqueda."
+  },
+  "theme": {
+    "button": "Tema",
+    "group": "Tema",
+    "names": {
+      "ghost-mist": "Niebla fantasma",
+      "lab-night": "Noche de laboratorio",
+      "pumpkin": "Calabaza",
+      "dracula": "Drácula",
+      "slime": "Baba verde",
+      "blood-moon": "Luna de sangre",
+      "candy-corn": "Caramelo de maíz",
+      "midnight-bat": "Murciélago de medianoche",
+      "mummy": "Momia"
+    }
+  },
+  "status": {
+    "proposed": {
+      "label": "Propuesta",
+      "tooltip": "Alguien tuvo la idea; necesita votos."
+    },
+    "voted": {
+      "label": "Votada",
+      "tooltip": "Ha llegado a los votos; espera a las asociaciones."
+    },
+    "stitching": {
+      "label": "Cosiéndose",
+      "tooltip": "Las asociaciones la están construyendo."
+    },
+    "alive": {
+      "label": "Viva",
+      "tooltip": "¡Está viva! Ya es un proyecto real."
+    }
+  },
+  "stepper": {
+    "label": "Estado de la criatura",
+    "done": "(completado)",
+    "current": "(etapa actual)",
+    "upcoming": "(próximamente)"
+  },
+  "nextStep": {
+    "heading": "¿Qué puedo hacer ahora?",
+    "student": {
+      "proposed": "Vótala para que llegue a los votos que necesita, o propón tu propia criatura en el laboratorio.",
+      "voted": "Ya tiene sus votos. Puedes seguir votando para darle apoyo mientras deciden las asociaciones.",
+      "stitching": "Sigue cómo la construyen las asociaciones. Tu voto sigue sumando apoyo.",
+      "alive": "Ya es un proyecto real. Vota para animarla y búscala por el campus."
+    },
+    "author": {
+      "voted": "Tu asociación puede aceptarla o rechazarla aquí mismo, en esta página.",
+      "stitching": "Tu asociación aún puede aceptarla o rechazarla aquí mientras se construye."
+    }
+  },
+  "creature": {
+    "drawing": "Dibujo de una criatura",
+    "drawingOf": "Dibujo de la criatura {name}",
+    "topic": "Tema:",
+    "fromYourIdea": "A partir de tu idea:",
+    "brings": "Qué aporta cada asociación",
+    "noContributions": "No se registraron aportaciones individuales para esta criatura.",
+    "twist": "El giro",
+    "legacy": "Antigua",
+    "legacyTitle": "Creada antes de la regla de dos asociaciones",
+    "progress": "{votes} de {threshold} votos para despertarla",
+    "vote": "Votar",
+    "voted": "Votada",
+    "report": "Denunciar",
+    "reported": "Denunciada",
+    "votes": {
+      "one": "{count} voto",
+      "other": "{count} votos"
+    },
+    "comments": {
+      "one": "{count} comentario",
+      "other": "{count} comentarios"
+    }
+  },
+  "association": {
+    "more": "Más",
+    "moreAbout": "Más sobre {name}",
+    "aboutName": "Sobre {name}",
+    "brings": "Aporta:"
+  },
+  "picker": {
+    "legend": "Asociaciones (elige exactamente {max})",
+    "filter": "Filtrar por nombre o categoría",
+    "full": "Solo puedes combinar {max} asociaciones: quita una primero.",
+    "noMatch": "Ninguna asociación coincide con «{query}».",
+    "count": "{selected} de {max} seleccionadas",
+    "fullHint": ". Solo puedes combinar {max} asociaciones: quita una para elegir otra.",
+    "moreHint": ". Elige {count} más."
+  },
+  "degreePicker": {
+    "legend": "Grado (elige uno)",
+    "filter": "Filtrar por nombre",
+    "group": "Grado",
+    "noMatch": "Ningún grado coincide con «{query}»."
+  },
+  "pair": {
+    "label": "Pareja elegida: {pair}",
+    "none": "Aún no has elegido asociaciones (elige {size}).",
+    "choose": "Elige {size} asociaciones",
+    "more": "+ faltan {count} por elegir"
+  },
+  "lab": {
+    "attempts": "Intentos que te quedan hoy: {remaining}",
+    "attemptsOf": "Intentos que te quedan hoy: {remaining} de {limit}",
+    "judgeCode": "Código de jurado (opcional)",
+    "judgeAccepted": "Código de jurado aceptado.",
+    "judgeInvalid": "Ese código no es válido.",
+    "create": "Crear criatura",
+    "stitchingOne": "{wink} {names} se une a la criatura",
+    "stitchingMany": "{wink} {names} se están cosiendo",
+    "limitDetail": "No quedan más experimentos hoy. El laboratorio despierta el {resetAt}.",
+    "demoTwist": "Giro:",
+    "demoFacts": "Formato: {format} · Tema: {topic}",
+    "winks": {
+      "stitching": "Cosiendo…",
+      "resting": "El laboratorio descansa por hoy",
+      "alive": "¡Está viva!"
+    },
+    "errors": {
+      "model_unavailable": {
+        "title": "Se ha ido la luz en el laboratorio",
+        "body": "Amazon Bedrock no está disponible ahora mismo, así que el laboratorio no puede coser tu criatura. Reinténtalo en un momento."
+      },
+      "rate_limited": {
+        "title": "Demasiados experimentos a la vez",
+        "body": "El laboratorio necesita un respiro. Espera unos minutos e inténtalo de nuevo."
+      },
+      "invalid_output": {
+        "title": "La criatura ha salido torcida",
+        "body": "Esta vez el laboratorio no ha podido coser una criatura válida. Inténtalo de nuevo."
+      },
+      "input_rejected": {
+        "title": "El laboratorio no puede coser esa idea",
+        "body": "Reformúlala como un tema respetuoso y educativo."
+      },
+      "limit_reached": {
+        "title": "El laboratorio descansa por hoy",
+        "body": "Has gastado los intentos de hoy. El laboratorio despierta a medianoche (Europe/Madrid)."
+      }
+    },
+    "states": {
+      "idle": {
+        "title": "El laboratorio está abierto",
+        "body": "Elige asociaciones, un grado y un tema, y cose tu criatura."
+      },
+      "pending": {
+        "title": "Cosiendo…",
+        "body": "El laboratorio está cosiendo tu criatura. Puede tardar unos segundos."
+      },
+      "success": {
+        "title": "¡Está viva!",
+        "body": "Tu criatura está viva y esperando votos."
+      },
+      "cancelled": {
+        "title": "Experimento cancelado",
+        "body": "No se ha guardado nada en el cementerio."
+      },
+      "network": {
+        "title": "No podemos llegar al cementerio",
+        "body": "No hemos podido contactar con el laboratorio. Revisa tu conexión e inténtalo de nuevo."
+      },
+      "failed": {
+        "title": "Algo ha salido mal en el laboratorio",
+        "body": "Inténtalo de nuevo."
+      }
+    },
+    "actions": {
+      "retry": "Reintentar",
+      "cancel": "Cancelar",
+      "see": "Ver tu criatura",
+      "demo": "Probar el modo demo",
+      "anotherDemo": "Ver otro ejemplo"
+    },
+    "server": {
+      "noSession": "El laboratorio aún no te conoce. Recarga la página e inténtalo de nuevo.",
+      "clientNoSession": "El laboratorio no ha podido iniciar tu sesión. Recarga la página e inténtalo de nuevo.",
+      "badRequest": "El laboratorio no ha podido leer esa petición. Recarga la página e inténtalo de nuevo.",
+      "badTopic": "Revisa el texto del tema.",
+      "emptyTopic": "Escribe el tema que quieres que explore la criatura e inténtalo de nuevo.",
+      "badSelection": "Revisa las asociaciones elegidas.",
+      "pairRequired": "Elige exactamente 2 asociaciones distintas e inténtalo de nuevo.",
+      "badDegree": "Elige un grado.",
+      "blockedTemp": "Se han rechazado demasiadas ideas en poco tiempo. Espera unos minutos e inténtalo de nuevo.",
+      "retry": "Esta vez el laboratorio no ha podido coser una criatura válida. Inténtalo de nuevo.",
+      "invalidOutput": "Esta vez el laboratorio no ha podido coser una criatura válida. Inténtalo de nuevo.",
+      "throttled": "Amazon Bedrock está muy ocupado ahora mismo. Espera un minuto e inténtalo de nuevo.",
+      "unavailable": "Amazon Bedrock no está disponible ahora mismo, así que el laboratorio no puede coser tu criatura. Reinténtalo en un momento.",
+      "blocked": "Ese tema incluye palabras que no podemos usar. Reformúlalo de forma respetuosa y educativa.",
+      "rejected": "El laboratorio no ha podido convertir esa idea en una criatura. Reformúlala como un tema respetuoso y educativo.",
+      "ok": "¡Tu criatura está viva y esperando votos!"
+    },
+    "suggest": {
+      "intro": "Describe tu idea y pulsa «Sugerir», o elige tú 2 asociaciones y crea una criatura para que el resto la vote.",
+      "degreeLabel": "Tu grado",
+      "degreeHint": "Tomado del estudiante como el que actúas.",
+      "pickPersonaHint": "Consejo: actúa como estudiante desde el menú de personajes de arriba y el laboratorio rellenará tu grado.",
+      "ideaLabel": "Tu tema o idea",
+      "ideaPlaceholder": "Describe lo que quieres practicar",
+      "counterSuffix": "caracteres (obligatorio)",
+      "suggest": "Sugerir",
+      "suggesting": "Sugiriendo…",
+      "suggestHelp": "El laboratorio propone 3 versiones de tu idea, cada una con una pareja de asociaciones distinta.",
+      "manualHeading": "Elegir yo las asociaciones",
+      "manualHelp": "Elige exactamente 2 asociaciones y crea una criatura a partir de tu idea.",
+      "ideaEmpty": "Escribe tu tema o idea e inténtalo de nuevo.",
+      "ideaTooLong": "Tu idea debe tener 280 caracteres como máximo.",
+      "ideaHasUrl": "Quita los enlaces de tu idea.",
+      "degreeRequired": "Elige primero tu grado, o actúa como estudiante.",
+      "noSession": "El laboratorio aún no te conoce. Recarga la página e inténtalo de nuevo.",
+      "notAvailable": "Las sugerencias no están disponibles ahora mismo. Elige tú las asociaciones aquí abajo. No has gastado ningún intento.",
+      "rejected": "El laboratorio no ha podido convertir esa idea en sugerencias. Reformúlala como un tema respetuoso y educativo.",
+      "blocked": "Esa idea incluye palabras que no podemos usar. Reformúlala de forma respetuosa y educativa.",
+      "limitReached": "No quedan más experimentos hoy. Vuelve después de medianoche (Europe/Madrid).",
+      "blockedTemp": "Se han rechazado demasiadas ideas en poco tiempo. Espera unos minutos e inténtalo de nuevo.",
+      "invalidOutput": "Esta vez el laboratorio no ha podido coser 3 sugerencias válidas. Inténtalo de nuevo.",
+      "ready": "Tus 3 sugerencias están listas. Compáralas y elige una.",
+      "readyDemo": "Amazon Bedrock está descansando, así que estas 3 sugerencias salen de la cripta de la demo. Compáralas y elige una.",
+      "failed": "Esta vez el laboratorio no ha podido leer tu idea. Inténtalo de nuevo."
+    },
+    "pick": {
+      "stitching": "Cosiendo 3 sugerencias a partir de tu idea…",
+      "resultsHeading": "Tus 3 sugerencias",
+      "resultsHelp": "Compáralas una al lado de otra y da vida a una. Se publica como Propuesta y las otras dos se descartan.",
+      "resultsDemoHelp": "Modo demo: compáralas y elige una. Las criaturas de la demo se muestran aquí y no se guardan.",
+      "pairLabel": "Pareja",
+      "topicLabel": "Tema",
+      "twistLabel": "Giro",
+      "formatLabel": "Formato",
+      "fromIdeaLabel": "A partir de tu idea",
+      "contributionsLabel": "Qué aporta cada asociación",
+      "pick": "Dar vida a esta",
+      "picking": "Dándole vida…",
+      "buttonLabel": "{action}: {title}",
+      "published": "Tu criatura se ha publicado como Propuesta. Abriendo su página…",
+      "demoPicked": "Modo demo: aquí tienes la versión que elegiste. Amazon Bedrock está descansando, así que no se guarda.",
+      "discard": "Descartar y sugerir de nuevo",
+      "discardHelp": "Sugerir de nuevo gasta un intento nuevo. Elegir una no.",
+      "manualShow": "Elegir yo las asociaciones",
+      "manualHide": "Ocultar el laboratorio manual",
+      "invalidInput": "Esa elección no es válida. Elige una de las 3 sugerencias.",
+      "noSession": "El laboratorio aún no te conoce. Recarga la página e inténtalo de nuevo.",
+      "notFound": "No encontramos estas sugerencias. Pulsa «Sugerir» para obtener otras nuevas.",
+      "notOwner": "Estas sugerencias son de otra persona. Pulsa «Sugerir» para obtener las tuyas.",
+      "expired": "Estas sugerencias caducaron al cabo de 1 hora. Pulsa «Sugerir» para obtener otras (gasta un intento nuevo).",
+      "alreadyUsed": "Ya elegiste una de estas sugerencias. Pulsa «Sugerir» para obtener otras (gasta un intento nuevo).",
+      "invalidSet": "Estas sugerencias ya no se pueden publicar. Pulsa «Sugerir» para obtener otras.",
+      "notAvailable": "Ahora mismo no se puede elegir, así que no se ha publicado nada. Elige tú las asociaciones.",
+      "failed": "El laboratorio no ha podido publicar esta criatura. No se ha guardado nada, así que puedes intentarlo de nuevo."
+    }
+  },
+  "demo": {
+    "tag": "Demo",
+    "note": "Modo demo: mientras tanto, aquí tienes una criatura generada de antemano. No se guarda.",
+    "label": "Criatura de ejemplo (modo demo, no se guarda)"
+  },
+  "empty": {
+    "degrees": {
+      "title": "El campus es un pueblo fantasma",
+      "body": "Todavía no ha resucitado ningún grado. Vuelve pronto."
+    },
+    "feed": {
+      "title": "Todavía no hay criaturas aquí",
+      "body": "La mesa del laboratorio de este grado está vacía. Sé la primera persona en coserle una criatura.",
+      "propose": "Proponer la primera criatura",
+      "otherDegree": "Elegir otro grado"
+    },
+    "authorCreatures": {
+      "title": "Todavía no hay nada en la mesa",
+      "body": "Ninguna criatura incluye aún a tus asociaciones. Aparecerán aquí cuando el estudiantado cosa una con vosotros."
+    },
+    "notAuthor": {
+      "title": "Aún no tienes ninguna asociación vinculada",
+      "body": "No eres autor de ninguna asociación. Vincula una con su código de invitación aquí abajo."
+    },
+    "notifications": "Todavía no hay notificaciones. Todo tranquilo en la cripta."
+  },
+  "loading": {
+    "feed": "Desenterrando criaturas…",
+    "creature": "Despertando a esta criatura…",
+    "panel": "Abriendo el panel de tu asociación…",
+    "attempts": "Contando los intentos que te quedan…",
+    "lab": "Abriendo el laboratorio…",
+    "signInButton": "Abriendo la cripta…",
+    "linkButton": "Cosiéndote dentro…"
+  },
+  "notifications": {
+    "label": "Notificaciones",
+    "button": "Notificaciones, {count} sin leer",
+    "failed": "Los cuervos no han podido entregar tus notificaciones. Inténtalo más tarde."
+  },
+  "errors": {
+    "stitch": {
+      "invalid_input": "Las puntadas no han aguantado y tu respuesta no se ha guardado. Inténtalo de nuevo.",
+      "no_session": "Inicia sesión como autor de una asociación para responder.",
+      "not_author": "Solo los autores de las asociaciones de esta criatura pueden responder.",
+      "not_open": "Esta criatura no puede recibir respuestas en esta etapa.",
+      "stitch_failed": "Las puntadas no han aguantado y tu respuesta no se ha guardado. Inténtalo de nuevo."
+    },
+    "vote": {
+      "no_session": "La urna está sellada ahora mismo. Recarga e inténtalo de nuevo.",
+      "vote_failed": "Tu voto se ha perdido en la niebla. Inténtalo de nuevo."
+    },
+    "report": {
+      "no_session": "El laboratorio aún no te conoce. Recarga la página e inténtalo de nuevo.",
+      "not_found": "Esa criatura se ha desvanecido. Ya no existe.",
+      "failed": "Tu denuncia se ha perdido en la niebla. Inténtalo de nuevo."
+    },
+    "comment": {
+      "invalid_input": "Escribe entre {min} y {max} caracteres.",
+      "blocked_word": "Mantén el buen rollo: ese comentario tiene palabras que no permitimos.",
+      "rate_limited": "Estás comentando muy rápido. Respira y vuelve a intentarlo en unos minutos (límite: 5 comentarios cada 10 minutos).",
+      "no_session": "No hemos podido iniciar tu sesión de demo. Recarga la página e inténtalo de nuevo.",
+      "not_author": "Solo los autores de las asociaciones de esta criatura pueden hacer eso.",
+      "not_found": "Ese comentario ya no existe.",
+      "comment_failed": "Tu comentario se ha perdido en la niebla. Inténtalo de nuevo."
+    }
+  },
+  "signIn": {
+    "heading": "Acceso de autores",
+    "hint": "Inicia sesión con el correo y la contraseña de la cuenta de tu asociación.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Iniciar sesión",
+    "missing": "Escribe tu correo y tu contraseña.",
+    "wrong": "Correo o contraseña incorrectos.",
+    "failed": "La puerta de la cripta se ha atascado y no has podido entrar. Inténtalo de nuevo."
+  },
+  "link": {
+    "association": "Asociación",
+    "select": "Elige una asociación…",
+    "code": "Código de invitación",
+    "submit": "Vincular asociación",
+    "missingAssociation": "Elige una asociación.",
+    "missingCode": "Escribe tu código de invitación.",
+    "invalidCode": "Ese código de invitación no es válido para esta asociación. Revisa el código y la asociación e inténtalo de nuevo.",
+    "failed": "Las puntadas no han aguantado y la asociación no se ha vinculado. Inténtalo de nuevo."
+  },
+  "auth": {
+    "logOut": "Cerrar sesión",
+    "signIn": "Iniciar sesión",
+    "cancel": "Cancelar",
+    "anonymousTitle": "¿Cerrar esta sesión anónima?",
+    "anonymousBody": "Tus votos anónimos se quedan en este navegador. Cuando cierres sesión, empezará una sesión anónima nueva la próxima vez que votes o crees algo.",
+    "anonymousConfirm": "Cerrar sesión igualmente",
+    "byeTitle": "Has cerrado sesión",
+    "byeBody": "Nos vemos en el laboratorio. Los votos que diste de forma anónima se quedan en este navegador."
+  },
+  "resetIdentity": {
+    "button": "Restablecer mi identidad de demo",
+    "title": "¿Empezar con una identidad de demo nueva?",
+    "body": "Esto cierra tu sesión anónima y empieza una nueva. Tus votos y comentarios se quedan con la identidad antigua, así que dejarán de contar como tuyos.",
+    "confirm": "Restablecer identidad",
+    "doneTitle": "Identidad de demo restablecida",
+    "doneBody": "Ahora eres una visita anónima nueva. Los votos y comentarios que hiciste antes se quedan con la identidad antigua.",
+    "notAuthorBody": "No estás actuando como autor. Usa «Actuar como» arriba para elegir una asociación."
+  },
+  "comments": {
+    "heading": "Comentarios",
+    "empty": "Todavía no hay comentarios. Sé la primera persona en decir lo que piensas.",
+    "loadFailed": "Los comentarios se han perdido en la niebla. Recarga la página para intentarlo de nuevo.",
+    "loading": "Desenterrando comentarios…",
+    "formLabel": "Añadir un comentario",
+    "bodyLabel": "Tu comentario",
+    "bodyPlaceholder": "¿Qué te gusta? ¿Qué cambiarías?",
+    "tagLegend": "Etiqueta (opcional)",
+    "submit": "Publicar comentario",
+    "submitNextStep": "Publicar siguiente paso",
+    "posting": "Publicando…",
+    "posted": "Comentario publicado.",
+    "postedNextStep": "Siguiente paso publicado.",
+    "nextStepToggle": "Publicar como siguiente paso",
+    "nextStepFor": "(Publicas en nombre de {name}. Se fija encima del resto de comentarios y se muestra con tu asociación.)",
+    "nextStepBadge": "Siguiente paso",
+    "studentName": "estudiante · {alias}",
+    "teamName": "Equipo de {name}",
+    "hide": "Ocultar",
+    "hideLabel": "Ocultar este comentario para todo el mundo",
+    "hiding": "Ocultando…",
+    "hideFailed": "No hemos podido ocultar ese comentario. Inténtalo de nuevo.",
+    "summaryLabel": "Reacciones: {summary}",
+    "counter": "{length}/{max} caracteres",
+    "tooShort": "Escribe al menos 3 caracteres.",
+    "tags": {
+      "like": "Me gusta",
+      "dislike": "No me gusta",
+      "idea": "Idea"
+    },
+    "summary": {
+      "like": "{count} me gusta",
+      "dislike": "{count} no me gusta",
+      "idea": {
+        "one": "{count} idea",
+        "other": "{count} ideas"
+      }
+    },
+    "summarySpoken": {
+      "like": {
+        "one": "a {count} persona le gusta",
+        "other": "a {count} personas les gusta"
+      },
+      "dislike": {
+        "one": "a {count} persona no le gusta",
+        "other": "a {count} personas no les gusta"
+      },
+      "idea": {
+        "one": "{count} idea",
+        "other": "{count} ideas"
+      }
+    },
+    "time": {
+      "justNow": "ahora mismo",
+      "minutes": {
+        "one": "hace {count} minuto",
+        "other": "hace {count} minutos"
+      },
+      "hours": {
+        "one": "hace {count} hora",
+        "other": "hace {count} horas"
+      },
+      "days": {
+        "one": "hace {count} día",
+        "other": "hace {count} días"
+      }
+    }
+  },
+  "decision": {
+    "heading": "Respuestas de las asociaciones",
+    "accepted": "Aceptada",
+    "declined": "Rechazada",
+    "pending": "En espera",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "acceptFor": "Aceptar en nombre de {name}",
+    "declineFor": "Rechazar en nombre de {name}",
+    "saving": "Guardando…",
+    "noteLabel": "Siguiente paso (opcional)",
+    "notePlaceholder": "¿Qué pasa ahora? p. ej. Reunión de arranque el viernes",
+    "noteHelp": "Se publica como siguiente paso de tu asociación cuando aceptas.",
+    "othersHint": "Solo los autores de las dos asociaciones de esta criatura pueden aceptarla o rechazarla.",
+    "aliveHint": "Las dos asociaciones han aceptado: ¡está viva!",
+    "answered": "Tu respuesta está guardada. Aún puedes cambiarla mientras se cose la criatura.",
+    "noteFailed": "Tu respuesta se ha guardado, pero el siguiente paso no se ha publicado. Añádelo desde los comentarios de abajo.",
+    "announceAccepted": "{name} ha aceptado. Estado actual: {status}.",
+    "announceDeclined": "{name} ha rechazado. Estado actual: {status}.",
+    "errors": {
+      "note_invalid": "Escribe entre {min} y {max} caracteres.",
+      "note_blocked": "Mantén el buen rollo: ese comentario tiene palabras que no permitimos."
+    }
+  },
+  "author": {
+    "heading": "Panel de asociación",
+    "yourAssociations": "Tus asociaciones: {names}",
+    "creaturesHeading": "Criaturas con tus asociaciones",
+    "topic": "Tema:",
+    "you": "(tú)",
+    "open": "Abrir criatura",
+    "pending": "Pendiente",
+    "filterLabel": "Filtrar por estado",
+    "filters": {
+      "to-answer": "Por responder",
+      "all": "Todas"
+    },
+    "shown": {
+      "one": "{count} criatura mostrada",
+      "other": "{count} criaturas mostradas"
+    },
+    "emptyFilterTitle": "No hay criaturas con este estado",
+    "emptyFilterBody": "Elige otro estado para ver más criaturas."
   }
 }

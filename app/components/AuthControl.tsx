@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { resetDemoIdentity, signOut } from "../actions/auth";
-import { AUTH_COPY, RESET_IDENTITY_COPY } from "../../lib/copy";
+import { useT } from "./I18nProvider";
 import type { SessionKind } from "../../lib/auth-state";
 import styles from "./AuthControl.module.css";
 
@@ -19,6 +19,7 @@ export default function AuthControl({
   /** ENABLE_ACCOUNTS, decided on the server. False shows "Reset my demo identity". */
   accountsEnabled?: boolean;
 }) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
@@ -44,7 +45,7 @@ export default function AuthControl({
           aria-expanded={confirming}
           onClick={() => setConfirming((v) => !v)}
         >
-          {RESET_IDENTITY_COPY.button}
+          {t("resetIdentity.button")}
         </button>
         {confirming && (
           <form
@@ -55,17 +56,17 @@ export default function AuthControl({
             className={styles.panel}
           >
             <p id={titleId} className={styles.title}>
-              {RESET_IDENTITY_COPY.title}
+              {t("resetIdentity.title")}
             </p>
             <p id={bodyId} className={styles.body}>
-              {RESET_IDENTITY_COPY.body}
+              {t("resetIdentity.body")}
             </p>
             <div className={styles.actions}>
               <button ref={confirmRef} type="submit" className={styles.button}>
-                {RESET_IDENTITY_COPY.confirm}
+                {t("resetIdentity.confirm")}
               </button>
               <button type="button" className={styles.button} onClick={close}>
-                {AUTH_COPY.cancel}
+                {t("auth.cancel")}
               </button>
             </div>
           </form>
@@ -77,7 +78,7 @@ export default function AuthControl({
   if (kind === "none") {
     return (
       <Link href="/author/sign-in" className={styles.button}>
-        {AUTH_COPY.signIn}
+        {t("auth.signIn")}
       </Link>
     );
   }
@@ -86,7 +87,7 @@ export default function AuthControl({
     return (
       <form action={signOut}>
         <button type="submit" className={styles.button}>
-          {AUTH_COPY.logOut}
+          {t("auth.logOut")}
         </button>
       </form>
     );
@@ -111,7 +112,7 @@ export default function AuthControl({
         aria-expanded={confirming}
         onClick={() => setConfirming((v) => !v)}
       >
-        {AUTH_COPY.logOut}
+        {t("auth.logOut")}
       </button>
       {confirming && (
         <form
@@ -122,17 +123,17 @@ export default function AuthControl({
           className={styles.panel}
         >
           <p id={titleId} className={styles.title}>
-            {AUTH_COPY.anonymousTitle}
+            {t("auth.anonymousTitle")}
           </p>
           <p id={bodyId} className={styles.body}>
-            {AUTH_COPY.anonymousBody}
+            {t("auth.anonymousBody")}
           </p>
           <div className={styles.actions}>
             <button ref={confirmRef} type="submit" className={styles.button}>
-              {AUTH_COPY.anonymousConfirm}
+              {t("auth.anonymousConfirm")}
             </button>
             <button type="button" className={styles.button} onClick={close}>
-              {AUTH_COPY.cancel}
+              {t("auth.cancel")}
             </button>
           </div>
         </form>

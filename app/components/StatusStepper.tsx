@@ -1,5 +1,5 @@
 // Relative imports: Vitest has no path aliases configured.
-import { STATUS_STEPPER_COPY } from "../../lib/copy";
+import type { Translate } from "../../lib/i18n/format";
 import { stepsFor } from "../../lib/stepper";
 import type { CreatureStatus } from "../../lib/types";
 import Tooltip, { type TooltipAlign } from "./Tooltip";
@@ -10,18 +10,23 @@ import styles from "./StatusStepper.module.css";
 // done/current/upcoming also differ by marker shape (check mark, solid
 // outline, dashed outline), not only by colour. Each stage is focusable so
 // its one-line tooltip opens on keyboard focus as well as on hover.
+//
+// `t` comes from the parent (getT() on the server, useT() in the browser), so
+// the stepper renders in either without hooks.
 export default function StatusStepper({
   status,
   compact = false,
+  t,
 }: {
   status: CreatureStatus;
   compact?: boolean;
+  t: Translate;
 }) {
-  const steps = stepsFor(status);
+  const steps = stepsFor(status, t);
   return (
     <ol
       className={`${styles.stepper} ${compact ? styles.compact : ""}`}
-      aria-label={STATUS_STEPPER_COPY.label}
+      aria-label={t("stepper.label")}
     >
       {steps.map((step, i) => {
         // Keep the bubble on screen at the row edges.
@@ -49,7 +54,7 @@ export default function StatusStepper({
                 <span className={styles.label}>{step.label}</span>
                 <span className={styles.srOnly}>
                   {" "}
-                  {STATUS_STEPPER_COPY[step.state]}
+                  {t(`stepper.${step.state}`)}
                 </span>
               </>
             </Tooltip>

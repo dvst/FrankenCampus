@@ -5,7 +5,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 // Relative imports: Vitest has no path aliases configured.
 import associations from "../../data/associations.json";
 import { contrastRatio } from "../../lib/contrast";
-import { WINKS, stitchingLabel } from "../../lib/copy";
+import { stitchingLabel } from "../../lib/copy";
+import { tEn } from "./test-i18n";
+
+const WINKS = { stitching: "Stitching…" };
 import StitchingAnimation from "./StitchingAnimation";
 
 // Requirement 8.4, 8.6 (and 2.3 for the badges): while the lab generates, the
@@ -14,7 +17,7 @@ import StitchingAnimation from "./StitchingAnimation";
 
 const byId = new Map(associations.map((a) => [a.id, a]));
 const render = (ids: string[]) =>
-  renderToStaticMarkup(<StitchingAnimation associationIds={ids} />);
+  renderToStaticMarkup(<StitchingAnimation associationIds={ids} t={tEn} />);
 const esc = (s: string) => s.replace(/'/g, "&#x27;");
 const count = (html: string, needle: string) => html.split(needle).length - 1;
 
@@ -67,7 +70,7 @@ describe("StitchingAnimation", () => {
   it("is a labelled image naming the associations; badges are decorative", () => {
     const ids = ["ad-monstra", "dead-bate"];
     const html = render(ids);
-    const label = stitchingLabel(ids.map((id) => byId.get(id)!.name));
+    const label = stitchingLabel(ids.map((id) => byId.get(id)!.name), tEn);
     expect(html).toMatch(/^<div[^>]*role="img"/);
     expect(html).toContain(`aria-label="${esc(label)}"`);
     expect(label).toBe(`${WINKS.stitching} Ad Monstra and Dead-Bate Club are being stitched together`);
@@ -103,9 +106,9 @@ describe("StitchingAnimation", () => {
 
 describe("stitchingLabel", () => {
   it("covers zero, one and many names", () => {
-    expect(stitchingLabel([])).toBe(WINKS.stitching);
-    expect(stitchingLabel(["GHOUL"])).toBe(`${WINKS.stitching} GHOUL is joining the creature`);
-    expect(stitchingLabel(["A", "B", "C"])).toBe(
+    expect(stitchingLabel([], tEn)).toBe(WINKS.stitching);
+    expect(stitchingLabel(["GHOUL"], tEn)).toBe(`${WINKS.stitching} GHOUL is joining the creature`);
+    expect(stitchingLabel(["A", "B", "C"], tEn)).toBe(
       `${WINKS.stitching} A, B and C are being stitched together`,
     );
   });

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 // Relative imports: Vitest has no path aliases configured.
 import { stitchingLabel } from "../../lib/copy";
+import type { Translate } from "../../lib/i18n/format";
 import { displayAssociations } from "../../lib/creatures";
 import { getAssociations } from "../../lib/static-data";
 import AssociationBadge from "./AssociationBadge";
@@ -28,8 +29,10 @@ const SLIDE_STEP_REM = 1.75;
 
 export default function StitchingAnimation({
   associationIds,
+  t,
 }: {
   associationIds: readonly string[];
+  t: Translate;
 }) {
   const picked = displayAssociations(associationIds).flatMap((id) => {
     const a = ASSOCIATION_BY_ID.get(id);
@@ -42,7 +45,10 @@ export default function StitchingAnimation({
     <div
       className={styles.stitching}
       role="img"
-      aria-label={stitchingLabel(picked.map((a) => a.name))}
+      aria-label={stitchingLabel(
+        picked.map((a) => a.name),
+        t,
+      )}
       data-stitching-count={picked.length}
       data-pair={picked.length === 2 ? "" : undefined}
     >

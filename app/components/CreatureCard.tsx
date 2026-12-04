@@ -8,6 +8,7 @@ import type { Association, Creature } from "@/lib/types";
 import { progressText } from "@/lib/progress";
 import { displayAssociations } from "@/lib/creatures";
 import { commentCountLabel } from "@/lib/comment-view";
+import type { Translate } from "@/lib/i18n/format";
 import AssociationBadge from "./AssociationBadge";
 import CreatureDrawing from "./Creature";
 import CreatureDetails from "./CreatureDetails";
@@ -21,6 +22,7 @@ export default function CreatureCard({
   voted,
   threshold,
   commentCount,
+  t,
 }: {
   creature: Creature;
   associations: Association[];
@@ -28,11 +30,13 @@ export default function CreatureCard({
   threshold: number;
   /** Visible comments; omitted when counts are unavailable. */
   commentCount?: number;
+  /** Active t() from the server page (getT). */
+  t: Translate;
 }) {
   const linked = displayAssociations(creature)
     .map((id) => associations.find((a) => a.id === id))
     .filter((a): a is Association => a !== undefined);
-  const progress = progressText(creature.status, creature.votes, threshold);
+  const progress = progressText(creature.status, creature.votes, threshold, t);
 
   return (
     <div className={styles.card}>
@@ -48,6 +52,7 @@ export default function CreatureCard({
               associationIds={creature.associationIds}
               name={creature.title}
               size={64}
+              t={t}
             />
           </ViewTransition>
         </div>
@@ -57,6 +62,7 @@ export default function CreatureCard({
           creature={creature}
           associations={associations}
           variant="card"
+          t={t}
         />
         <div className={styles.badges}>
           {linked.map((a) => (
@@ -65,7 +71,7 @@ export default function CreatureCard({
         </div>
       </Link>
       {/* Outside the link: each stage is its own focusable tooltip trigger. */}
-      <StatusStepper status={creature.status} compact />
+      <StatusStepper status={creature.status} compact t={t} />
       <div className={styles.footer}>
         <VoteButton
           creatureId={creature.id}
@@ -77,7 +83,7 @@ export default function CreatureCard({
             href={`/creatures/${creature.id}#comments-heading`}
             className={styles.comments}
           >
-            <span aria-hidden="true">💬</span> {commentCountLabel(commentCount)}
+            <span aria-hidden="true">💬</span> {commentCountLabel(commentCount, t)}
           </Link>
         )}
       </div>

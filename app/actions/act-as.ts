@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import {
   persistActAs,
   toActAsArgs,
-  ACT_AS_ERRORS,
+  actAsError,
   type ActAsClient,
   type ActAsResult,
 } from "@/lib/act-as";
@@ -23,11 +23,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function actAs(value: unknown): Promise<ActAsResult> {
   const args = toActAsArgs(value, getPersonaIds());
   if (args === undefined) {
-    return {
-      ok: false,
-      code: "invalid_input",
-      message: ACT_AS_ERRORS.invalid_input,
-    };
+    return actAsError("invalid_input");
   }
   const supabase = await createClient();
   const result = await persistActAs(

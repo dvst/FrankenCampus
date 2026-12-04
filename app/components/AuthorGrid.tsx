@@ -8,7 +8,10 @@ import {
   filterByStatus,
   type AuthorFilter,
 } from "../../lib/author-filter";
+import { plural } from "../../lib/i18n/format";
 import type { CreatureStatus } from "../../lib/types";
+import { ICONS } from "../../lib/copy";
+import { useT } from "./I18nProvider";
 import StateMessage from "./StateMessage";
 import styles from "./AuthorGrid.module.css";
 
@@ -26,13 +29,14 @@ export type AuthorGridItem = {
  * 6.2). Cards are rendered on the server; only the filter is client.
  */
 export default function AuthorGrid({ items }: { items: AuthorGridItem[] }) {
+  const t = useT();
   const [filter, setFilter] = useState<AuthorFilter>(DEFAULT_AUTHOR_FILTER);
   const counts = countByStatus(items);
   const visible = filterByStatus(items, filter);
 
   return (
     <>
-      <div role="group" aria-label="Filter by status" className={styles.chips}>
+      <div role="group" aria-label={t("author.filterLabel")} className={styles.chips}>
         {AUTHOR_FILTERS.map((f) => (
           <button
             key={f.id}
@@ -41,16 +45,16 @@ export default function AuthorGrid({ items }: { items: AuthorGridItem[] }) {
             aria-pressed={filter === f.id}
             onClick={() => setFilter(f.id)}
           >
-            {f.label} <span className={styles.count}>{counts[f.id]}</span>
+            {t(f.labelKey)} <span className={styles.count}>{counts[f.id]}</span>
           </button>
         ))}
       </div>
       <p role="status" className={styles.live}>
-        {visible.length} {visible.length === 1 ? "creature" : "creatures"} shown
+        {plural(t, "author.shown", visible.length)}
       </p>
       {visible.length === 0 ? (
-        <StateMessage icon="🕸️" title="No creatures with this status">
-          <p>Pick another status chip to see more creatures.</p>
+        <StateMessage icon={ICONS.emptyFilter} title={t("author.emptyFilterTitle")}>
+          <p>{t("author.emptyFilterBody")}</p>
         </StateMessage>
       ) : (
         <ul className={styles.grid}>

@@ -44,6 +44,51 @@ export function placeholders(template: string): string[] {
   return [...template.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 }
 
+/** Keys that have `.one` and `.other` children, e.g. "creature.votes". */
+type PluralBase<K> = K extends `${infer Base}.one`
+  ? `${Base}.other` extends MessageKey
+    ? Base
+    : never
+  : never;
+export type PluralKey = PluralBase<MessageKey>;
+
+/**
+ * Count-aware t(): "{count} vote" / "{count} votes". English and Spanish both
+ * use "one" for exactly 1 and "other" for everything else (including 0), so
+ * two keys are enough; `count` is passed to the message as {count}.
+ */
+export function plural(t: Translate, key: PluralKey, count: number, vars?: MessageVars): string {
+  return t(`${key}.${count === 1 ? "one" : "other"}` as MessageKey, { count, ...vars });
+}
+
+/**
+ * "A", "A and B", "A, B and C" in the active language (the separator and the
+ * word "and" come from the dictionary).
+ */
+export function joinList(t: Translate, items: readonly string[]): string {
+  if (items.length <= 1) return items[0] ?? "";
+  return `${items.slice(0, -1).join(t("common.listSeparator"))} ${t("common.and")} ${items[items.length - 1]}`;
+}
+
+/** A failure or status message a lib function hands to the UI to translate. */
+export type LocalizedMessage = { messageKey: MessageKey; messageVars?: MessageVars };
+
+/** True for a JSON body that carries a dictionary key (route handler responses). */
+export function isLocalizedBody(body: unknown): body is LocalizedMessage {
+  if (typeof body !== "object" || body === null) return false;
+  const { messageKey, messageVars } = body as Record<string, unknown>;
+  return (
+    typeof messageKey === "string" &&
+    messageKey !== "" &&
+    (messageVars === undefined || (typeof messageVars === "object" && messageVars !== null))
+  );
+}
+
+/** t() for a LocalizedMessage. */
+export function tMessage(t: Translate, message: LocalizedMessage): string {
+  return t(message.messageKey, message.messageVars);
+}
+
 /** t() over an already merged dictionary (client side); a missing key returns itself. */
 export function translatorFrom(messages: MessageTree): Translate {
   return (key, vars) => interpolate(lookup(messages, key) ?? key, vars);

@@ -5,6 +5,7 @@ import {
   linkUrl,
   type CelebrationKind,
 } from "@/lib/credits.config";
+import { useT } from "./I18nProvider";
 import styles from "./CelebrationMessage.module.css";
 
 const HIDE_AFTER_MS = 10_000;
@@ -18,6 +19,7 @@ export default function CelebrationMessage({
   kind: CelebrationKind;
   onDismiss: () => void;
 }) {
+  const t = useT();
   const [paused, setPaused] = useState(false);
   const dismiss = useRef(onDismiss);
   useEffect(() => {
@@ -40,12 +42,12 @@ export default function CelebrationMessage({
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <span>{content.text}</span>{" "}
+      <span>{t(content.textKey)}</span>{" "}
       <a href={linkUrl(content.linkId)} target="_blank" rel="noopener noreferrer">
-        {content.linkLabel}
+        {t(content.linkLabelKey)}
       </a>
       <button type="button" className={styles.dismiss} onClick={onDismiss}>
-        Dismiss
+        {t("common.dismiss")}
       </button>
     </div>
   );

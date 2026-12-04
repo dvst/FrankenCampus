@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import { tEn, tEs, withI18n } from "./test-i18n";
+
+// English dictionary for Client Components that call useT() (Phase 8, req 5).
+const renderToStaticMarkup = (node: ReactNode) => renderMarkup(withI18n(node));
 
 // The hide button imports a Server Action; the markup tests never call it.
 vi.mock("@/app/actions/comments", () => ({
@@ -41,7 +46,7 @@ const assoc = {
 describe("CommentItem", () => {
   it("shows alias, text tag label and relative time", () => {
     const html = renderToStaticMarkup(
-      <CommentItem comment={base} creatureId="c1" canHide={false} now={now} />,
+      <CommentItem t={tEn} comment={base} creatureId="c1" canHide={false} now={now} />,
     );
     expect(html).toContain("Sleepy Ghoul #42");
     expect(html).toContain("Idea");
@@ -52,7 +57,7 @@ describe("CommentItem", () => {
 
   it("highlights next steps with a text label and the association badge", () => {
     const html = renderToStaticMarkup(
-      <CommentItem
+      <CommentItem t={tEn}
         comment={{ ...base, kind: "next_step", tag: null, associationId: "ghoul" }}
         creatureId="c1"
         association={assoc}
@@ -68,10 +73,10 @@ describe("CommentItem", () => {
   // Phase 8, requirement 7.2.
   it("shows a student's degree chip and 'student · alias'", () => {
     const html = renderToStaticMarkup(
-      <CommentItem
+      <CommentItem t={tEn}
         comment={{
           ...base,
-          alias: "student · Sleepy Phantom #64",
+          alias: "Sleepy Phantom #64",
           author: {
             kind: "student",
             degreeId: "computer-engineering",
@@ -79,8 +84,7 @@ describe("CommentItem", () => {
             icon: "💻",
             code: "CE",
             color: "#38BDF8",
-            name: "student · Sleepy Phantom #64",
-            label: "💻 CE student · Sleepy Phantom #64",
+            alias: "Sleepy Phantom #64",
           },
         }}
         creatureId="c1"
@@ -98,11 +102,11 @@ describe("CommentItem", () => {
   it("shows an author's badge and '<Association> team', once on a next step", () => {
     const authored: CommentView = {
       ...base,
-      alias: "GHOUL team",
-      author: { kind: "author", associationId: "ghoul", label: "GHOUL team" },
+      alias: "GHOUL",
+      author: { kind: "author", associationId: "ghoul", associationName: "GHOUL" },
     };
     const plain = renderToStaticMarkup(
-      <CommentItem
+      <CommentItem t={tEn}
         comment={authored}
         creatureId="c1"
         personaAssociation={assoc}
@@ -115,7 +119,7 @@ describe("CommentItem", () => {
     expect(plain).not.toContain("Next step");
 
     const step = renderToStaticMarkup(
-      <CommentItem
+      <CommentItem t={tEn}
         comment={{ ...authored, kind: "next_step", tag: null, associationId: "ghoul" }}
         creatureId="c1"
         association={assoc}
@@ -131,7 +135,7 @@ describe("CommentItem", () => {
 
   it("offers a hide button only to pair authors", () => {
     const html = renderToStaticMarkup(
-      <CommentItem comment={base} creatureId="c1" canHide now={now} />,
+      <CommentItem t={tEn} comment={base} creatureId="c1" canHide now={now} />,
     );
     expect(html).toContain("Hide this comment for everyone");
     expect(html).not.toContain(base.id);
@@ -157,5 +161,52 @@ describe("CommentForm", () => {
     );
     expect(html).toContain("Post as next step");
     expect(html).toContain("GHOUL");
+  });
+});
+
+// Phase 8, requirement 5.1 and 5.4: the interface around a comment follows
+// the language; the comment body stays as it was written.
+describe("Comments in Spanish", () => {
+  it("translates the writer label, tag and time, not the body", () => {
+    const html = renderMarkup(
+      withI18n(
+        <CommentItem
+          comment={{
+            ...base,
+            author: {
+              kind: "student",
+              degreeId: "computer-engineering",
+              degreeName: "Computer Engineering",
+              icon: "💻",
+              code: "CE",
+              color: "#38BDF8",
+              alias: "Sleepy Phantom #64",
+            },
+          }}
+          creatureId="c1"
+          canHide
+          now={now}
+          t={tEs}
+        />,
+        "es",
+      ),
+    );
+    expect(html).toContain("estudiante · Sleepy Phantom #64");
+    expect(html).toContain("Idea");
+    expect(html).toContain("hace 5 minutos");
+    expect(html).toContain("Ocultar este comentario para todo el mundo");
+    expect(html).toContain("Love the twist");
+  });
+
+  it("renders the form in Spanish", () => {
+    const html = renderMarkup(
+      withI18n(<CommentForm creatureId="c1" nextStepAssociation={{ id: "ghoul", name: "GHOUL" }} />, "es"),
+    );
+    expect(html).toContain("Me gusta");
+    expect(html).toContain("No me gusta");
+    expect(html).toContain("0/500 caracteres");
+    expect(html).toContain("Publicar como siguiente paso");
+    expect(html).toContain("Publicas en nombre de GHOUL");
+    expect(html).not.toContain("Post comment");
   });
 });

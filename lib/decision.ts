@@ -5,8 +5,8 @@
 //   - runDecision: optimistic update, then reconcile or roll back.
 // The server write lives in lib/decision-write.ts; it never trusts any of this.
 import type { StitchDecision } from "./action-input";
-import { STATUS_STEPS, STITCH_ERROR_COPY } from "./copy";
-import type { StitchErrorCode } from "./respond";
+import type { LocalizedMessage, MessageKey, Translate } from "./i18n/format";
+import { STITCH_ERROR_KEYS, type StitchErrorCode } from "./respond";
 import { isOpenForResponses, type Viewer } from "./role";
 import type { CreatureStatus } from "./types";
 
@@ -109,8 +109,11 @@ export function applyDecision(
   return { status, answers };
 }
 
-export function statusLabel(status: CreatureStatus): string {
-  return STATUS_STEPS.find((s) => s.status === status)?.label ?? status;
+/** Visible name of a status in the active language ("Stitching", "Cosiéndose"). */
+export function statusLabel(status: CreatureStatus, t: Translate): string {
+  return ["proposed", "voted", "stitching", "alive"].includes(status)
+    ? t(`status.${status}.label` as MessageKey)
+    : status;
 }
 
 export type DecisionErrorCode = StitchErrorCode | "note_invalid" | "note_blocked";
@@ -121,10 +124,10 @@ export type DecisionResult =
       view: DecisionView;
       /** True when the note was posted as a next step. */
       notePosted: boolean;
-      /** Set when the answer was saved but the note could not be posted. */
-      noteError?: string;
+      /** Dictionary key, set when the answer was saved but the note could not be posted. */
+      noteError?: MessageKey;
     }
-  | { ok: false; code: DecisionErrorCode; message: string };
+  | ({ ok: false; code: DecisionErrorCode } & LocalizedMessage);
 
 export type DecisionRequest = {
   creatureId: string;
@@ -153,7 +156,7 @@ export async function runDecision(
     result = {
       ok: false,
       code: "stitch_failed",
-      message: STITCH_ERROR_COPY.stitch_failed,
+      messageKey: STITCH_ERROR_KEYS.stitch_failed,
     };
   }
   apply(result.ok ? result.view : current);

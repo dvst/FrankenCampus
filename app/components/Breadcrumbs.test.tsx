@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import { tEn, withI18n } from "./test-i18n";
+
+// English dictionary for Client Components that call useT() (Phase 8, req 5).
+const renderToStaticMarkup = (node: ReactNode) => renderMarkup(withI18n(node));
 import Breadcrumbs from "./Breadcrumbs";
 // Relative import: Vitest has no path aliases configured.
 import { CREATURES_CRUMB, HOME_CRUMB } from "../../lib/nav";
@@ -7,7 +12,7 @@ import { CREATURES_CRUMB, HOME_CRUMB } from "../../lib/nav";
 // Requirement 3.2: inner pages show a breadcrumb trail.
 describe("Breadcrumbs", () => {
   const html = renderToStaticMarkup(
-    <Breadcrumbs items={[HOME_CRUMB, CREATURES_CRUMB, { label: "Robotics" }]} />,
+    <Breadcrumbs t={tEn} items={[HOME_CRUMB, CREATURES_CRUMB, { label: "Robotics" }]} />,
   );
 
   it("is a labelled navigation landmark with an ordered list", () => {
@@ -28,6 +33,6 @@ describe("Breadcrumbs", () => {
   });
 
   it("renders nothing without items", () => {
-    expect(renderToStaticMarkup(<Breadcrumbs items={[]} />)).toBe("");
+    expect(renderToStaticMarkup(<Breadcrumbs t={tEn} items={[]} />)).toBe("");
   });
 });

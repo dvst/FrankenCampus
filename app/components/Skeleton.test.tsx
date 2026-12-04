@@ -6,7 +6,10 @@ import {
   FeedSkeleton,
   InlineSkeleton,
 } from "./Skeleton";
-import { LOADING_COPY } from "../../lib/copy";
+import en from "../../messages/en.json";
+import { tEn } from "./test-i18n";
+
+const LOADING_COPY = en.loading;
 
 // Requirement 1.8: loading states are skeletons, announced to screen readers
 // by one hidden label, with the decorative blocks hidden from them.
@@ -21,9 +24,9 @@ function visibleText(html: string): string {
 
 describe("Skeleton regions", () => {
   const cases = [
-    ["FeedSkeleton", <FeedSkeleton key="f" />, LOADING_COPY.feed],
-    ["CreatureDetailSkeleton", <CreatureDetailSkeleton key="c" />, LOADING_COPY.creature],
-    ["AuthorPanelSkeleton", <AuthorPanelSkeleton key="a" />, LOADING_COPY.panel],
+    ["FeedSkeleton", <FeedSkeleton key="f" t={tEn} />, LOADING_COPY.feed],
+    ["CreatureDetailSkeleton", <CreatureDetailSkeleton key="c" t={tEn} />, LOADING_COPY.creature],
+    ["AuthorPanelSkeleton", <AuthorPanelSkeleton key="a" t={tEn} />, LOADING_COPY.panel],
   ] as const;
 
   for (const [name, element, label] of cases) {
@@ -39,7 +42,7 @@ describe("Skeleton regions", () => {
   }
 
   it("FeedSkeleton renders the requested number of cards", () => {
-    const html = renderToStaticMarkup(<FeedSkeleton count={5} />);
+    const html = renderToStaticMarkup(<FeedSkeleton count={5} t={tEn} />);
     expect(html.match(/<li /g)).toHaveLength(5);
   });
 });

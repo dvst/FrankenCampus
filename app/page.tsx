@@ -1,8 +1,10 @@
 import { Suspense } from "react";
+import Localized from "./components/Localized";
 import LogoutMessage from "./components/LogoutMessage";
 import StateMessage from "./components/StateMessage";
 import DegreeCard from "./components/DegreeCard";
-import { EMPTY_COPY } from "@/lib/copy";
+import { ICONS } from "@/lib/copy";
+import type { Translate } from "@/lib/i18n/format";
 import { getDegrees } from "@/lib/static-data";
 import styles from "./page.module.css";
 
@@ -13,19 +15,26 @@ export default function Home() {
         <LogoutMessage />
       </Suspense>
       <h1>FrankenCampus</h1>
-      <p>Pick your degree to see creatures.</p>
-      <DegreeList />
+      {/* English in the static shell; the visitor's language streams in. */}
+      <Localized>
+        {(t) => (
+          <>
+            <p>{t("home.intro")}</p>
+            <DegreeList t={t} />
+          </>
+        )}
+      </Localized>
     </>
   );
 }
 
 // Degrees come from data/degrees.json, so the list is part of the static page.
-function DegreeList() {
+function DegreeList({ t }: { t: Translate }) {
   const degrees = getDegrees();
   if (degrees.length === 0) {
     return (
-      <StateMessage icon={EMPTY_COPY.degrees.icon} title={EMPTY_COPY.degrees.title}>
-        <p>{EMPTY_COPY.degrees.body}</p>
+      <StateMessage icon={ICONS.emptyDegrees} title={t("empty.degrees.title")}>
+        <p>{t("empty.degrees.body")}</p>
       </StateMessage>
     );
   }

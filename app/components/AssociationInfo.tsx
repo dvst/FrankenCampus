@@ -2,9 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { Association } from "@/lib/types";
+import { useT } from "./I18nProvider";
 import styles from "./AssociationInfo.module.css";
-
-export const MORE_LABEL = "More";
 
 /**
  * "ⓘ More" button that opens a small non-modal popover with `about` and
@@ -17,6 +16,7 @@ export default function AssociationInfo({
 }: {
   association: Pick<Association, "name" | "about" | "brings">;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -60,23 +60,23 @@ export default function AssociationInfo({
         className={styles.button}
         aria-expanded={open}
         aria-controls={popId}
-        aria-label={`${MORE_LABEL} about ${association.name}`}
+        aria-label={t("association.moreAbout", { name: association.name })}
         onClick={() => setOpen((v) => !v)}
       >
-        <span aria-hidden="true">ⓘ</span> {MORE_LABEL}
+        <span aria-hidden="true">ⓘ</span> {t("association.more")}
       </button>
       <div
         ref={popRef}
         id={popId}
         role="dialog"
-        aria-label={`About ${association.name}`}
+        aria-label={t("association.aboutName", { name: association.name })}
         tabIndex={-1}
         hidden={!open}
         className={styles.popover}
       >
         <p className={styles.text}>{association.about}</p>
         <p className={styles.text}>
-          <strong>Brings:</strong> {association.brings}
+          <strong>{t("association.brings")}</strong> {association.brings}
         </p>
       </div>
     </div>

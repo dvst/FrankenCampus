@@ -14,13 +14,7 @@ import {
   type SuggestSuccess,
 } from "@/lib/lab-idea";
 import type { PickErrorCode } from "@/lib/lab-pick";
-import {
-  DEMO_COPY,
-  LAB_PICK_COPY,
-  LAB_SERVER_COPY,
-  LAB_SUGGEST_COPY,
-  LOADING_COPY,
-} from "@/lib/copy";
+import { isLocalizedBody, tMessage, type LocalizedMessage } from "@/lib/i18n/format";
 import { buildDemoCreature, pickDemoCreature, type DemoCreature } from "@/lib/demo-creatures";
 import { fallsBackToDemo, isLabErrorCode } from "@/lib/lab-errors";
 import type { Association } from "@/lib/types";
@@ -30,6 +24,7 @@ import DegreePicker, { type DegreeOption } from "./DegreePicker";
 import PairSummary from "./PairSummary";
 import Creature from "./Creature";
 import CelebrationMessage from "./CelebrationMessage";
+import { useT } from "./I18nProvider";
 import LabBanner, { type LabBannerState } from "./LabBanner";
 import { InlineSkeleton } from "./Skeleton";
 import StitchingAnimation from "./StitchingAnimation";
@@ -93,6 +88,13 @@ function storeCode(code: string | null) {
   }
 }
 
+/** The dictionary key (and values) of a lab route response, if it has one. */
+function bodyMessage(data: unknown): LocalizedMessage | undefined {
+  return isLocalizedBody(data)
+    ? { messageKey: data.messageKey, ...(data.messageVars ? { messageVars: data.messageVars } : {}) }
+    : undefined;
+}
+
 // Pick failures after which this set can never be picked: the cards stay
 // visible for reading, their buttons are disabled, and Suggest is the way on.
 const SET_GONE: readonly PickErrorCode[] = [
@@ -122,6 +124,7 @@ export default function LabForm({
   /** Set when acting as a student of one degree (Phase 8, req 9.1). */
   studentDegree?: StudentDegree | null;
 }) {
+  const t = useT();
   const [selected, setSelected] = useState<string[]>([]);
   const [pickedDegreeId, setDegreeId] = useState("");
   // A student persona fixes the degree; the server derives it again and
@@ -142,9 +145,9 @@ export default function LabForm({
   const [cardsUsable, setCardsUsable] = useState(true);
   const [pickingIndex, setPickingIndex] = useState<number | null>(null);
   const [picking, startPick] = useTransition();
-  const [pickMessage, setPickMessage] = useState<{ text: string; error: boolean } | null>(
-    null,
-  );
+  const [pickMessage, setPickMessage] = useState<
+    { message: LocalizedMessage; error: boolean } | null
+  >(null);
   // Phase 7 manual flow behind "Choose the associations myself" (req 9.6).
   const [manualOpen, setManualOpen] = useState(false);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
@@ -159,7 +162,7 @@ export default function LabForm({
   const [codeStatus, setCodeStatus] = useState<"none" | "judge" | "invalid">("none");
   const [demo, setDemo] = useState<DemoCreature | null>(null);
   // Server detail for the limit_reached banner (includes the reset time).
-  const [limitMessage, setLimitMessage] = useState<string | undefined>();
+  const [limitMessage, setLimitMessage] = useState<LocalizedMessage | undefined>();
   const [celebrate, setCelebrate] = useState(false);
   const claimCelebration = useOncePerSession("celebration");
   const busy = useRef(false);
@@ -186,9 +189,8 @@ export default function LabForm({
       if (cancelled) return null;
       if (typeof data.remaining === "number") setRemaining(data.remaining);
       if (typeof data.limit === "number") setLimit(data.limit);
-      if (typeof data.message === "string" && data.message) {
-        setLimitMessage(data.message);
-      }
+      const detail = bodyMessage(data);
+      if (detail) setLimitMessage(detail);
       setCodeStatus(
         data.tier === "judge" ? "judge" : data.codeInvalid ? "invalid" : "none",
       );
@@ -238,7 +240,7 @@ export default function LabForm({
   const topicValid = ideaCheck.ok;
   // Shown under the box once the visitor has typed something invalid.
   const ideaProblem =
-    !ideaCheck.ok && topic.length > 0 ? suggestError(ideaCheck.code).message : null;
+    !ideaCheck.ok && topic.length > 0 ? tMessage(t, suggestError(ideaCheck.code)) : null;
   const selectionValid = selected.length === PAIR_SIZE;
   const outOfAttempts = remaining === 0;
   const busyAny = pending || suggesting || picking;
@@ -284,7 +286,7 @@ export default function LabForm({
           judgeCode: judgeCode.trim() || undefined,
         });
         if (typeof res.remaining === "number") setRemaining(res.remaining);
-        if (!res.ok && res.code === "limit_reached") setLimitMessage(res.message);
+        if (!res.ok && res.code === "limit_reached") setLimitMessage(res);
         // Suggestions unavailable: the manual flow is the way forward.
         if (!res.ok && res.code === "not_available") setManualOpen(true);
         if (res.ok) {
@@ -310,7 +312,7 @@ export default function LabForm({
       try {
         const res = await pickAction({ suggestionSetId: setId, index });
         if (res.ok && res.published) {
-          setPickMessage({ text: res.message, error: false });
+          setPickMessage({ message: res, error: false });
           router.push(res.href);
           return;
         }
@@ -318,14 +320,14 @@ export default function LabForm({
           setCards(null);
           focusDemo.current = true;
           setDemo(res.demo);
-          setPickMessage({ text: res.message, error: false });
+          setPickMessage({ message: res, error: false });
           return;
         }
         if (SET_GONE.includes(res.code)) setCardsUsable(false);
         if (res.code === "not_available") setManualOpen(true);
-        setPickMessage({ text: res.message, error: true });
+        setPickMessage({ message: res, error: true });
       } catch {
-        setPickMessage({ text: LAB_PICK_COPY.failed, error: true });
+        setPickMessage({ message: { messageKey: "lab.pick.failed" }, error: true });
       } finally {
         setPickingIndex(null);
       }
@@ -345,7 +347,7 @@ export default function LabForm({
       // Creating needs a user: wait for the anonymous session only now (req 1.4).
       const session = await ensureSession();
       if (!session.ok) {
-        setResult({ kind: "failed", message: LAB_SERVER_COPY.clientNoSession });
+        setResult({ kind: "failed", message: { messageKey: "lab.server.clientNoSession" } });
         return;
       }
       const res = await fetch("/api/lab", {
@@ -360,8 +362,7 @@ export default function LabForm({
       });
       const data = await res.json().catch(() => ({}));
       if (typeof data.remaining === "number") setRemaining(data.remaining);
-      const message =
-        typeof data.message === "string" && data.message ? data.message : undefined;
+      const message = bodyMessage(data);
       const code = data.code ?? data.error;
       if (res.ok && data.status === "ok" && typeof data.href === "string") {
         setResult({ kind: "success", message, href: data.href });
@@ -410,14 +411,16 @@ export default function LabForm({
         aria-busy={remaining === null}
       >
         {remaining === null ? (
-          <InlineSkeleton label={LOADING_COPY.attempts} width="11em" />
+          <InlineSkeleton label={t("loading.attempts")} width="11em" />
+        ) : limit !== null ? (
+          t("lab.attemptsOf", { remaining, limit })
         ) : (
-          `Attempts left today: ${remaining}${limit !== null ? ` of ${limit}` : ""}`
+          t("lab.attempts", { remaining })
         )}
       </p>
 
       <label className={styles.field}>
-        Judge code (optional)
+        {t("lab.judgeCode")}
         <input
           type="password"
           name="judgeCode"
@@ -427,17 +430,17 @@ export default function LabForm({
           disabled={pending}
         />
         {codeStatus === "judge" && (
-          <span className={styles.hint}>Judge code accepted.</span>
+          <span className={styles.hint}>{t("lab.judgeAccepted")}</span>
         )}
         {codeStatus === "invalid" && (
-          <span className={styles.countBad}>That code is not valid.</span>
+          <span className={styles.countBad}>{t("lab.judgeInvalid")}</span>
         )}
       </label>
 
       {/* Req 9.1: a student persona's degree is shown, never asked for. */}
       {studentDegree ? (
         <div className={styles.degreeRow}>
-          <span className={styles.degreeLabel}>{LAB_SUGGEST_COPY.degreeLabel}:</span>
+          <span className={styles.degreeLabel}>{t("lab.suggest.degreeLabel")}:</span>
           <DegreeChip
             icon={studentDegree.icon}
             code={studentDegree.code}
@@ -445,11 +448,11 @@ export default function LabForm({
             name={studentDegree.name}
           />
           <span>{studentDegree.name}</span>
-          <span className={styles.hint}>{LAB_SUGGEST_COPY.degreeHint}</span>
+          <span className={styles.hint}>{t("lab.suggest.degreeHint")}</span>
         </div>
       ) : (
         <>
-          <p className={styles.hint}>{LAB_SUGGEST_COPY.pickPersonaHint}</p>
+          <p className={styles.hint}>{t("lab.suggest.pickPersonaHint")}</p>
           <DegreePicker
             degrees={degrees}
             selected={degreeId}
@@ -460,7 +463,7 @@ export default function LabForm({
       )}
 
       <div className={styles.field}>
-        <label htmlFor={ideaId}>{LAB_SUGGEST_COPY.ideaLabel}</label>
+        <label htmlFor={ideaId}>{t("lab.suggest.ideaLabel")}</label>
         <textarea
           id={ideaId}
           name="topic"
@@ -472,13 +475,13 @@ export default function LabForm({
             setSuggestResult(null);
           }}
           disabled={busyAny}
-          placeholder={LAB_SUGGEST_COPY.ideaPlaceholder}
+          placeholder={t("lab.suggest.ideaPlaceholder")}
           aria-describedby={`${counterId} ${suggestHelpId}`}
           aria-invalid={ideaProblem ? true : undefined}
           required
         />
         <span id={counterId} className={ideaProblem ? styles.countBad : styles.hint}>
-          {trimmedLength}/{IDEA_MAX} {LAB_SUGGEST_COPY.counterSuffix}
+          {trimmedLength}/{IDEA_MAX} {t("lab.suggest.counterSuffix")}
           {ideaProblem && <> · {ideaProblem}</>}
         </span>
       </div>
@@ -491,19 +494,19 @@ export default function LabForm({
           disabled={!canSuggest}
           aria-describedby={suggestHelpId}
         >
-          {suggesting ? LAB_SUGGEST_COPY.suggesting : LAB_SUGGEST_COPY.suggest}
+          {suggesting ? t("lab.suggest.suggesting") : t("lab.suggest.suggest")}
         </button>
         <p id={suggestHelpId} className={styles.hint}>
-          {LAB_SUGGEST_COPY.suggestHelp}
+          {t("lab.suggest.suggestHelp")}
         </p>
       </div>
       <p className={styles.suggestStatus} role="status">
-        {suggestResult?.message ?? ""}
+        {suggestResult ? tMessage(t, suggestResult) : ""}
       </p>
 
       {suggesting && (
         <div className={styles.wide}>
-          <SuggestStitching />
+          <SuggestStitching t={t} />
         </div>
       )}
 
@@ -524,11 +527,11 @@ export default function LabForm({
       {/* Pick outcome: errors take focus (role alert); success is a status. */}
       {pickMessage?.error ? (
         <p ref={pickErrorRef} tabIndex={-1} role="alert" className={styles.pickError}>
-          {pickMessage.text}
+          {tMessage(t, pickMessage.message)}
         </p>
       ) : (
         <p role="status" className={styles.suggestStatus}>
-          {pickMessage?.text ?? ""}
+          {pickMessage ? tMessage(t, pickMessage.message) : ""}
         </p>
       )}
 
@@ -541,10 +544,10 @@ export default function LabForm({
             disabled={!canSuggest}
             aria-describedby={discardHelpId}
           >
-            {LAB_PICK_COPY.discard}
+            {t("lab.pick.discard")}
           </button>
           <p id={discardHelpId} className={styles.hint}>
-            {LAB_PICK_COPY.discardHelp}
+            {t("lab.pick.discardHelp")}
           </p>
         </div>
       )}
@@ -559,16 +562,16 @@ export default function LabForm({
           aria-controls={manualRegionId}
           onClick={() => setManualOpen((open) => !open)}
         >
-          {manualOpen ? LAB_PICK_COPY.manualHide : LAB_PICK_COPY.manualShow}
+          {manualOpen ? t("lab.pick.manualHide") : t("lab.pick.manualShow")}
         </button>
       </div>
       <section
         id={manualRegionId}
         className={styles.manual}
-        aria-label={LAB_SUGGEST_COPY.manualHeading}
+        aria-label={t("lab.suggest.manualHeading")}
         hidden={!manualOpen}
       >
-        <p className={styles.hint}>{LAB_SUGGEST_COPY.manualHelp}</p>
+        <p className={styles.hint}>{t("lab.suggest.manualHelp")}</p>
         <AssociationPicker
           associations={associations}
           selected={selected}
@@ -581,14 +584,15 @@ export default function LabForm({
             .map((id) => associations.find((a) => a.id === id))
             .filter((a): a is Association => a !== undefined)}
           size={PAIR_SIZE}
+          t={t}
         />
         <button type="submit" className={styles.submit} disabled={!canSubmit}>
-          {pending ? LOADING_COPY.stitchButton : "Create creature"}
+          {pending ? t("lab.winks.stitching") : t("lab.create")}
         </button>
       </section>
       {/* While the lab generates, the selected badges are stitched together
           (requirement 8.4); static final composition with reduced motion. */}
-      {pending && <StitchingAnimation associationIds={selected} />}
+      {pending && <StitchingAnimation associationIds={selected} t={t} />}
       <LabBanner
         state={banner}
         canRetry={canSubmit}
@@ -604,6 +608,7 @@ export default function LabForm({
           );
         }}
         onCancel={() => controller.current?.abort()}
+        t={t}
       />
       {celebrate && result?.kind === "success" && (
         <CelebrationMessage kind="saved" onDismiss={() => setCelebrate(false)} />
@@ -613,20 +618,21 @@ export default function LabForm({
           ref={demoRef}
           tabIndex={-1}
           className={styles.demo}
-          aria-label={DEMO_COPY.label}
+          aria-label={t("demo.label")}
         >
           <p className={styles.demoLabel}>
-            <span className={styles.demoTag}>{DEMO_COPY.tag}</span> {DEMO_COPY.label}
+            <span className={styles.demoTag}>{t("demo.tag")}</span> {t("demo.label")}
           </p>
           <Creature
             id={demo.id}
             associationIds={demo.associationIds}
             name={demo.title}
             size={96}
+            t={t}
           />
           <h3 className={styles.demoTitle}>{demo.title}</h3>
           <p>{demo.summary}</p>
-          {demo.twist && <p><strong>Twist:</strong> {demo.twist}</p>}
+          {demo.twist && <p><strong>{t("lab.demoTwist")}</strong> {demo.twist}</p>}
           {demo.fromYourIdea && <p>{demo.fromYourIdea}</p>}
           {demo.contributions?.length > 0 && (
             <ul>
@@ -636,7 +642,7 @@ export default function LabForm({
             </ul>
           )}
           <p className={styles.hint}>
-            Format: {demo.format} · Topic: {demo.topic}
+            {t("lab.demoFacts", { format: demo.format, topic: demo.topic })}
           </p>
         </article>
       )}

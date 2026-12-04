@@ -8,9 +8,17 @@
 // key missing everywhere returns the key itself, so a gap shows up as text
 // instead of crashing a page. lib/i18n/messages.test.ts keeps both files in step.
 //
-// Migrating lib/copy.ts (task 6.2): move one group of strings at a time into
-// both JSON files, then swap `COPY.x` for `t("group.x")` in its consumers.
-// Untouched consumers keep reading lib/copy.ts in English meanwhile.
+// Every user-facing string lives in the two JSON files (task 6.2); lib/copy.ts
+// keeps only icons, tones and helpers that take t(). Where the words come from:
+// - Server Components: `await getT()` (inside <Suspense>), or the Localized
+//   helpers in app/components/Localized.tsx for otherwise static parts;
+// - Client Components: `useT()` (inside <Suspense>);
+// - directive-less shared components (StatusStepper, LabBanner, ...): a `t`
+//   prop from their parent;
+// - Server Actions and route handlers: they return `messageKey` (and
+//   `messageVars`) and the browser translates them, so the message follows
+//   the language the visitor sees.
+// app/no-hardcoded-text.test.ts fails on English left in JSX.
 
 import en from "../../messages/en.json";
 import es from "../../messages/es.json";
@@ -35,6 +43,19 @@ export function messagesFor(locale: Locale): MessageTree {
   return locale === DEFAULT_LOCALE
     ? DICTIONARIES[DEFAULT_LOCALE]
     : mergeMessages(DICTIONARIES[DEFAULT_LOCALE], DICTIONARIES[locale]);
+}
+
+/** Top-level groups of a dictionary ("nav", "lab", ...). */
+export type Namespace = keyof typeof en;
+
+/**
+ * Only the given top-level groups of a dictionary. Static-shell fallbacks send
+ * the client just the English groups their components read, not the whole file.
+ */
+export function pickNamespaces(messages: MessageTree, namespaces: readonly Namespace[]): MessageTree {
+  const out: MessageTree = {};
+  for (const ns of namespaces) if (Object.hasOwn(messages, ns)) out[ns] = messages[ns];
+  return out;
 }
 
 /** t() for a locale: its dictionary, then English, then the key itself. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STITCH_ERROR_COPY } from "./copy";
+import { STITCH_ERROR_KEYS } from "./respond";
 import {
   answersFromStatus,
   applyDecision,
@@ -140,7 +140,7 @@ describe("runDecision (optimistic update, reconcile, rollback)", () => {
     const refused: DecisionResult = {
       ok: false,
       code: "not_author",
-      message: STITCH_ERROR_COPY.not_author,
+      messageKey: STITCH_ERROR_KEYS.not_author,
     };
     for (const send of [
       async () => refused,

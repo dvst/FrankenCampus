@@ -11,11 +11,12 @@
 import { isActionId, isStitchDecision } from "./action-input";
 import {
   COMMENT_ERRORS,
+  COMMENT_LENGTH_VARS,
   persistNextStep,
   validateComment,
   type CommentClient,
 } from "./comments";
-import { CREATURE_DECISION_COPY, STITCH_ERROR_COPY } from "./copy";
+import type { MessageKey } from "./i18n/format";
 import { displayAssociations } from "./creatures";
 import {
   answersFromStatus,
@@ -26,18 +27,21 @@ import {
   type DecisionView,
   type PairAnswer,
 } from "./decision";
-import { persistResponse, type RespondClient } from "./respond";
+import { STITCH_ERROR_KEYS, persistResponse, type RespondClient } from "./respond";
 import { isOpenForResponses } from "./role";
 import type { CreatureStatus } from "./types";
 
-const DECISION_ERROR_COPY: Record<DecisionErrorCode, string> = {
-  ...STITCH_ERROR_COPY,
+/** Dictionary key of each code's message (Phase 8, requirement 5). */
+const DECISION_ERROR_KEYS: Record<DecisionErrorCode, MessageKey> = {
+  ...STITCH_ERROR_KEYS,
   note_invalid: COMMENT_ERRORS.invalid_input,
   note_blocked: COMMENT_ERRORS.blocked_word,
 };
 
 export function decisionError(code: DecisionErrorCode): DecisionResult {
-  return { ok: false, code, message: DECISION_ERROR_COPY[code] };
+  return code === "note_invalid"
+    ? { ok: false, code, messageKey: DECISION_ERROR_KEYS[code], messageVars: { ...COMMENT_LENGTH_VARS } }
+    : { ok: false, code, messageKey: DECISION_ERROR_KEYS[code] };
 }
 
 /** Validates the untrusted action input. A note on Decline is dropped. */
@@ -112,11 +116,11 @@ export async function persistDecision(
   if (!saved.ok) return decisionError(saved.code);
 
   let notePosted = false;
-  let noteError: string | undefined;
+  let noteError: MessageKey | undefined;
   if (decision === "accepted" && note) {
     const posted = await persistNextStep(deps.comments, creatureId, associationId, note);
     if (posted.ok) notePosted = true;
-    else noteError = CREATURE_DECISION_COPY.noteFailed;
+    else noteError = "decision.noteFailed";
   }
 
   const predicted = applyDecision(

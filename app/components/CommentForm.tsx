@@ -8,7 +8,9 @@ import {
   COMMENT_TAGS,
   type CommentTag,
 } from "@/lib/comments";
-import { COMMENTS_COPY, COMMENT_TAG_COPY } from "@/lib/copy";
+import { COMMENT_TAG_ICONS } from "@/lib/copy";
+import { tMessage } from "@/lib/i18n/format";
+import { useT } from "./I18nProvider";
 import styles from "./CommentForm.module.css";
 
 /**
@@ -23,6 +25,7 @@ export default function CommentForm({
   creatureId: string;
   nextStepAssociation?: { id: string; name: string } | null;
 }) {
+  const t = useT();
   const uid = useId();
   const [body, setBody] = useState("");
   const [tag, setTag] = useState<CommentTag | null>(null);
@@ -49,14 +52,14 @@ export default function CommentForm({
           ? await postNextStep(creatureId, nextStepAssociation.id, body)
           : await postComment(creatureId, body, tag);
       if (result.ok) {
-        setDone(nextStep ? COMMENTS_COPY.postedNextStep : COMMENTS_COPY.posted);
+        setDone(nextStep ? t("comments.postedNextStep") : t("comments.posted"));
         setBody("");
         setTag(null);
       } else {
-        setError(result.message);
+        setError(tMessage(t, result));
       }
     } catch {
-      setError(COMMENTS_COPY.loadFailed);
+      setError(t("comments.loadFailed"));
     }
     busy.current = false;
     setPending(false);
@@ -68,31 +71,30 @@ export default function CommentForm({
     <form
       className={styles.form}
       onSubmit={onSubmit}
-      aria-label={COMMENTS_COPY.formLabel}
+      aria-label={t("comments.formLabel")}
     >
       {!nextStep && (
         <fieldset className={styles.tags}>
-          <legend className={styles.legend}>{COMMENTS_COPY.tagLegend}</legend>
-          {COMMENT_TAGS.map((t) => {
-            const copy = COMMENT_TAG_COPY[t];
-            const selected = tag === t;
+          <legend className={styles.legend}>{t("comments.tagLegend")}</legend>
+          {COMMENT_TAGS.map((tagId) => {
+            const selected = tag === tagId;
             return (
               <button
-                key={t}
+                key={tagId}
                 type="button"
                 className={styles.chip}
                 aria-pressed={selected}
-                onClick={() => setTag(selected ? null : t)}
+                onClick={() => setTag(selected ? null : tagId)}
               >
-                <span aria-hidden="true">{selected ? "✓" : copy.icon}</span>{" "}
-                {copy.label}
+                <span aria-hidden="true">{selected ? "✓" : COMMENT_TAG_ICONS[tagId]}</span>{" "}
+                {t(`comments.tags.${tagId}`)}
               </button>
             );
           })}
         </fieldset>
       )}
       <label htmlFor={bodyId} className={styles.label}>
-        {COMMENTS_COPY.bodyLabel}
+        {t("comments.bodyLabel")}
       </label>
       <textarea
         id={bodyId}
@@ -100,13 +102,13 @@ export default function CommentForm({
         rows={3}
         maxLength={COMMENT_MAX}
         value={body}
-        placeholder={COMMENTS_COPY.bodyPlaceholder}
+        placeholder={t("comments.bodyPlaceholder")}
         aria-describedby={counterId}
         onChange={(e) => setBody(e.target.value)}
       />
       <p id={counterId} className={styles.counter}>
-        {length}/{COMMENT_MAX} {COMMENTS_COPY.counterSuffix}
-        {length > 0 && length < COMMENT_MIN && ` · ${COMMENTS_COPY.tooShort}`}
+        {t("comments.counter", { length, max: COMMENT_MAX })}
+        {length > 0 && length < COMMENT_MIN && ` · ${t("comments.tooShort")}`}
       </p>
       {nextStepAssociation && (
         <label className={styles.toggle}>
@@ -115,10 +117,9 @@ export default function CommentForm({
             checked={asNextStep}
             onChange={(e) => setAsNextStep(e.target.checked)}
           />{" "}
-          {COMMENTS_COPY.nextStepToggle}{" "}
+          {t("comments.nextStepToggle")}{" "}
           <span className={styles.help}>
-            ({COMMENTS_COPY.nextStepAs} {nextStepAssociation.name}.{" "}
-            {COMMENTS_COPY.nextStepHelp})
+            {t("comments.nextStepFor", { name: nextStepAssociation.name })}
           </span>
         </label>
       )}
@@ -129,10 +130,10 @@ export default function CommentForm({
           disabled={pending || !valid}
         >
           {pending
-            ? COMMENTS_COPY.posting
+            ? t("comments.posting")
             : nextStep
-              ? COMMENTS_COPY.submitNextStep
-              : COMMENTS_COPY.submit}
+              ? t("comments.submitNextStep")
+              : t("comments.submit")}
         </button>
       </div>
       <div aria-live="polite" className={styles.messages}>

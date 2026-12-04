@@ -1,5 +1,6 @@
-import { NEXT_STEP_COPY } from "@/lib/copy";
 import { getViewer } from "@/lib/get-role";
+import type { Translate } from "@/lib/i18n/format";
+import { getT } from "@/lib/i18n/server";
 import { stitchAccess } from "@/lib/role";
 import { nextStepText } from "@/lib/stepper";
 import type { CreatureStatus } from "@/lib/types";
@@ -8,18 +9,18 @@ import styles from "./NextStep.module.css";
 // "What can I do now?" line on the creature detail page only (requirement
 // 5.4). Cards never render this.
 
-export function NextStepView({ text }: { text: string }) {
+export function NextStepView({ text, t }: { text: string; t: Translate }) {
   return (
     <section className={styles.box}>
-      <h2 className={styles.heading}>{NEXT_STEP_COPY.heading}</h2>
+      <h2 className={styles.heading}>{t("nextStep.heading")}</h2>
       <p className={styles.text}>{text}</p>
     </section>
   );
 }
 
 /** Student wording, usable as the Suspense fallback while the role loads. */
-export function NextStepFallback({ status }: { status: CreatureStatus }) {
-  return <NextStepView text={nextStepText(status, false)} />;
+export function NextStepFallback({ status, t }: { status: CreatureStatus; t: Translate }) {
+  return <NextStepView text={nextStepText(status, false, t)} t={t} />;
 }
 
 /**
@@ -34,8 +35,7 @@ export default async function NextStep({
   status: CreatureStatus;
   associationIds: readonly string[];
 }) {
-  const access = stitchAccess(await getViewer(), { status, associationIds });
-  return (
-    <NextStepView text={nextStepText(status, access.kind === "allowed")} />
-  );
+  const [viewer, t] = await Promise.all([getViewer(), getT()]);
+  const access = stitchAccess(viewer, { status, associationIds });
+  return <NextStepView text={nextStepText(status, access.kind === "allowed", t)} t={t} />;
 }

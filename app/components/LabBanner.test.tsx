@@ -4,7 +4,12 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import LabBanner from "./LabBanner";
 // Relative imports: Vitest has no path aliases configured.
-import { DEMO_COPY, LAB_ERROR_COPY, LAB_STATUS_COPY } from "../../lib/copy";
+import en from "../../messages/en.json";
+import { tEn, tEs } from "./test-i18n";
+
+const LAB_ERROR_COPY = en.lab.errors;
+const LAB_STATUS_COPY = en.lab.states;
+const DEMO_COPY = en.demo;
 import { LAB_ERROR_CODES, fallsBackToDemo } from "../../lib/lab-errors";
 
 // Requirement 6.5, 6.6, 6.11: the lab banner is always rendered, with one
@@ -17,7 +22,7 @@ describe("LabBanner error banners", () => {
   for (const code of LAB_ERROR_CODES) {
     it(`shows the themed banner for ${code} as an alert`, () => {
       const html = renderToStaticMarkup(
-        <LabBanner state={{ kind: "error", code }} onDemo={noop} />,
+        <LabBanner state={{ kind: "error", code }} onDemo={noop} t={tEn} />,
       );
       expect(html).toContain('role="alert"');
       expect(html).toContain(`data-lab-banner="${code}"`);
@@ -34,7 +39,7 @@ describe("LabBanner error banners", () => {
   it("offers demo mode exactly for the demo fallback codes", () => {
     for (const code of LAB_ERROR_CODES) {
       const html = renderToStaticMarkup(
-        <LabBanner state={{ kind: "error", code }} onDemo={noop} />,
+        <LabBanner state={{ kind: "error", code }} onDemo={noop} t={tEn} />,
       );
       expect(html.includes("Try demo mode")).toBe(fallsBackToDemo(code));
     }
@@ -42,7 +47,7 @@ describe("LabBanner error banners", () => {
 
   it("says demo mode is active, with a Demo tag, when a demo creature is shown", () => {
     const html = renderToStaticMarkup(
-      <LabBanner state={{ kind: "error", code: "model_unavailable" }} onDemo={noop} demoShown />,
+      <LabBanner state={{ kind: "error", code: "model_unavailable" }} onDemo={noop} demoShown t={tEn} />,
     );
     expect(html).toContain(`>${DEMO_COPY.tag}</span>`);
     expect(html).toContain(DEMO_COPY.note);
@@ -52,16 +57,20 @@ describe("LabBanner error banners", () => {
   it("shows the server detail instead of the default body, never anything else", () => {
     const html = renderToStaticMarkup(
       <LabBanner
-        state={{ kind: "error", code: "limit_reached", message: "Back at 00:00." }}
+        state={{
+          kind: "error",
+          code: "limit_reached",
+          message: { messageKey: "lab.limitDetail", messageVars: { resetAt: "00:00" } },
+        }} t={tEn}
       />,
     );
-    expect(html).toContain("Back at 00:00.");
+    expect(html).toContain("No more experiments today. The lab wakes up at 00:00.");
     expect(html).toContain(esc(LAB_ERROR_COPY.limit_reached.title));
   });
 
   it("offers Retry for errors a retry can fix, and not for rejected input", () => {
     const retry = (code: (typeof LAB_ERROR_CODES)[number]) =>
-      renderToStaticMarkup(<LabBanner state={{ kind: "error", code }} canRetry />).includes(
+      renderToStaticMarkup(<LabBanner state={{ kind: "error", code }} canRetry t={tEn} />).includes(
         ">Retry</button>",
       );
     expect(retry("model_unavailable")).toBe(true);
@@ -71,16 +80,28 @@ describe("LabBanner error banners", () => {
   });
 });
 
+describe("LabBanner in Spanish (Phase 8, req 5.1)", () => {
+  it("shows the themed title, body and actions in Spanish", () => {
+    const html = renderToStaticMarkup(
+      <LabBanner state={{ kind: "error", code: "model_unavailable" }} onDemo={noop} canRetry t={tEs} />,
+    );
+    expect(html).toContain("Se ha ido la luz en el laboratorio");
+    expect(html).toContain(">Reintentar</button>");
+    expect(html).toContain("Probar el modo demo");
+    expect(html).not.toContain("Retry");
+  });
+});
+
 describe("LabBanner status banners", () => {
   it("shows a themed status banner when idle", () => {
-    const html = renderToStaticMarkup(<LabBanner state={{ kind: "idle" }} />);
+    const html = renderToStaticMarkup(<LabBanner state={{ kind: "idle" }} t={tEn} />);
     expect(html).toContain('role="status"');
     expect(html).toContain(LAB_STATUS_COPY.idle.title);
   });
 
   it("shows the themed success banner with a link to the creature", () => {
     const html = renderToStaticMarkup(
-      <LabBanner state={{ kind: "success", href: "/creatures/x-1" }} />,
+      <LabBanner state={{ kind: "success", href: "/creatures/x-1" }} t={tEn} />,
     );
     expect(html).toContain('role="status"');
     expect(html).toContain(esc(LAB_STATUS_COPY.success.title));
@@ -90,7 +111,7 @@ describe("LabBanner status banners", () => {
 
   it("shows Stitching… with a Cancel button while pending", () => {
     const html = renderToStaticMarkup(
-      <LabBanner state={{ kind: "pending" }} onCancel={noop} />,
+      <LabBanner state={{ kind: "pending" }} onCancel={noop} t={tEn} />,
     );
     expect(html).toContain('role="status"');
     expect(html).toContain("Stitching…");

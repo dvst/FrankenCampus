@@ -129,7 +129,7 @@ describe("persistComment", () => {
     expect(res).toEqual({
       ok: false,
       code: "rate_limited",
-      message: COMMENT_ERRORS.rate_limited,
+      messageKey: COMMENT_ERRORS.rate_limited,
     });
     expect(insert).not.toHaveBeenCalled();
   });

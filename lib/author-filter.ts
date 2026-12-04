@@ -1,3 +1,4 @@
+import type { MessageKey } from "./i18n/format";
 import type { CreatureStatus } from "./types";
 
 // Status filter of the author grid (Phase 7, req 5.3).
@@ -18,13 +19,14 @@ export function needsAnswer(
   );
 }
 
-export const AUTHOR_FILTERS: { id: AuthorFilter; label: string }[] = [
-  { id: "to-answer", label: "To answer" },
-  { id: "all", label: "All" },
-  { id: "proposed", label: "Proposed" },
-  { id: "voted", label: "Voted" },
-  { id: "stitching", label: "Stitching" },
-  { id: "alive", label: "Alive" },
+/** Chips in order, each with the dictionary key of its label. */
+export const AUTHOR_FILTERS: { id: AuthorFilter; labelKey: MessageKey }[] = [
+  { id: "to-answer", labelKey: "author.filters.to-answer" },
+  { id: "all", labelKey: "author.filters.all" },
+  { id: "proposed", labelKey: "status.proposed.label" },
+  { id: "voted", labelKey: "status.voted.label" },
+  { id: "stitching", labelKey: "status.stitching.label" },
+  { id: "alive", labelKey: "status.alive.label" },
 ];
 
 export function filterByStatus<

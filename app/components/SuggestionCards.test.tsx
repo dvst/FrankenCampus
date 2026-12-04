@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import SuggestionCards from "./SuggestionCards";
-import { LAB_PICK_COPY, pickButtonLabel } from "../../lib/copy";
+import { pickButtonLabel } from "../../lib/copy";
+import en from "../../messages/en.json";
+import { tEn, withI18n } from "./test-i18n";
+
+const LAB_PICK_COPY = en.lab.pick;
 import { buildDemoSuggestions } from "../../lib/demo-suggestions";
 import { getAssociations } from "../../lib/static-data";
 
@@ -11,15 +15,21 @@ const SUGGESTIONS = buildDemoSuggestions({ idea: "robots that help in court", de
 const ASSOCIATIONS = getAssociations({ matchableOnly: true });
 const byId = new Map(ASSOCIATIONS.map((a) => [a.id, a]));
 
-function render(props: Partial<Parameters<typeof SuggestionCards>[0]> = {}) {
+function render(
+  props: Partial<Parameters<typeof SuggestionCards>[0]> = {},
+  locale: "en" | "es" = "en",
+) {
   return renderToStaticMarkup(
-    <SuggestionCards
-      suggestions={SUGGESTIONS}
-      source="model"
-      associations={ASSOCIATIONS}
-      onPick={() => {}}
-      {...props}
-    />,
+    withI18n(
+      <SuggestionCards
+        suggestions={SUGGESTIONS}
+        source="model"
+        associations={ASSOCIATIONS}
+        onPick={() => {}}
+        {...props}
+      />,
+      locale,
+    ),
   );
 }
 
@@ -55,7 +65,7 @@ describe("SuggestionCards", () => {
   it("names each pick button with the visible text and the title", () => {
     const html = render();
     const labels = [...html.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
-    expect(labels).toEqual(SUGGESTIONS.map((s) => escape(pickButtonLabel(s.title))));
+    expect(labels).toEqual(SUGGESTIONS.map((s) => escape(pickButtonLabel(s.title, false, tEn))));
     expect(labels.every((l) => l.startsWith(LAB_PICK_COPY.pick))).toBe(true);
     expect(html.match(/<button type="button"/g)).toHaveLength(3);
   });
@@ -63,8 +73,17 @@ describe("SuggestionCards", () => {
   it("marks the card being picked and disables the buttons", () => {
     const html = render({ pickingIndex: 1, disabled: true });
     expect(html.match(/<button[^>]*disabled/g)).toHaveLength(3);
-    expect(html).toContain(escape(pickButtonLabel(SUGGESTIONS[1].title, true)));
+    expect(html).toContain(escape(pickButtonLabel(SUGGESTIONS[1].title, true, tEn)));
     expect(html).toContain(LAB_PICK_COPY.picking);
+  });
+
+  // Phase 8, requirement 5.1: the comparison UI follows the language.
+  it("renders the headings and buttons in Spanish", () => {
+    const html = render({}, "es");
+    expect(html).toContain("Tus 3 sugerencias");
+    expect(html).toContain(">Dar vida a esta</button>");
+    expect(html).toContain("Qué aporta cada asociación");
+    expect(html).not.toContain("Bring this one to life");
   });
 
   it("explains demo sets are not saved", () => {

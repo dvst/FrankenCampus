@@ -2,12 +2,13 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { accountsEnabled } from "@/lib/accounts";
 import { getPersona, getRole, getSessionKind } from "@/lib/get-role";
-import { getT } from "@/lib/i18n/server";
-import { PLAIN_STUDENT } from "@/lib/persona";
+import { getLocale, getT } from "@/lib/i18n/server";
+import { plainStudent } from "@/lib/persona";
 import { getPersonaOptions } from "@/lib/persona-catalog";
 import AuthControl from "./AuthControl";
 import { AUTHOR_NAV_ITEM, localizeNavItem, navLabels } from "@/lib/nav";
 import LanguageSwitcher, { LanguageSwitch } from "./LanguageSwitcher";
+import { ClientLocalized, EnglishI18n, STATIC_T } from "./Localized";
 import MainNav from "./MainNav";
 import NavLink from "./NavLink";
 import NotificationBell from "./NotificationBell";
@@ -35,19 +36,32 @@ export default function TopBar() {
         <Link href="/" className={styles.brand}>
           FrankenCampus
         </Link>
-        <Suspense fallback={<MainNav />}>
+        <Suspense fallback={<MainNav labels={navLabels(STATIC_T)} />}>
           <LocalizedMainNav authorItem={authorItem} />
         </Suspense>
         <div className={styles.tools}>
           {/* Phase 8 (req 3.3): the persona pill replaces the role badge and
               the Act as select; it stays in the bar on mobile (icon only). */}
-          <Suspense fallback={<PersonaPill persona={PLAIN_STUDENT} options={[]} disabled />}>
+          <Suspense
+            fallback={
+              <EnglishI18n namespaces={PERSONA_NAMESPACES}>
+                <PersonaPill persona={plainStudent(STATIC_T)} options={[]} disabled />
+              </EnglishI18n>
+            }
+          >
             <ViewerPersonaPill />
           </Suspense>
-          <NotificationBell />
-          <ThemePicker />
+          {/* Renders nothing until a session exists, so no static fallback. */}
+          <Suspense fallback={null}>
+            <NotificationBell />
+          </Suspense>
+          <ClientLocalized namespaces={["theme"]}>
+            <ThemePicker />
+          </ClientLocalized>
           {/* Task 8 moves the switcher into the site menu. */}
-          <Suspense fallback={<LanguageSwitch locale={null} label="Language" disabled />}>
+          <Suspense
+            fallback={<LanguageSwitch locale={null} label={STATIC_T("language.label")} disabled />}
+          >
             <LanguageSwitcher />
           </Suspense>
           <Suspense fallback={null}>
@@ -82,8 +96,12 @@ async function ViewerAuthControl() {
   return <AuthControl kind={kind} accountsEnabled={accountsEnabled()} />;
 }
 
-// Persona stored for this visitor's session (Phase 8, requirement 6).
+// Dictionary groups PersonaPill reads (sent in English with the static shell).
+const PERSONA_NAMESPACES = ["persona", "role", "actAs"] as const;
+
+// Persona stored for this visitor's session (Phase 8, requirement 6), with the
+// list in the active language.
 async function ViewerPersonaPill() {
-  const persona = await getPersona();
-  return <PersonaPill persona={persona} options={getPersonaOptions()} />;
+  const [persona, locale] = await Promise.all([getPersona(), getLocale()]);
+  return <PersonaPill persona={persona} options={getPersonaOptions(locale)} />;
 }

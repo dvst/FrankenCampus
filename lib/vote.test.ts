@@ -67,7 +67,7 @@ describe("persistVote", () => {
     expect(await persistVote(client, "c1", false)).toEqual({
       ok: false,
       code: "no_session",
-      message: NO_SESSION_MESSAGE,
+      messageKey: NO_SESSION_MESSAGE,
     });
     expect(calls).toEqual([]);
   });
@@ -76,7 +76,7 @@ describe("persistVote", () => {
     expect(await persistVote(client, "c1", false)).toEqual({
       ok: false,
       code: "vote_failed",
-      message: VOTE_FAILED_MESSAGE,
+      messageKey: VOTE_FAILED_MESSAGE,
     });
   });
   it("treats a duplicate insert as success", async () => {

@@ -1,6 +1,12 @@
 import type { Association } from "@/lib/types";
-import { relativeTime, type CommentAuthor, type CommentView } from "@/lib/comment-view";
-import { COMMENTS_COPY, COMMENT_TAG_COPY } from "@/lib/copy";
+import {
+  commentDisplayName,
+  relativeTime,
+  type CommentAuthor,
+  type CommentView,
+} from "@/lib/comment-view";
+import { COMMENT_TAG_ICONS } from "@/lib/copy";
+import type { Translate } from "@/lib/i18n/format";
 import AssociationBadge from "./AssociationBadge";
 import DegreeChip from "./DegreeChip";
 import HideCommentButton from "./HideCommentButton";
@@ -18,6 +24,7 @@ export default function CommentItem({
   personaAssociation,
   canHide,
   now,
+  t,
 }: {
   comment: CommentView;
   creatureId: string;
@@ -27,11 +34,13 @@ export default function CommentItem({
   personaAssociation?: Association;
   canHide: boolean;
   now?: number;
+  /** Active t() from the server (getT). */
+  t: Translate;
 }) {
   const nextStep = comment.kind === "next_step";
   // Comments cached before Phase 8 have no author: show them as legacy.
   const author: CommentAuthor = comment.author ?? { kind: "legacy", label: comment.alias };
-  const tag = comment.tag ? COMMENT_TAG_COPY[comment.tag] : null;
+  const tag = comment.tag;
   return (
     <li
       className={`${styles.item} ${nextStep ? styles.nextStep : ""}`}
@@ -40,7 +49,7 @@ export default function CommentItem({
       <div className={styles.head}>
         {nextStep && (
           <span className={styles.pin}>
-            <span aria-hidden="true">📌</span> {COMMENTS_COPY.nextStepBadge}
+            <span aria-hidden="true">📌</span> {t("comments.nextStepBadge")}
           </span>
         )}
         {nextStep && association && (
@@ -60,10 +69,10 @@ export default function CommentItem({
           !(nextStep && association?.id === personaAssociation.id) && (
             <AssociationBadge association={personaAssociation} size="sm" />
           )}
-        <strong className={styles.alias}>{comment.alias}</strong>
+        <strong className={styles.alias}>{commentDisplayName(author, t)}</strong>
         {tag && (
           <span className={styles.tag}>
-            <span aria-hidden="true">{tag.icon}</span> {tag.label}
+            <span aria-hidden="true">{COMMENT_TAG_ICONS[tag]}</span> {t(`comments.tags.${tag}`)}
           </span>
         )}
         <time
@@ -71,7 +80,7 @@ export default function CommentItem({
           dateTime={comment.createdAt}
           suppressHydrationWarning
         >
-          {relativeTime(comment.createdAt, now)}
+          {relativeTime(comment.createdAt, t, now)}
         </time>
         {canHide && (
           <HideCommentButton commentId={comment.id} creatureId={creatureId} />

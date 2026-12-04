@@ -3,6 +3,7 @@ import { aliasFor } from "./alias";
 import {
   authorPairIds,
   commentAuthor,
+  commentDisplayName,
   commentPair,
   isMissingColumnError,
   relativeTime,
@@ -14,6 +15,10 @@ import {
 } from "./comment-view";
 import { contrastRatio } from "./contrast";
 import { getDegreesMeta } from "./static-data";
+import { createT } from "./i18n/translate";
+
+const t = createT("en");
+const es = createT("es");
 
 const view = (id: string, kind: CommentView["kind"], createdAt: string): CommentView => ({
   id,
@@ -61,11 +66,13 @@ describe("comment view helpers", () => {
 
   it("formats relative time", () => {
     const now = Date.parse("2025-01-10T12:00:00Z");
-    expect(relativeTime("2025-01-10T11:59:50Z", now)).toBe("just now");
-    expect(relativeTime("2025-01-10T11:55:00Z", now)).toBe("5 minutes ago");
-    expect(relativeTime("2025-01-10T11:00:00Z", now)).toBe("1 hour ago");
-    expect(relativeTime("2025-01-07T12:00:00Z", now)).toBe("3 days ago");
-    expect(relativeTime("nope", now)).toBe("");
+    expect(relativeTime("2025-01-10T11:59:50Z", t, now)).toBe("just now");
+    expect(relativeTime("2025-01-10T11:55:00Z", t, now)).toBe("5 minutes ago");
+    expect(relativeTime("2025-01-10T11:00:00Z", t, now)).toBe("1 hour ago");
+    expect(relativeTime("2025-01-07T12:00:00Z", t, now)).toBe("3 days ago");
+    expect(relativeTime("nope", t, now)).toBe("");
+    expect(relativeTime("2025-01-10T11:55:00Z", es, now)).toBe("hace 5 minutos");
+    expect(relativeTime("2025-01-10T11:00:00Z", es, now)).toBe("hace 1 hora");
   });
 });
 
@@ -86,27 +93,33 @@ describe("comment counts and tag summary", () => {
       tagged("n1", null),
       view("s1", "next_step", "2025-01-02T00:00:00Z"),
     ];
-    expect(tagSummary(tagCounts(list))).toBe("5 like · 2 don't · 1 idea");
+    expect(tagSummary(tagCounts(list), t)).toBe("5 like · 2 don't · 1 idea");
+    expect(tagSummary(tagCounts(list), es)).toBe("5 me gusta · 2 no me gusta · 1 idea");
   });
 
   it("omits zero tags, pluralises ideas and is empty with no tags", async () => {
     const { tagSummary } = await import("./comment-view");
-    expect(tagSummary({ like: 0, dislike: 0, idea: 2 })).toBe("2 ideas");
-    expect(tagSummary({ like: 0, dislike: 0, idea: 0 })).toBe("");
+    expect(tagSummary({ like: 0, dislike: 0, idea: 2 }, t)).toBe("2 ideas");
+    expect(tagSummary({ like: 0, dislike: 0, idea: 0 }, t)).toBe("");
   });
 
   it("builds a spoken label with singular and plural", async () => {
     const { tagSummaryLabel } = await import("./comment-view");
-    expect(tagSummaryLabel({ like: 1, dislike: 2, idea: 1 })).toBe(
+    expect(tagSummaryLabel({ like: 1, dislike: 2, idea: 1 }, t)).toBe(
       "1 person likes it, 2 people don't like it, 1 idea",
+    );
+    expect(tagSummaryLabel({ like: 2, dislike: 1, idea: 0 }, es)).toBe(
+      "a 2 personas les gusta, a 1 persona no le gusta",
     );
   });
 
   it("labels the comment count in singular and plural", async () => {
     const { commentCountLabel } = await import("./comment-view");
-    expect(commentCountLabel(0)).toBe("0 comments");
-    expect(commentCountLabel(1)).toBe("1 comment");
-    expect(commentCountLabel(7)).toBe("7 comments");
+    expect(commentCountLabel(0, t)).toBe("0 comments");
+    expect(commentCountLabel(1, t)).toBe("1 comment");
+    expect(commentCountLabel(7, t)).toBe("7 comments");
+    expect(commentCountLabel(1, es)).toBe("1 comentario");
+    expect(commentCountLabel(0, es)).toBe("0 comentarios");
   });
 
   it("groups rows into one count per creature, zero when none", async () => {
@@ -155,10 +168,12 @@ describe("comment persona labels", () => {
       icon: "💻",
       code: "CE",
       degreeName: "Computer Engineering",
-      label: `💻 CE student · ${alias}`,
+      alias,
     });
-    expect(v.alias).toBe(`student · ${alias}`);
-    expect(v.author.label).toMatch(/^💻 CE student · \w+ \w+ #\d{1,2}$/);
+    expect(v.alias).toBe(alias);
+    expect(commentDisplayName(v.author, t)).toBe(`student · ${alias}`);
+    expect(commentDisplayName(v.author, es)).toBe(`estudiante · ${alias}`);
+    expect(alias).toMatch(/^\w+ \w+ #\d{1,2}$/);
     expect(JSON.stringify(v)).not.toContain(userId);
   });
 
@@ -167,8 +182,9 @@ describe("comment persona labels", () => {
       row({ persona_kind: "author", persona_association: "ghoul" }),
       lookup,
     );
-    expect(v.author).toEqual({ kind: "author", associationId: "ghoul", label: "GHOUL team" });
-    expect(v.alias).toBe("GHOUL team");
+    expect(v.author).toEqual({ kind: "author", associationId: "ghoul", associationName: "GHOUL" });
+    expect(commentDisplayName(v.author, t)).toBe("GHOUL team");
+    expect(commentDisplayName(v.author, es)).toBe("Equipo de GHOUL");
   });
 
   it("keeps a next step's kind and association with the author label (7.3)", () => {
@@ -183,7 +199,7 @@ describe("comment persona labels", () => {
     );
     expect(v.kind).toBe("next_step");
     expect(v.associationId).toBe("ghoul");
-    expect(v.alias).toBe("GHOUL team");
+    expect(commentDisplayName(v.author, t)).toBe("GHOUL team");
   });
 
   it("shows comments without a persona, or with unknown ids, as before (7.5)", () => {
@@ -199,11 +215,12 @@ describe("comment persona labels", () => {
   });
 
   it("gives the same visitor different labels per persona (7.4)", () => {
+    const name = (r: CommentRow) => commentDisplayName(commentAuthor(r, lookup), t);
     const labels = new Set([
-      commentAuthor(row({}), lookup).label,
-      commentAuthor(student("computer-engineering"), lookup).label,
-      commentAuthor(student("law"), lookup).label,
-      commentAuthor(row({ persona_kind: "author", persona_association: "ghoul" }), lookup).label,
+      name(row({})),
+      name(student("computer-engineering")),
+      name(student("law")),
+      name(row({ persona_kind: "author", persona_association: "ghoul" })),
     ]);
     expect(labels.size).toBe(4);
   });
@@ -219,10 +236,9 @@ describe("comment persona labels", () => {
       const ce = commentAuthor(r("computer-engineering"), lookup);
       expect(commentAuthor(r("computer-engineering"), lookup)).toEqual(ce);
       const law = commentAuthor(r("law"), lookup);
-      expect(ce.label).not.toBe(law.label);
-      if (ce.kind === "student" && law.kind === "student") {
-        const tail = (s: string) => s.split(" · ")[1];
-        if (tail(ce.label) !== tail(law.label)) differentAlias += 1;
+      expect(ce).not.toEqual(law);
+      if (ce.kind === "student" && law.kind === "student" && ce.alias !== law.alias) {
+        differentAlias += 1;
       }
     }
     expect(differentAlias).toBeGreaterThan(180);

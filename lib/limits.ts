@@ -155,10 +155,10 @@ export function nextMadridMidnight(now: Date = new Date()): Date {
   return new Date(target.getTime() - 3_600_000);
 }
 
-/** Human text for the reset time, always in Europe/Madrid. */
-export function resetLabel(now: Date = new Date()): string {
+/** Human text for the reset time, always in Europe/Madrid, in the active language. */
+export function resetLabel(now: Date = new Date(), locale: "en" | "es" = "en"): string {
   const next = nextMadridMidnight(now);
-  const text = new Intl.DateTimeFormat("en-GB", {
+  const text = new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-GB", {
     timeZone: "Europe/Madrid",
     day: "numeric",
     month: "long",

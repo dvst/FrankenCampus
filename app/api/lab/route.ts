@@ -6,7 +6,8 @@ import {
   labOutputCheck,
 } from "@/lib/bedrock";
 import { CREATURES_TAG } from "@/lib/cache-tags";
-import { LAB_SERVER_COPY, labLimitDetail } from "@/lib/copy";
+import type { LocalizedMessage, MessageKey } from "@/lib/i18n/format";
+import { getLocale } from "@/lib/i18n/server";
 import { buildDemoCreature, pickDemoCreature, type DemoInput } from "@/lib/demo-creatures";
 import {
   fallsBackToDemo,
@@ -59,10 +60,29 @@ export const maxDuration = 60;
 
 const JUDGE_HEADER = "x-judge-code";
 
-// Server-written details shown in the lab banner under the themed title for
-// the code. All copy lives in lib/copy.ts. Our own text only: provider
-// messages never leave the server.
-const MESSAGES = LAB_SERVER_COPY;
+// Server-chosen details shown in the lab banner under the themed title for
+// the code. Responses carry dictionary keys (messages/*.json, lab.server.*)
+// that the browser translates. Our own text only: provider messages never
+// leave the server.
+const MESSAGES = {
+  noSession: "lab.server.noSession",
+  badRequest: "lab.server.badRequest",
+  badTopic: "lab.server.badTopic",
+  emptyTopic: "lab.server.emptyTopic",
+  badSelection: "lab.server.badSelection",
+  pairRequired: "lab.server.pairRequired",
+  badDegree: "lab.server.badDegree",
+  blockedTemp: "lab.server.blockedTemp",
+  retry: "lab.server.retry",
+  invalidOutput: "lab.server.invalidOutput",
+  throttled: "lab.server.throttled",
+  unavailable: "lab.server.unavailable",
+  blocked: "lab.server.blocked",
+  rejected: "lab.server.rejected",
+  ok: "lab.server.ok",
+} as const satisfies Record<string, MessageKey>;
+
+const msg = (messageKey: MessageKey): LocalizedMessage => ({ messageKey });
 
 // DAILY_GLOBAL_CAP, LAB_DAILY_LIMIT and LAB_JUDGE_DAILY_LIMIT are read on the
 // server only, with defaults for missing or invalid values (phase 8, req 10).
@@ -70,11 +90,18 @@ function globalCap(): number {
   return readLabLimits().globalCap;
 }
 
-function limitMessage(): string {
-  return labLimitDetail(resetLabel());
+/** Limit detail with the reset time, formatted for the visitor's language. */
+async function limitMessage(): Promise<LocalizedMessage> {
+  let locale: "en" | "es" = "en";
+  try {
+    locale = await getLocale();
+  } catch {
+    // Outside a request (tests): English formatting.
+  }
+  return { messageKey: "lab.limitDetail", messageVars: { resetAt: resetLabel(new Date(), locale) } };
 }
 
-const BEDROCK_MESSAGE: Partial<Record<LabErrorCode, string>> = {
+const BEDROCK_MESSAGE: Partial<Record<LabErrorCode, MessageKey>> = {
   invalid_output: MESSAGES.invalidOutput,
   rate_limited: MESSAGES.throttled,
   model_unavailable: MESSAGES.unavailable,
@@ -105,14 +132,15 @@ function demoFor(input?: DemoInput) {
  */
 function labFailure(
   code: LabErrorCode,
-  message: string,
+  message: LocalizedMessage | MessageKey,
   status: number,
   remaining: number,
   extra: Record<string, unknown> = {},
   demoInput?: DemoInput,
 ) {
   const demo = fallsBackToDemo(code) ? { demo: demoFor(demoInput) } : {};
-  return json({ ...extra, ...labErrorBody(code, message), ...demo }, status, remaining);
+  const detail = typeof message === "string" ? msg(message) : message;
+  return json({ ...extra, ...labErrorBody(code, detail), ...demo }, status, remaining);
 }
 
 /**
@@ -178,11 +206,11 @@ async function handleGet(request: Request) {
       session: Boolean(userId),
       // Out of attempts before any submit: the UI shows the limit_reached banner.
       code: remaining === 0 ? "limit_reached" : undefined,
-      message: remaining === 0 ? limitMessage() : undefined,
+      ...(remaining === 0 ? await limitMessage() : {}),
     });
   } catch {
     return NextResponse.json(
-      { error: "server-error", message: MESSAGES.retry, remaining: 0 },
+      { error: "server-error", messageKey: MESSAGES.retry, remaining: 0 },
       { status: 500 },
     );
   }
@@ -193,7 +221,7 @@ async function handlePost(request: Request) {
   const userId = await getUserId();
   if (!userId) {
     return NextResponse.json(
-      { error: "no-session", message: MESSAGES.noSession, remaining: 0 },
+      { error: "no-session", messageKey: MESSAGES.noSession, remaining: 0 },
       { status: 401 },
     );
   }
@@ -210,7 +238,7 @@ async function handlePost(request: Request) {
   } catch (e) {
     console.error("[lab] setup failed", e);
     return NextResponse.json(
-      { error: "server-error", message: MESSAGES.retry, remaining: 0 },
+      { error: "server-error", messageKey: MESSAGES.retry, remaining: 0 },
       { status: 500 },
     );
   }
@@ -220,7 +248,7 @@ async function handlePost(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return json({ error: "bad-request", message: MESSAGES.badRequest }, 400, remaining);
+    return json({ error: "bad-request", messageKey: MESSAGES.badRequest }, 400, remaining);
   }
   const b = (typeof body === "object" && body !== null ? body : {}) as Record<
     string,
@@ -243,7 +271,7 @@ async function handlePost(request: Request) {
     !associationIds.every((i) => typeof i === "string") ||
     !degreeId
   ) {
-    return json({ error: "bad-request", message: MESSAGES.badRequest }, 400, remaining);
+    return json({ error: "bad-request", messageKey: MESSAGES.badRequest }, 400, remaining);
   }
   const topic = topicRaw.trim();
   const selected = associationIds as string[];
@@ -258,7 +286,7 @@ async function handlePost(request: Request) {
 
   const topicCheck = validateTopic(topic);
   if (!topicCheck.ok) {
-    return json({ error: topicCheck.reason, message: MESSAGES.badTopic }, 400, remaining);
+    return json({ error: topicCheck.reason, messageKey: MESSAGES.badTopic }, 400, remaining);
   }
 
   // Server-side matchable check (1.5) against the static data
@@ -271,11 +299,11 @@ async function handlePost(request: Request) {
     matchable.map((a) => a.id),
   );
   if (!selectionCheck.ok) {
-    return json({ error: selectionCheck.reason, message: MESSAGES.badSelection }, 400, remaining);
+    return json({ error: selectionCheck.reason, messageKey: MESSAGES.badSelection }, 400, remaining);
   }
   const degree = getDegree(degreeId);
   if (!degree) {
-    return json({ error: "bad-degree", message: MESSAGES.badDegree }, 400, remaining);
+    return json({ error: "bad-degree", messageKey: MESSAGES.badDegree }, 400, remaining);
   }
   const demoInput: DemoInput = { idea: topic, degreeId, associationIds: selected };
 
@@ -297,7 +325,7 @@ async function handlePost(request: Request) {
         status: "blocked",
       }, demoInput);
     }
-    return labFailure("limit_reached", limitMessage(), 429, remaining, {
+    return labFailure("limit_reached", await limitMessage(), 429, remaining, {
       status: "limit",
     }, demoInput);
   }
@@ -310,7 +338,7 @@ async function handlePost(request: Request) {
     .single();
   if (attemptError || !attempt) {
     console.error("[lab] attempt insert failed", attemptError);
-    return json({ error: "server-error", message: MESSAGES.retry }, 500, remaining);
+    return json({ error: "server-error", messageKey: MESSAGES.retry }, 500, remaining);
   }
   // 5b. Re-check with counts that include this row, so parallel requests
   // cannot slip past the limits together. If over, drop our own row (no
@@ -327,13 +355,13 @@ async function handlePost(request: Request) {
         globalAttemptsToday: Math.max(0, after.globalAttemptsToday - 1),
         globalCap: cap,
       });
-      return labFailure("limit_reached", limitMessage(), 429, left, {
+      return labFailure("limit_reached", await limitMessage(), 429, left, {
         status: "limit",
       }, demoInput);
     }
   } catch (e) {
     console.error("[lab] limit re-check failed", e);
-    return json({ error: "server-error", message: MESSAGES.retry }, 500, Math.max(0, remaining - 1));
+    return json({ error: "server-error", messageKey: MESSAGES.retry }, 500, Math.max(0, remaining - 1));
   }
   remaining = Math.max(0, remaining - 1);
 
@@ -394,7 +422,7 @@ async function handlePost(request: Request) {
     associationIds: selected,
   });
   if (!published.ok) {
-    return json({ status: "failed", message: MESSAGES.retry }, 500, remaining);
+    return json({ status: "failed", messageKey: MESSAGES.retry }, 500, remaining);
   }
   const { creatureId } = published;
 
@@ -404,7 +432,7 @@ async function handlePost(request: Request) {
   // fetch fresh data instead of serving the stale list.
   revalidateTag(CREATURES_TAG, { expire: 0 });
   return json(
-    { ok: true, status: "ok", message: MESSAGES.ok, creatureId, href: `/creatures/${creatureId}` },
+    { ok: true, status: "ok", messageKey: MESSAGES.ok, creatureId, href: `/creatures/${creatureId}` },
     200,
     remaining,
   );

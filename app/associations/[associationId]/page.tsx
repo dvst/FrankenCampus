@@ -7,6 +7,9 @@ import AssociationBadge from "@/app/components/AssociationBadge";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import CreatureCard from "@/app/components/CreatureCard";
 import { FeedSkeleton } from "@/app/components/Skeleton";
+import { STATIC_T } from "@/app/components/Localized";
+import { ICONS } from "@/lib/copy";
+import { getT } from "@/lib/i18n/server";
 import StateMessage from "@/app/components/StateMessage";
 import { getCommentCounts } from "@/lib/comments-queries";
 import {
@@ -25,15 +28,15 @@ export async function generateMetadata({
 }: {
   params: Params;
 }): Promise<Metadata> {
-  const { associationId } = await params;
+  const [{ associationId }, t] = await Promise.all([params, getT()]);
   const a = getAssociations().find((x) => x.id === associationId);
-  return { title: `${a ? a.name : "Association"} · FrankenCampus` };
+  return { title: t("meta.pageTitle", { page: a ? a.name : t("meta.association") }) };
 }
 
 // Requirement 5.3: full profile plus that association's creatures.
 export default function AssociationPage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<FeedSkeleton />}>
+    <Suspense fallback={<FeedSkeleton t={STATIC_T} />}>
       <AssociationContent params={params} />
     </Suspense>
   );
@@ -46,10 +49,11 @@ async function AssociationContent({ params }: { params: Params }) {
   const association = all.find((a) => a.id === associationId);
   if (!association) notFound();
 
-  const [feed, threshold, votedIds] = await Promise.all([
+  const [feed, threshold, votedIds, t] = await Promise.all([
     getCreaturesForAssociation(association.id),
     getVoteThreshold(),
     getMyVotedCreatureIds(),
+    getT(),
   ]);
   let counts: Record<string, number> | null = null;
   try {
@@ -62,6 +66,7 @@ async function AssociationContent({ params }: { params: Params }) {
     <>
       <Breadcrumbs
         items={[HOME_CRUMB, ASSOCIATIONS_CRUMB, { label: association.name }]}
+        t={t}
       />
       <header className={styles.header}>
         <AssociationBadge association={association} size="lg" />
@@ -71,11 +76,11 @@ async function AssociationContent({ params }: { params: Params }) {
         </div>
       </header>
       <section aria-labelledby="about-h">
-        <h2 id="about-h">About</h2>
+        <h2 id="about-h">{t("associationPage.about")}</h2>
         <p>{association.about}</p>
       </section>
       <section aria-labelledby="do-h">
-        <h2 id="do-h">What we do</h2>
+        <h2 id="do-h">{t("associationPage.whatWeDo")}</h2>
         <ul>
           {association.activities.map((x) => (
             <li key={x}>{x}</li>
@@ -83,20 +88,22 @@ async function AssociationContent({ params }: { params: Params }) {
         </ul>
       </section>
       <section aria-labelledby="who-h">
-        <h2 id="who-h">Who joins</h2>
+        <h2 id="who-h">{t("associationPage.whoJoins")}</h2>
         <p>{association.members}</p>
       </section>
       <section aria-labelledby="bring-h">
-        <h2 id="bring-h">What we bring to creatures</h2>
+        <h2 id="bring-h">{t("associationPage.brings")}</h2>
         <p>{association.brings}</p>
       </section>
       <section aria-labelledby="creatures-h">
-        <h2 id="creatures-h">Creatures with {association.name}</h2>
+        <h2 id="creatures-h">
+          {t("associationPage.creaturesWith", { name: association.name })}
+        </h2>
         {feed.length === 0 ? (
-          <StateMessage icon="🧪" title="No creatures yet">
+          <StateMessage icon={ICONS.emptyAssociation} title={t("associationPage.emptyTitle")}>
             <p>
-              Nobody has stitched this association yet.{" "}
-              <Link href="/lab">Be the first in the lab</Link>.
+              {t("associationPage.emptyBody")}{" "}
+              <Link href="/lab">{t("associationPage.emptyLink")}</Link>.
             </p>
           </StateMessage>
         ) : (
@@ -108,6 +115,7 @@ async function AssociationContent({ params }: { params: Params }) {
                   voted={votedIds.has(c.id)}
                   threshold={threshold}
                   commentCount={counts?.[c.id]}
+                  t={t}
                   associations={all.filter((a) =>
                     c.associationIds.includes(a.id),
                   )}

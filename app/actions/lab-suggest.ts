@@ -5,7 +5,6 @@ import {
   callBedrockSuggestions,
   suggestionsCheck,
 } from "@/lib/bedrock";
-import { LAB_SUGGEST_COPY, labLimitDetail } from "@/lib/copy";
 import { buildDemoSuggestions } from "@/lib/demo-suggestions";
 import { getPersona } from "@/lib/get-role";
 import { getLocale } from "@/lib/i18n/server";
@@ -91,7 +90,7 @@ export async function suggestAction(input: unknown): Promise<SuggestResult> {
       await recordRejection(admin, userId);
       return suggestError("input_rejected", {
         remaining: remainingBefore,
-        message: LAB_SUGGEST_COPY.blocked,
+        messageKey: "lab.suggest.blocked",
       });
     }
 
@@ -99,8 +98,9 @@ export async function suggestAction(input: unknown): Promise<SuggestResult> {
     if (!reservation.ok) {
       return suggestError(reservation.code, {
         remaining: reservation.remaining,
-        message:
-          reservation.code === "limit_reached" ? labLimitDetail(resetLabel()) : undefined,
+        ...(reservation.code === "limit_reached"
+          ? { messageKey: "lab.limitDetail" as const, messageVars: { resetAt: resetLabel(new Date(), locale) } }
+          : {}),
       });
     }
     const { attemptId, remaining } = reservation;
@@ -169,7 +169,7 @@ export async function suggestAction(input: unknown): Promise<SuggestResult> {
       source,
       suggestions,
       remaining,
-      message: source === "demo" ? LAB_SUGGEST_COPY.readyDemo : LAB_SUGGEST_COPY.ready,
+      messageKey: source === "demo" ? "lab.suggest.readyDemo" : "lab.suggest.ready",
     };
   } catch (err) {
     console.error("[lab] suggest failed", err);

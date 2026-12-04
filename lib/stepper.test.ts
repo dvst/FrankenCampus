@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { NEXT_STEP_COPY, STATUS_STEPS } from "./copy";
+import en from "../messages/en.json";
+import { createT } from "./i18n/translate";
 import { nextStepText, stepsFor } from "./stepper";
 import type { CreatureStatus } from "./types";
+
+const t = createT("en");
+const NEXT_STEP_COPY = en.nextStep;
 
 const STATUSES: CreatureStatus[] = ["proposed", "voted", "stitching", "alive"];
 
@@ -10,7 +14,7 @@ const STATUSES: CreatureStatus[] = ["proposed", "voted", "stitching", "alive"];
 describe("stepsFor", () => {
   it("lists the four stages in order for every status", () => {
     for (const status of STATUSES) {
-      expect(stepsFor(status).map((s) => s.label)).toEqual([
+      expect(stepsFor(status, t).map((s) => s.label)).toEqual([
         "Proposed",
         "Voted",
         "Stitching",
@@ -22,7 +26,7 @@ describe("stepsFor", () => {
   it.each(STATUSES.map((s, i) => [s, i] as const))(
     "marks stages before %s done, it current and later ones upcoming",
     (status, index) => {
-      const states = stepsFor(status).map((s) => s.state);
+      const states = stepsFor(status, t).map((s) => s.state);
       expect(states.filter((s) => s === "current")).toHaveLength(1);
       expect(states.indexOf("current")).toBe(index);
       states.forEach((state, i) => {
@@ -33,13 +37,13 @@ describe("stepsFor", () => {
   );
 
   it("gives every stage an icon, a label and the required tooltip line", () => {
-    expect(STATUS_STEPS.map((s) => s.tooltip)).toEqual([
+    expect(stepsFor("proposed", t).map((s) => s.tooltip)).toEqual([
       "Someone had the idea; it needs votes.",
       "It reached the votes; waiting for associations.",
       "Associations are building it.",
       "It's alive! Now a real project.",
     ]);
-    for (const step of STATUS_STEPS) {
+    for (const step of stepsFor("alive", t)) {
       expect(step.icon.length).toBeGreaterThan(0);
       expect(step.label.length).toBeGreaterThan(0);
     }
@@ -50,18 +54,18 @@ describe("stepsFor", () => {
 describe("nextStepText", () => {
   it("has student wording for every stage", () => {
     for (const status of STATUSES) {
-      expect(nextStepText(status, false)).toBe(NEXT_STEP_COPY.student[status]);
+      expect(nextStepText(status, false, t)).toBe(NEXT_STEP_COPY.student[status]);
     }
   });
 
   it("uses author wording only while the creature takes responses", () => {
-    expect(nextStepText("voted", true)).toBe(NEXT_STEP_COPY.author.voted);
-    expect(nextStepText("stitching", true)).toBe(
+    expect(nextStepText("voted", true, t)).toBe(NEXT_STEP_COPY.author.voted);
+    expect(nextStepText("stitching", true, t)).toBe(
       NEXT_STEP_COPY.author.stitching,
     );
-    expect(nextStepText("proposed", true)).toBe(
+    expect(nextStepText("proposed", true, t)).toBe(
       NEXT_STEP_COPY.student.proposed,
     );
-    expect(nextStepText("alive", true)).toBe(NEXT_STEP_COPY.student.alive);
+    expect(nextStepText("alive", true, t)).toBe(NEXT_STEP_COPY.student.alive);
   });
 });

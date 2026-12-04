@@ -29,12 +29,18 @@ describe("lab error codes", () => {
   });
 
   it("build an { ok: false, code } body", () => {
-    expect(labErrorBody("limit_reached", "Resting.")).toEqual({
+    expect(
+      labErrorBody("limit_reached", { messageKey: "lab.limitDetail", messageVars: { resetAt: "x" } }),
+    ).toEqual({
       ok: false,
       code: "limit_reached",
       error: "limit_reached",
-      message: "Resting.",
+      messageKey: "lab.limitDetail",
+      messageVars: { resetAt: "x" },
     });
+    expect(labErrorBody("invalid_output", { messageKey: "lab.server.retry" })).not.toHaveProperty(
+      "messageVars",
+    );
   });
 
   it("LabError carries its code", () => {

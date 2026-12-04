@@ -2,11 +2,13 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { credits } from "@/lib/credits.config";
 import { canAnimate, isTextField } from "@/lib/credits-animation";
+import { useT } from "./I18nProvider";
 import styles from "./CreditsWidget.module.css";
 
 const FOCUSABLE = "a[href], button:not([disabled])";
 
 export default function CreditsWidget() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [everOpened, setEverOpened] = useState(false);
   const [pulsing, setPulsing] = useState(false);
@@ -116,11 +118,11 @@ export default function CreditsWidget() {
           ref={cardRef}
           className={styles.card}
           role="dialog"
-          aria-label="About the creator and links"
+          aria-label={t("credits.label")}
           onKeyDown={onCardKeyDown}
         >
           <p className={styles.signature}>
-            {credits.signature}{" "}
+            {t("credits.signature")}{" "}
             <a
               href={credits.author.url}
               target="_blank"
@@ -139,7 +141,7 @@ export default function CreditsWidget() {
             ))}
           </ul>
           <button type="button" className={styles.close} onClick={close}>
-            Close
+            {t("credits.close")}
           </button>
         </div>
       )}
@@ -147,7 +149,7 @@ export default function CreditsWidget() {
         ref={buttonRef}
         type="button"
         className={`${styles.button} ${pulsing ? styles.pulse : ""}`}
-        aria-label="About the creator and links"
+        aria-label={t("credits.label")}
         aria-expanded={open}
         onClick={toggle}
         onKeyDown={(e) => {

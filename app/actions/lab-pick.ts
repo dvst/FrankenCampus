@@ -2,7 +2,6 @@
 
 import { updateTag } from "next/cache";
 import { CREATURES_TAG } from "@/lib/cache-tags";
-import { LAB_PICK_COPY } from "@/lib/copy";
 import type { AdminClient } from "@/lib/lab-attempts";
 import {
   checkPickable,
@@ -81,7 +80,7 @@ export async function pickAction(input: unknown): Promise<PickResult> {
         ok: true,
         published: false,
         demo: demoFromSuggestion(suggestionSetId, index, suggestion),
-        message: LAB_PICK_COPY.demoPicked,
+        messageKey: "lab.pick.demoPicked",
       };
     }
 
@@ -112,7 +111,7 @@ export async function pickAction(input: unknown): Promise<PickResult> {
       published: true,
       creatureId: published.creatureId,
       href: `/creatures/${published.creatureId}`,
-      message: LAB_PICK_COPY.published,
+      messageKey: "lab.pick.published",
     };
   } catch (err) {
     console.error("[lab] pick failed", err);

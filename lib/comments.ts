@@ -6,6 +6,7 @@
 // database re-checks it (RLS insert policy, post_next_step, hide_comment).
 import { z } from "zod";
 import { isActionId } from "./action-input";
+import type { LocalizedMessage, MessageKey } from "./i18n/format";
 import { containsBlockedWord } from "./lab-guard";
 
 export const COMMENT_MIN = 3;
@@ -25,23 +26,28 @@ export type CommentErrorCode =
   | "not_found"
   | "comment_failed";
 
-export const COMMENT_ERRORS: Record<CommentErrorCode, string> = {
-  invalid_input: `Write between ${COMMENT_MIN} and ${COMMENT_MAX} characters.`,
-  blocked_word: "Please keep it friendly: that comment has words we do not allow.",
-  rate_limited:
-    "You are commenting very fast. Take a breath and try again in a few minutes (limit: 5 comments every 10 minutes).",
-  no_session: "We could not start your demo session. Reload the page and try again.",
-  not_author: "Only authors of this creature's associations can do that.",
-  not_found: "That comment no longer exists.",
-  comment_failed: "Your comment got lost in the fog. Try again.",
+/** Dictionary key of each code's message (Phase 8, requirement 5). */
+export const COMMENT_ERRORS: Record<CommentErrorCode, MessageKey> = {
+  invalid_input: "errors.comment.invalid_input",
+  blocked_word: "errors.comment.blocked_word",
+  rate_limited: "errors.comment.rate_limited",
+  no_session: "errors.comment.no_session",
+  not_author: "errors.comment.not_author",
+  not_found: "errors.comment.not_found",
+  comment_failed: "errors.comment.comment_failed",
 };
+
+/** {min} and {max} of the length message. */
+export const COMMENT_LENGTH_VARS = { min: COMMENT_MIN, max: COMMENT_MAX } as const;
 
 export type CommentResult =
   | { ok: true }
-  | { ok: false; code: CommentErrorCode; message: string };
+  | ({ ok: false; code: CommentErrorCode } & LocalizedMessage);
 
 export function commentError(code: CommentErrorCode): CommentResult {
-  return { ok: false, code, message: COMMENT_ERRORS[code] };
+  return code === "invalid_input"
+    ? { ok: false, code, messageKey: COMMENT_ERRORS[code], messageVars: { ...COMMENT_LENGTH_VARS } }
+    : { ok: false, code, messageKey: COMMENT_ERRORS[code] };
 }
 
 const bodySchema = z.string().trim().min(COMMENT_MIN).max(COMMENT_MAX);

@@ -1,12 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import { tEn, withI18n } from "./test-i18n";
+
+// English dictionary for Client Components that call useT() (Phase 8, req 5).
+const renderToStaticMarkup = (node: ReactNode) => renderMarkup(withI18n(node));
 
 // The Server Action module is not loaded in unit tests.
 vi.mock("../actions/act-as", () => ({ actAs: async () => ({ ok: true }) }));
 
 import PersonaPill from "./PersonaPill";
 import { getPersonaOptions } from "../../lib/persona-catalog";
-import { PLAIN_STUDENT } from "../../lib/persona";
+import { plainStudent } from "../../lib/persona";
+
+const PLAIN_STUDENT = plainStudent(tEn);
 
 // Phase 8, requirement 3.3 and 6.1: the pill shows the persona and opens the list.
 describe("PersonaPill", () => {

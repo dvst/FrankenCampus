@@ -1,7 +1,9 @@
 // Single source for the credits widget text and URLs. No other file may
 // hard-code these links.
+// Words are in messages/*.json (credits.*), so they follow the language.
+import type { MessageKey } from "./i18n/format";
+
 export const credits = {
-  signature: "Designed, developed and directed by",
   author: { name: "javitech.co", url: "https://javitech.co" },
   links: [
     {
@@ -30,23 +32,15 @@ export type CreditLinkId = (typeof credits.links)[number]["id"];
 // Which config link each celebration points to.
 export const celebrationContent: Record<
   CelebrationKind,
-  { text: string; linkId: CreditLinkId; linkLabel: string }
+  { textKey: MessageKey; linkId: CreditLinkId; linkLabelKey: MessageKey }
 > = {
-  alive: {
-    text: "It's alive! If you enjoy FrankenCampus, a star helps.",
-    linkId: "github",
-    linkLabel: "Star on GitHub",
-  },
+  alive: { textKey: "credits.alive.text", linkId: "github", linkLabelKey: "credits.alive.link" },
   approved: {
-    text: "Approved and ready to be built. Follow the build story.",
+    textKey: "credits.approved.text",
     linkId: "builder",
-    linkLabel: "AWS Builder Center",
+    linkLabelKey: "credits.approved.link",
   },
-  saved: {
-    text: "Creature saved. If you like it, a star helps.",
-    linkId: "github",
-    linkLabel: "Star on GitHub",
-  },
+  saved: { textKey: "credits.saved.text", linkId: "github", linkLabelKey: "credits.saved.link" },
 };
 
 export function linkUrl(id: CreditLinkId): string {

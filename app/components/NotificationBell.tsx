@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { EMPTY_COPY, NOTIFICATIONS_COPY } from "@/lib/copy";
+import { useLocale, useT } from "./I18nProvider";
 import styles from "./NotificationBell.module.css";
 
 type Notification = {
@@ -18,6 +18,8 @@ type Notification = {
 // notifications. RLS limits rows to the current user. Opening the list
 // marks everything read.
 export default function NotificationBell() {
+  const t = useT();
+  const locale = useLocale();
   const [items, setItems] = useState<Notification[]>([]);
   const [hasSession, setHasSession] = useState(false);
   const [open, setOpen] = useState(false);
@@ -88,7 +90,7 @@ export default function NotificationBell() {
       <button
         type="button"
         className={styles.button}
-        aria-label={`Notifications, ${unread} unread`}
+        aria-label={t("notifications.button", { count: unread })}
         aria-expanded={open}
         onClick={toggle}
       >
@@ -96,11 +98,11 @@ export default function NotificationBell() {
         {unread > 0 && <span className={styles.badge}>{unread}</span>}
       </button>
       {open && (
-        <div className={styles.dropdown} role="region" aria-label="Notifications">
+        <div className={styles.dropdown} role="region" aria-label={t("notifications.label")}>
           {error ? (
-            <p className={styles.empty}>{NOTIFICATIONS_COPY.failed}</p>
+            <p className={styles.empty}>{t("notifications.failed")}</p>
           ) : items.length === 0 ? (
-            <p className={styles.empty}>{EMPTY_COPY.notifications}</p>
+            <p className={styles.empty}>{t("empty.notifications")}</p>
           ) : (
             <ul className={styles.list}>
               {items.map((n) => (
@@ -116,7 +118,7 @@ export default function NotificationBell() {
                     <span>{n.message}</span>
                   )}
                   <time className={styles.time} dateTime={n.created_at}>
-                    {new Date(n.created_at).toLocaleString()}
+                    {new Date(n.created_at).toLocaleString(locale === "es" ? "es-ES" : "en-GB")}
                   </time>
                 </li>
               ))}

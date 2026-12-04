@@ -7,8 +7,9 @@ import {
   type CommentView,
   type TagCounts,
 } from "@/lib/comment-view";
-import { COMMENTS_COPY } from "@/lib/copy";
 import { getViewer } from "@/lib/get-role";
+import type { Translate } from "@/lib/i18n/format";
+import { getT } from "@/lib/i18n/server";
 import { getAssociations } from "@/lib/static-data";
 import type { Association } from "@/lib/types";
 import CommentForm from "./CommentForm";
@@ -36,17 +37,17 @@ export default async function Comments({
   } catch (err) {
     console.error("Comments failed to load:", err);
   }
-  const viewer = await getViewer();
+  const [viewer, t] = await Promise.all([getViewer(), getT()]);
   const associations = getAssociations();
   const mine = authorPairIds(viewer.associationIds, associationIds);
   const mineAssociation = associations.find((a) => a.id === mine[0]);
   const isPairAuthor = viewer.role === "author" && mine.length > 0;
   const now = Date.now();
-  const summary = comments !== null && tagSummary(tagCounts(comments)) !== "";
+  const summary = comments !== null && tagSummary(tagCounts(comments), t) !== "";
 
   return (
     <section className={styles.section} aria-labelledby="comments-heading">
-      <h2 id="comments-heading">{COMMENTS_COPY.heading}</h2>
+      <h2 id="comments-heading">{t("comments.heading")}</h2>
       <CommentForm
         creatureId={creatureId}
         nextStepAssociation={
@@ -56,14 +57,14 @@ export default async function Comments({
         }
       />
       {summary && (
-        <TagSummary counts={tagCounts(comments ?? [])} />
+        <TagSummary counts={tagCounts(comments ?? [])} t={t} />
       )}
       {comments === null ? (
         <p role="alert" className={styles.empty}>
-          {COMMENTS_COPY.loadFailed}
+          {t("comments.loadFailed")}
         </p>
       ) : comments.length === 0 ? (
-        <p className={styles.empty}>{COMMENTS_COPY.empty}</p>
+        <p className={styles.empty}>{t("comments.empty")}</p>
       ) : (
         <ul className={styles.list}>
           {comments.map((c) => (
@@ -75,6 +76,7 @@ export default async function Comments({
               personaAssociation={personaAssociationOf(c, associations)}
               canHide={isPairAuthor}
               now={now}
+              t={t}
             />
           ))}
         </ul>
@@ -94,23 +96,23 @@ function personaAssociationOf(
 }
 
 /** "5 like · 2 don't · 1 idea": icons plus text, with a spoken label. */
-export function TagSummary({ counts }: { counts: TagCounts }) {
-  const text = tagSummary(counts);
+export function TagSummary({ counts, t }: { counts: TagCounts; t: Translate }) {
+  const text = tagSummary(counts, t);
   if (!text) return null;
   return (
     <p
       className={styles.summary}
       role="group"
-      aria-label={`${COMMENTS_COPY.summaryPrefix} ${tagSummaryLabel(counts)}`}
+      aria-label={t("comments.summaryLabel", { summary: tagSummaryLabel(counts, t) })}
     >
       {text}
     </p>
   );
 }
 
-export function CommentsFallback() {
+export function CommentsFallback({ t }: { t: Translate }) {
   return (
-    <SkeletonRegion label={COMMENTS_COPY.loading}>
+    <SkeletonRegion label={t("comments.loading")}>
       <SkeletonBlock width="10rem" height="1.4rem" />
       <SkeletonBlock width="100%" height="6rem" radius="10px" />
     </SkeletonRegion>

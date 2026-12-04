@@ -17,6 +17,8 @@ import StatusStepper from "@/app/components/StatusStepper";
 import NextStep, { NextStepFallback } from "@/app/components/NextStep";
 import ReportButton from "@/app/components/ReportButton";
 import CreatureDecisionSection from "@/app/components/CreatureDecisionSection";
+import { STATIC_T } from "@/app/components/Localized";
+import { getT } from "@/lib/i18n/server";
 import VoteButton from "@/app/components/VoteButton";
 import { hasReported } from "@/lib/reports";
 import {
@@ -36,7 +38,7 @@ export default function CreaturePage({
   params: Promise<{ creatureId: string }>;
 }) {
   return (
-    <Suspense fallback={<CreatureDetailSkeleton />}>
+    <Suspense fallback={<CreatureDetailSkeleton t={STATIC_T} />}>
       <CreatureContent params={params} />
     </Suspense>
   );
@@ -50,16 +52,17 @@ async function CreatureContent({
   await io();
   const { creatureId } = await params;
   // All four queries only need the id, so they run in parallel (requirement 1.3).
-  const [creature, threshold, votedIds, reported] = await Promise.all([
+  const [creature, threshold, votedIds, reported, t] = await Promise.all([
     getCreature(creatureId),
     getVoteThreshold(),
     getVotedCreatureIds([creatureId]),
     hasReported(creatureId),
+    getT(),
   ]);
   if (!creature) notFound();
 
   const associations = getAssociations();
-  const progress = progressText(creature.status, creature.votes, threshold);
+  const progress = progressText(creature.status, creature.votes, threshold, t);
   // Legacy creatures with 3 associations show only the first two (req 2.5).
   const shownIds = displayAssociations(creature);
   const linked = shownIds
@@ -79,6 +82,7 @@ async function CreatureContent({
           ...(degree ? [{ label: degree.name, href: `/degrees/${degree.id}` }] : []),
           { label: creature.title },
         ]}
+        t={t}
       />
       {/* Key moment (requirement 7.4): an alive creature flashes once when
           its page is shown, and when it turns alive while the page is open. */}
@@ -93,14 +97,15 @@ async function CreatureContent({
             associationIds={creature.associationIds}
             name={creature.title}
             size={160}
+            t={t}
           />
         </ViewTransition>
       </AliveFlash>
       <h1>{creature.title}</h1>
       <p className={styles.meta}>
-        {creature.format} <StatusPill status={creature.status} />
+        {creature.format} <StatusPill status={creature.status} t={t} />
       </p>
-      <StatusStepper status={creature.status} />
+      <StatusStepper status={creature.status} t={t} />
       {/* Phase 8 (req 8): both answers for everyone, Accept / Decline for
           authors of the pair, right here. The viewer lookup streams in. */}
       <Suspense fallback={null}>
@@ -111,13 +116,13 @@ async function CreatureContent({
         />
       </Suspense>
       {/* Role-aware wording streams in; students see the same text at once. */}
-      <Suspense fallback={<NextStepFallback status={creature.status} />}>
+      <Suspense fallback={<NextStepFallback status={creature.status} t={t} />}>
         <NextStep
           status={creature.status}
           associationIds={creature.associationIds}
         />
       </Suspense>
-      <CreatureDetails creature={creature} associations={associations} />
+      <CreatureDetails creature={creature} associations={associations} t={t} />
       <VoteButton
         creatureId={creature.id}
         initialCount={creature.votes}
@@ -125,7 +130,7 @@ async function CreatureContent({
       />
       <ReportButton creatureId={creature.id} initialReported={reported} />
       {progress && <p className={styles.meta}>{progress}</p>}
-      <h2>Stitched from</h2>
+      <h2>{t("creaturePage.stitchedFrom")}</h2>
       <ul className={styles.list}>
         {linked.map((a) => (
           <li key={a.id} className={styles.item}>
@@ -138,7 +143,7 @@ async function CreatureContent({
         ))}
       </ul>
       {/* Comments (Phase 7, requirement 4.1); the viewer's role streams in. */}
-      <Suspense fallback={<CommentsFallback />}>
+      <Suspense fallback={<CommentsFallback t={t} />}>
         <Comments
           creatureId={creature.id}
           associationIds={creature.associationIds}

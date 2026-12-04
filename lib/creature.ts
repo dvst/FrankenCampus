@@ -8,6 +8,7 @@
 // body and head take the first and second association colours.
 
 // Relative import: Vitest has no path aliases configured.
+import type { Translate } from "./i18n/format";
 import {
   ACCESSORIES_BY_CATEGORY,
   BODIES,
@@ -168,7 +169,7 @@ export function buildCreature(
 }
 
 /** Accessible name for the creature drawing (requirement 8.5). */
-export function creatureLabel(name: string): string {
+export function creatureLabel(name: string, t: Translate): string {
   const trimmed = name.trim();
-  return trimmed ? `Creature drawing of ${trimmed}` : "Creature drawing";
+  return trimmed ? t("creature.drawingOf", { name: trimmed }) : t("creature.drawing");
 }

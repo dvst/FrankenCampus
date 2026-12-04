@@ -1,4 +1,5 @@
 import { isLegacy } from "@/lib/creatures";
+import { plural, type Translate } from "@/lib/i18n/format";
 import type { CreatureStatus } from "@/lib/types";
 import AliveFlash from "./AliveFlash";
 import LegacyBadge from "./LegacyBadge";
@@ -13,22 +14,24 @@ export default function AuthorCreatureMeta({
   votes,
   associationCount,
   className,
+  t,
 }: {
   status: CreatureStatus;
   votes: number;
   associationCount: number;
   className?: string;
+  t: Translate;
 }) {
   return (
     <p className={className}>
       <AliveFlash status={status} pill>
-        <StatusPill status={status} />
+        <StatusPill status={status} t={t} />
       </AliveFlash>{" "}
-      {votes} {votes === 1 ? "vote" : "votes"}
+      {plural(t, "creature.votes", votes)}
       {isLegacy(associationCount) && (
         <>
           {" "}
-          <LegacyBadge />
+          <LegacyBadge t={t} />
         </>
       )}
     </p>

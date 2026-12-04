@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import { withI18n } from "./test-i18n";
+
+// English dictionary for Client Components that call useT() (Phase 8, req 5).
+const renderToStaticMarkup = (node: ReactNode) => renderMarkup(withI18n(node));
 import type { PairAnswer } from "@/lib/decision";
 import { getAssociations } from "@/lib/static-data";
 import type { CreatureStatus } from "@/lib/types";
@@ -68,5 +73,33 @@ describe("CreatureDecision", () => {
     ]);
     expect(html).not.toContain("<button");
     expect(html).toContain("Both associations accepted");
+  });
+});
+
+// Phase 8, requirement 5.1: the decision box in Spanish.
+describe("CreatureDecision in Spanish", () => {
+  it("labels the answers, buttons and note in Spanish", () => {
+    const html = renderMarkup(
+      withI18n(
+        <CreatureDecision
+          creatureId="c1"
+          status="stitching"
+          associations={pair}
+          answers={[
+            { associationId: "ghoul", state: "accepted" },
+            { associationId: "isa", state: "pending" },
+          ]}
+          eligibleAssociationIds={["isa"]}
+        />,
+        "es",
+      ),
+    );
+    expect(html).toContain("Respuestas de las asociaciones");
+    expect(html).toContain("Aceptada");
+    expect(html).toContain("En espera");
+    expect(html).toContain(`aria-label="Aceptar en nombre de ${pair[1].name}"`);
+    expect(html).toContain(">Rechazar</button>");
+    expect(html).toContain("Siguiente paso (opcional)");
+    expect(html).not.toContain("Accepted");
   });
 });

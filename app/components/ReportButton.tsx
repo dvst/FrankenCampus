@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import { ensureSession } from "@/lib/supabase/ensure-session";
-import { REPORT_ERROR_COPY } from "@/lib/copy";
+import { isLocalizedBody } from "@/lib/i18n/format";
+import { useT } from "./I18nProvider";
 import styles from "./ReportButton.module.css";
 
 interface ReportButtonProps {
@@ -14,6 +15,7 @@ export default function ReportButton({
   creatureId,
   initialReported,
 }: ReportButtonProps) {
+  const t = useT();
   const [reported, setReported] = useState(initialReported);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,13 +37,13 @@ export default function ReportButton({
         // A duplicate also counts: the user has reported it.
         setReported(true);
       } else {
-        const body = (await res.json().catch(() => null)) as {
-          message?: string;
-        } | null;
-        setError(body?.message ?? REPORT_ERROR_COPY.failed);
+        const body: unknown = await res.json().catch(() => null);
+        setError(
+          isLocalizedBody(body) ? t(body.messageKey, body.messageVars) : t("errors.report.failed"),
+        );
       }
     } catch {
-      setError(REPORT_ERROR_COPY.failed);
+      setError(t("errors.report.failed"));
     }
     busy.current = false;
     setPending(false);
@@ -55,7 +57,7 @@ export default function ReportButton({
         onClick={onClick}
         disabled={pending || reported}
       >
-        <span aria-hidden="true">⚑</span> {reported ? "Reported" : "Report"}
+        <span aria-hidden="true">⚑</span> {reported ? t("creature.reported") : t("creature.report")}
       </button>
       {error && (
         <p role="alert" className={styles.error}>

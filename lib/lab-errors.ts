@@ -1,6 +1,8 @@
 // Typed errors of the student lab (requirement 6.5). Shared by the server
 // (lib/bedrock.ts, app/api/lab/route.ts) and the lab UI (LabBanner), so it has
-// no server-only imports. Each code maps to one themed banner in lib/copy.ts.
+// no server-only imports. Each code maps to one themed banner (lab.errors.* in
+// messages/*.json).
+import type { LocalizedMessage } from "./i18n/format";
 
 export const LAB_ERROR_CODES = [
   "model_unavailable",
@@ -73,15 +75,24 @@ export function codeForFailedAttempts(
   return "model_unavailable";
 }
 
-/** Body of a typed lab error response: `{ ok: false, code }` plus extras. */
+/**
+ * Body of a typed lab error response: `{ ok: false, code }` plus the
+ * dictionary key (and values) of the detail the banner shows; the browser
+ * translates it into the active language (Phase 8, requirement 5).
+ */
 export type LabErrorBody = {
   ok: false;
   code: LabErrorCode;
   /** Same as `code`; kept for clients written before phase 6. */
   error: LabErrorCode;
-  message: string;
-};
+} & LocalizedMessage;
 
-export function labErrorBody(code: LabErrorCode, message: string): LabErrorBody {
-  return { ok: false, code, error: code, message };
+export function labErrorBody(code: LabErrorCode, message: LocalizedMessage): LabErrorBody {
+  return {
+    ok: false,
+    code,
+    error: code,
+    messageKey: message.messageKey,
+    ...(message.messageVars ? { messageVars: message.messageVars } : {}),
+  };
 }

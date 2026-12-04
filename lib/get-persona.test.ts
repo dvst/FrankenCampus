@@ -16,6 +16,8 @@ vi.mock("react", async (orig) => ({
   cache: <T,>(fn: T) => fn,
 }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
+// The persona labels follow the request's language; English here.
+vi.mock("@/lib/i18n/server", () => ({ getLocale: async () => "en" }));
 vi.mock("@/lib/role", () => ({
   resolveViewer: async () => state.viewer,
 }));

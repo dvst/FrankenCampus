@@ -6,26 +6,15 @@
 // author per association (data/associations.json). The visitor's persona is
 // stored by act_as() in demo_personas (migration 20250101000016); permissions
 // still come only from association_authors, which act_as() keeps in sync.
-import { ROLE_COPY } from "./copy";
+import { ICONS } from "./copy";
 //
 // No data imports here: the PersonaPill client component uses these helpers,
 // and lib/persona-catalog.ts builds the list from /data on the server.
+// Labels are built with the active t() (Phase 8, requirement 5), so the list
+// and the pill follow the language.
+import type { Translate } from "./i18n/format";
 import type { Role, Viewer } from "./role";
 import type { Association, Degree, DegreeMeta } from "./types";
-
-export const PERSONA_COPY = {
-  studentsGroup: "Students",
-  authorsGroup: "Authors",
-  studentRole: "student",
-  authorRole: "author",
-  plainStudent: ROLE_COPY.student.label,
-  genericAuthor: ROLE_COPY.author.label,
-  /** Visually hidden prefix of the pill: "Acting as Alex · CE student". */
-  pillPrefix: "Acting as",
-  search: "Search personas",
-  searchPlaceholder: "Type to filter…",
-  noMatch: "No persona matches that search.",
-} as const;
 
 export const STUDENT_PREFIX = "student:";
 export const AUTHOR_PREFIX = "author:";
@@ -61,11 +50,10 @@ export type Persona = {
   value?: string;
 };
 
-export const PLAIN_STUDENT: Persona = {
-  kind: "student",
-  label: PERSONA_COPY.plainStudent,
-  icon: ROLE_COPY.student.icon,
-};
+/** The plain Phase 7 Student, without a degree. */
+export function plainStudent(t: Translate): Persona {
+  return { kind: "student", label: t("role.student.label"), icon: ICONS.student };
+}
 
 export function studentValue(degreeId: string): string {
   return `${STUDENT_PREFIX}${degreeId}`;
@@ -76,13 +64,13 @@ export function authorValue(associationId: string): string {
 }
 
 /** "Alex · CE student" */
-export function studentLabel(meta: Pick<DegreeMeta, "student" | "code">): string {
-  return `${meta.student} · ${meta.code} ${PERSONA_COPY.studentRole}`;
+export function studentLabel(meta: Pick<DegreeMeta, "student" | "code">, t: Translate): string {
+  return t("persona.studentLabel", { name: meta.student, code: meta.code });
 }
 
 /** "GHOUL author" */
-export function authorLabel(association: Pick<Association, "name">): string {
-  return `${association.name} ${PERSONA_COPY.authorRole}`;
+export function authorLabel(association: Pick<Association, "name">, t: Translate): string {
+  return t("persona.authorLabel", { association: association.name });
 }
 
 /**
@@ -93,6 +81,7 @@ export function buildPersonaOptions(
   degrees: readonly Pick<Degree, "id" | "name">[],
   meta: Readonly<Record<string, DegreeMeta>>,
   associations: readonly Pick<Association, "id" | "name" | "color">[],
+  t: Translate,
 ): PersonaOption[] {
   const students: PersonaOption[] = degrees.flatMap((d) => {
     const m = Object.hasOwn(meta, d.id) ? meta[d.id] : undefined;
@@ -104,8 +93,8 @@ export function buildPersonaOptions(
         degreeId: d.id,
         icon: m.icon,
         color: m.color,
-        name: `${m.student} · ${d.name}`,
-        label: studentLabel(m),
+        name: t("persona.studentName", { name: m.student, degree: d.name }),
+        label: studentLabel(m, t),
       },
     ];
   });
@@ -113,10 +102,10 @@ export function buildPersonaOptions(
     value: authorValue(a.id),
     kind: "author" as const,
     associationId: a.id,
-    icon: ROLE_COPY.author.icon,
+    icon: ICONS.author,
     color: a.color,
-    name: authorLabel(a),
-    label: authorLabel(a),
+    name: authorLabel(a, t),
+    label: authorLabel(a, t),
   }));
   return [...students, ...authors];
 }
@@ -158,6 +147,7 @@ export function derivePersona(
   viewer: Viewer,
   row: PersonaRow,
   options: readonly PersonaOption[],
+  t: Translate,
 ): Persona {
   const byValue = new Map(options.map((o) => [o.value, o]));
   if (viewer.role === "author" && viewer.associationIds.length > 0) {
@@ -173,15 +163,15 @@ export function derivePersona(
       : {
           kind: "author",
           associationId: stored,
-          label: PERSONA_COPY.genericAuthor,
-          icon: ROLE_COPY.author.icon,
+          label: t("role.author.label"),
+          icon: ICONS.author,
         };
   }
   if (row?.kind === "student" && typeof row.degree_id === "string") {
     const option = byValue.get(studentValue(row.degree_id));
     if (option) return toPersona(option);
   }
-  return { ...PLAIN_STUDENT };
+  return plainStudent(t);
 }
 
 /** Lowercase, accents removed, so "lucia" finds "Lucía". */

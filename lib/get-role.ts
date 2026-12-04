@@ -14,6 +14,8 @@ import {
   type Persona,
   type PersonaRowClient,
 } from "@/lib/persona";
+import { getLocale } from "@/lib/i18n/server";
+import { createT } from "@/lib/i18n/translate";
 import { getPersonaOptions } from "@/lib/persona-catalog";
 import {
   resolveViewer,
@@ -49,7 +51,9 @@ export const getPersona = cache(async (): Promise<Persona> => {
     const supabase = await createClient();
     row = await readPersonaRow(supabase as unknown as PersonaRowClient);
   }
-  return derivePersona(viewer, row, getPersonaOptions());
+  // Labels in the active language (Phase 8, requirement 5).
+  const locale = await getLocale();
+  return derivePersona(viewer, row, getPersonaOptions(locale), createT(locale));
 });
 
 /** Session kind for the Log out / Sign in entry; same cookie lookup rules. */

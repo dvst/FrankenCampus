@@ -1,3 +1,4 @@
+import type { Translate } from "@/lib/i18n/format";
 import styles from "./TwistBox.module.css";
 
 /**
@@ -5,7 +6,7 @@ import styles from "./TwistBox.module.css";
  * visible heading text; the border colour and the ⚡ icon only decorate it.
  * Renders nothing for legacy, seed and demo creatures without a twist.
  */
-export default function TwistBox({ twist }: { twist?: string | null }) {
+export default function TwistBox({ twist, t }: { twist?: string | null; t: Translate }) {
   const text = twist?.trim();
   if (!text) return null;
   return (
@@ -14,7 +15,7 @@ export default function TwistBox({ twist }: { twist?: string | null }) {
         <span className={styles.icon} aria-hidden="true">
           ⚡
         </span>
-        The twist
+        {t("creature.twist")}
       </h3>
       <p className={styles.text}>{text}</p>
     </aside>

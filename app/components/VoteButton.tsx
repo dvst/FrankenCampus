@@ -5,6 +5,8 @@ import { voteAction } from "@/app/actions/creatures";
 import { ensureSession } from "@/lib/supabase/ensure-session";
 import { shouldBounce } from "@/lib/motion";
 import { toggledState, voteError, type VoteResult } from "@/lib/vote";
+import { tMessage } from "@/lib/i18n/format";
+import { useT } from "./I18nProvider";
 import styles from "./VoteButton.module.css";
 
 interface VoteButtonProps {
@@ -18,6 +20,7 @@ export default function VoteButton({
   initialCount,
   initialVoted,
 }: VoteButtonProps) {
+  const t = useT();
   const [state, setState] = useState({
     count: initialCount,
     voted: initialVoted,
@@ -53,7 +56,7 @@ export default function VoteButton({
     }
     if (!result.ok) {
       setState(previous);
-      setError(result.message);
+      setError(tMessage(t, result));
     }
     // Key-moment motion (requirement 7.4): bounce only once the server
     // confirmed a new vote; removing a vote just clears the class.
@@ -76,7 +79,7 @@ export default function VoteButton({
         disabled={pending}
         aria-pressed={state.voted}
       >
-        <span aria-hidden="true">▲</span> {state.voted ? "Voted" : "Vote"} ·{" "}
+        <span aria-hidden="true">▲</span> {state.voted ? t("creature.voted") : t("creature.vote")} ·{" "}
         {state.count}
       </button>
       {error && (

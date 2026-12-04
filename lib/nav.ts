@@ -52,13 +52,33 @@ export function isActivePath(pathname: string, item: NavItem): boolean {
   return [item.href, ...(item.also ?? [])].some((p) => underPrefix(pathname, p));
 }
 
-export type Crumb = { label: string; href?: string };
+/**
+ * One breadcrumb. Section crumbs have a `labelKey` and Breadcrumbs shows them
+ * in the active language; `label` is the English text (and the text of page
+ * crumbs such as a creature title).
+ */
+export type Crumb = { label: string; labelKey?: MessageKey; href?: string };
 
-export const HOME_CRUMB: Crumb = { label: "Home", href: "/" };
-export const CREATURES_CRUMB: Crumb = { label: "Creatures", href: "/creatures" };
-export const LAB_CRUMB: Crumb = { label: "Lab", href: "/lab" };
-export const AUTHOR_CRUMB: Crumb = { label: "My association", href: "/author" };
+export const HOME_CRUMB: Crumb = { label: "Home", labelKey: "nav.home", href: "/" };
+export const CREATURES_CRUMB: Crumb = {
+  label: "Creatures",
+  labelKey: "nav.creatures",
+  href: "/creatures",
+};
+export const LAB_CRUMB: Crumb = { label: "Lab", labelKey: "nav.lab", href: "/lab" };
+export const AUTHOR_CRUMB: Crumb = {
+  label: "My association",
+  labelKey: "nav.myAssociation",
+  href: "/author",
+};
 export const ASSOCIATIONS_CRUMB: Crumb = {
   label: "Associations",
+  labelKey: "nav.associations",
   href: "/associations",
 };
+export const SIGN_IN_CRUMB: Crumb = { label: "Sign in", labelKey: "nav.signIn" };
+
+/** The current-page form of a section crumb (no link). */
+export function currentCrumb(crumb: Crumb): Crumb {
+  return { label: crumb.label, ...(crumb.labelKey ? { labelKey: crumb.labelKey } : {}) };
+}

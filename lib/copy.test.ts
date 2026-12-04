@@ -1,97 +1,105 @@
 import { describe, expect, it } from "vitest";
+import en from "../messages/en.json";
 import {
-  CREATURE_NOT_FOUND_COPY,
-  EMPTY_COPY,
-  ERROR_COPY,
-  LAB_ERROR_COPY,
-  LAB_SERVER_COPY,
-  LAB_STATUS_COPY,
-  LINK_ASSOCIATION_COPY,
-  LOADING_COPY,
-  NOT_FOUND_COPY,
-  NOTIFICATIONS_COPY,
-  REPORT_ERROR_COPY,
-  SIGN_IN_COPY,
-  STITCH_ERROR_COPY,
-  VOTE_ERROR_COPY,
-  WINKS,
-  labLimitDetail,
+  DECISION_STATE_ICONS,
+  ICONS,
+  LAB_ERROR_BANNERS,
+  LAB_STATUS_BANNERS,
+  STATUS_STEPS,
+  decisionAnnouncement,
+  decisionButtonLabel,
+  pickButtonLabel,
+  stitchingLabel,
 } from "./copy";
+import { LAB_ERROR_CODES } from "./lab-errors";
+import { createT } from "./i18n/translate";
 
-// Requirement 7.3: the Halloween winks live in the centralised microcopy and
-// are the copy of the states they belong to.
+const t = createT("en");
+const es = createT("es");
+
+// Requirement 7.3: the Halloween winks are the copy of the states they belong to.
 describe("Halloween winks", () => {
   it("has the four required phrases", () => {
-    expect(WINKS).toEqual({
-      stitching: "Stitching…",
-      labResting: "The lab is resting for today",
-      alive: "It's alive!",
-      graveyard: "This page is in the graveyard",
-    });
+    expect(t("lab.winks.stitching")).toBe("Stitching…");
+    expect(t("lab.winks.resting")).toBe("The lab is resting for today");
+    expect(t("lab.winks.alive")).toBe("It's alive!");
+    expect(t("notFound.title")).toBe("This page is in the graveyard");
   });
 
-  it("are used by the stitching, limit, success and 404 states", () => {
-    expect(LAB_STATUS_COPY.pending.title).toBe(WINKS.stitching);
-    expect(LOADING_COPY.stitchButton).toBe(WINKS.stitching);
-    expect(LAB_ERROR_COPY.limit_reached.title).toBe(WINKS.labResting);
-    expect(LAB_STATUS_COPY.success.title).toBe(WINKS.alive);
-    expect(NOT_FOUND_COPY.title).toBe(WINKS.graveyard);
+  it("are used by the stitching, limit and success states", () => {
+    expect(t("lab.states.pending.title")).toBe(t("lab.winks.stitching"));
+    expect(t("lab.errors.limit_reached.title")).toBe(t("lab.winks.resting"));
+    expect(t("lab.states.success.title")).toBe(t("lab.winks.alive"));
+    expect(es("lab.states.pending.title")).toBe(es("lab.winks.stitching"));
+    expect(es("lab.errors.limit_reached.title")).toBe(es("lab.winks.resting"));
   });
 });
 
 // Requirement 7.6: every empty, loading, error and limit state has copy.
-function strings(value: unknown): string[] {
-  if (typeof value === "string") return [value];
-  if (value && typeof value === "object") return Object.values(value).flatMap(strings);
-  return [];
-}
-
 describe("state copy", () => {
-  const groups = {
-    EMPTY_COPY,
-    LOADING_COPY,
-    ERROR_COPY,
-    NOT_FOUND_COPY,
-    CREATURE_NOT_FOUND_COPY,
-    VOTE_ERROR_COPY,
-    REPORT_ERROR_COPY,
-    STITCH_ERROR_COPY,
-    NOTIFICATIONS_COPY,
-    SIGN_IN_COPY,
-    LINK_ASSOCIATION_COPY,
-    LAB_ERROR_COPY,
-    LAB_STATUS_COPY,
-    LAB_SERVER_COPY,
-  };
-
-  it.each(Object.entries(groups))("%s has no empty text", (_name, group) => {
-    const all = strings(group);
-    expect(all.length).toBeGreaterThan(0);
-    for (const text of all) expect(text.trim()).not.toBe("");
-  });
-
-  it("gives every empty state an icon, a title and a body", () => {
-    for (const key of ["degrees", "feed", "authorCreatures", "notAuthor"] as const) {
-      const state = EMPTY_COPY[key];
-      expect(state.icon).not.toBe("");
-      expect(state.title).not.toBe("");
-      expect(state.body).not.toBe("");
+  it("has a banner style and a title and body for every lab code and state", () => {
+    for (const code of LAB_ERROR_CODES) {
+      expect(LAB_ERROR_BANNERS[code].icon).not.toBe("");
+      expect(en.lab.errors[code].title).not.toBe("");
+      expect(en.lab.errors[code].body).not.toBe("");
+    }
+    for (const kind of Object.keys(LAB_STATUS_BANNERS) as (keyof typeof LAB_STATUS_BANNERS)[]) {
+      expect(en.lab.states[kind].title).not.toBe("");
     }
   });
 
-  it("ends every loading label with an ellipsis", () => {
-    for (const text of Object.values(LOADING_COPY)) expect(text).toMatch(/…$/);
+  it("gives every empty state an icon, a title and a body", () => {
+    expect(ICONS.emptyDegrees && ICONS.emptyFeed && ICONS.authorCreatures && ICONS.notAuthor).toBeTruthy();
+    for (const key of ["degrees", "feed", "authorCreatures", "notAuthor"] as const) {
+      expect(en.empty[key].title).not.toBe("");
+      expect(en.empty[key].body).not.toBe("");
+    }
+  });
+
+  it("ends every loading label with an ellipsis, in both languages", () => {
+    for (const key of Object.keys(en.loading) as (keyof typeof en.loading)[]) {
+      expect(t(`loading.${key}`)).toMatch(/…$/);
+      expect(es(`loading.${key}`)).toMatch(/…$/);
+    }
   });
 
   it("keeps the phase 3 wording for users who are not authors", () => {
-    expect(EMPTY_COPY.notAuthor.body).toContain(
-      "You are not an author of any association",
-    );
+    expect(t("empty.notAuthor.body")).toContain("You are not an author of any association");
   });
 
   it("puts the reset time in the limit detail", () => {
-    expect(labLimitDetail("00:00 (Europe/Madrid)")).toBe(
+    expect(t("lab.limitDetail", { resetAt: "00:00 (Europe/Madrid)" })).toBe(
       "No more experiments today. The lab wakes up at 00:00 (Europe/Madrid).",
+    );
+  });
+
+  it("has one icon per stage and per answer", () => {
+    expect(STATUS_STEPS.map((s) => s.status)).toEqual(["proposed", "voted", "stitching", "alive"]);
+    expect(Object.keys(DECISION_STATE_ICONS)).toEqual(["accepted", "declined", "pending"]);
+  });
+});
+
+// Sentences built from several messages (Phase 8, requirement 5).
+describe("label helpers", () => {
+  it("names the associations being stitched", () => {
+    expect(stitchingLabel([], t)).toBe("Stitching…");
+    expect(stitchingLabel(["GHOUL"], t)).toBe("Stitching… GHOUL is joining the creature");
+    expect(stitchingLabel(["A", "B", "C"], t)).toBe(
+      "Stitching… A, B and C are being stitched together",
+    );
+    expect(stitchingLabel(["A", "B"], es)).toBe("Cosiendo… A y B se están cosiendo");
+  });
+
+  it("builds the pick and decision labels in both languages", () => {
+    expect(pickButtonLabel("Title", false, t)).toBe("Bring this one to life: Title");
+    expect(pickButtonLabel("Title", true, es)).toBe("Dándole vida…: Title");
+    expect(decisionButtonLabel("accepted", "GHOUL", t)).toBe("Accept for GHOUL");
+    expect(decisionButtonLabel("declined", "GHOUL", es)).toBe("Rechazar en nombre de GHOUL");
+    expect(decisionAnnouncement("GHOUL", "accepted", "Stitching", t)).toBe(
+      "GHOUL accepted. Status now: Stitching.",
+    );
+    expect(decisionAnnouncement("GHOUL", "declined", "Votada", es)).toBe(
+      "GHOUL ha rechazado. Estado actual: Votada.",
     );
   });
 });

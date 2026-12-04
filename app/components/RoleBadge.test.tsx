@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import { tEn, withI18n } from "./test-i18n";
+
+// English dictionary for Client Components that call useT() (Phase 8, req 5).
+const renderToStaticMarkup = (node: ReactNode) => renderMarkup(withI18n(node));
 import DisabledAction from "./DisabledAction";
 import RoleBadge from "./RoleBadge";
 
@@ -14,20 +19,20 @@ function describedTooltip(html: string) {
 
 describe("RoleBadge", () => {
   it("shows the student label and its one-line description", () => {
-    const html = renderToStaticMarkup(<RoleBadge role="student" />);
+    const html = renderToStaticMarkup(<RoleBadge t={tEn} role="student" />);
     expect(html).toContain("Student");
     expect(html).toContain("You vote and propose creatures");
     expect(html).not.toContain("Association author");
   });
 
   it("shows the author label and its one-line description", () => {
-    const html = renderToStaticMarkup(<RoleBadge role="author" />);
+    const html = renderToStaticMarkup(<RoleBadge t={tEn} role="author" />);
     expect(html).toContain("Association author");
     expect(html).toContain("You approve and stitch your association&#x27;s creatures");
   });
 
   it("is focusable and described by a tooltip that starts hidden", () => {
-    const html = renderToStaticMarkup(<RoleBadge role="student" />);
+    const html = renderToStaticMarkup(<RoleBadge t={tEn} role="student" />);
     expect(html).toContain('tabindex="0"');
     const { describedBy, tooltipId } = describedTooltip(html);
     expect(tooltipId).toBeTruthy();

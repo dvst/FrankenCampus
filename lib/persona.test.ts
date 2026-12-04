@@ -7,13 +7,17 @@ import {
   buildPersonaOptions,
   derivePersona,
   filterPersonaOptions,
-  PLAIN_STUDENT,
+  plainStudent,
   readPersonaRow,
   studentLabel,
   type PersonaRow,
   type PersonaRowClient,
 } from "./persona";
 import { getPersonaIds, getPersonaOptions } from "./persona-catalog";
+import { createT } from "./i18n/translate";
+
+const t = createT("en");
+const PLAIN_STUDENT = plainStudent(t);
 
 // Phase 8, requirement 6.1 to 6.3.
 
@@ -57,6 +61,7 @@ describe("persona list", () => {
       [{ id: "x", name: "X" }, ...degreesJson],
       degreesMetaJson,
       [],
+      t,
     );
     expect(list.map((o) => o.degreeId)).not.toContain("x");
     expect(list).toHaveLength(degreesJson.length);
@@ -70,9 +75,19 @@ describe("persona list", () => {
 });
 
 describe("labels", () => {
+  it("are in Spanish for the Spanish list (Phase 8, req 5)", () => {
+    const es = createT("es");
+    expect(studentLabel({ student: "Lucía", code: "LW" }, es)).toBe("Lucía · estudiante de LW");
+    expect(authorLabel({ name: "GHOUL" }, es)).toBe("Autor de GHOUL");
+    expect(getPersonaOptions("es").find((o) => o.associationId === "ghoul")?.label).toBe(
+      "Autor de GHOUL",
+    );
+    expect(plainStudent(es).label).toBe("Estudiante");
+  });
+
   it("formats student and author labels", () => {
-    expect(studentLabel({ student: "Lucía", code: "LW" })).toBe("Lucía · LW student");
-    expect(authorLabel({ name: "Dead-Bate Club" })).toBe("Dead-Bate Club author");
+    expect(studentLabel({ student: "Lucía", code: "LW" }, t)).toBe("Lucía · LW student");
+    expect(authorLabel({ name: "Dead-Bate Club" }, t)).toBe("Dead-Bate Club author");
   });
 });
 
@@ -85,28 +100,29 @@ describe("derivePersona", () => {
       student,
       row({ kind: "student", degree_id: "law", association_id: null }),
       OPTIONS,
+      t,
     );
     expect(p).toMatchObject({ kind: "student", degreeId: "law", value: "student:law" });
     expect(p.label).toMatch(/ · LW student$/);
   });
 
   it("falls back to the plain Student without a row, or with an unknown degree", () => {
-    expect(derivePersona(student, null, OPTIONS)).toEqual(PLAIN_STUDENT);
+    expect(derivePersona(student, null, OPTIONS, t)).toEqual(PLAIN_STUDENT);
     expect(
-      derivePersona(student, row({ kind: "student", degree_id: "nope" }), OPTIONS),
+      derivePersona(student, row({ kind: "student", degree_id: "nope" }), OPTIONS, t),
     ).toEqual(PLAIN_STUDENT);
   });
 
   it("never grants author from a stale row: the role follows association_authors", () => {
     expect(
-      derivePersona(student, row({ kind: "author", association_id: "ghoul" }), OPTIONS),
+      derivePersona(student, row({ kind: "author", association_id: "ghoul" }), OPTIONS, t),
     ).toEqual(PLAIN_STUDENT);
   });
 
   it("is the author of the membership, with or without a persona row (Phase 7)", () => {
     const author = { role: "author" as const, associationIds: ["ghoul"] };
     for (const r of [null, row({ kind: "author", association_id: "ghoul" })]) {
-      expect(derivePersona(author, r, OPTIONS)).toMatchObject({
+      expect(derivePersona(author, r, OPTIONS, t)).toMatchObject({
         kind: "author",
         associationId: "ghoul",
         label: "GHOUL author",
@@ -118,18 +134,18 @@ describe("derivePersona", () => {
   it("prefers the stored association only when the viewer is its author", () => {
     const author = { role: "author" as const, associationIds: ["ghoul", "isa"] };
     expect(
-      derivePersona(author, row({ kind: "author", association_id: "isa" }), OPTIONS)
+      derivePersona(author, row({ kind: "author", association_id: "isa" }), OPTIONS, t)
         .associationId,
     ).toBe("isa");
     expect(
-      derivePersona(author, row({ kind: "author", association_id: "i2crypt" }), OPTIONS)
+      derivePersona(author, row({ kind: "author", association_id: "i2crypt" }), OPTIONS, t)
         .associationId,
     ).toBe("ghoul");
   });
 
   it("keeps an author of an unknown association an author", () => {
     const author = { role: "author" as const, associationIds: ["gone"] };
-    expect(derivePersona(author, null, OPTIONS)).toMatchObject({
+    expect(derivePersona(author, null, OPTIONS, t)).toMatchObject({
       kind: "author",
       associationId: "gone",
     });
